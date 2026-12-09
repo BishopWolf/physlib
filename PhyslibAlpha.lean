@@ -843,6 +843,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
