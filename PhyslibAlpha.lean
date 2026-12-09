@@ -845,6 +845,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
