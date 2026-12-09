@@ -31,6 +31,7 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
 - `SpaceTime.deriv_add_at`, `SpaceTime.deriv_mul_at`, `SpaceTime.deriv_neg_at`,
   `SpaceTime.deriv_sum_at` : pointwise sum, product, negation and finite-sum rules for
   `SpaceTime.deriv`.
+- `SpaceTime.deriv_inv_at` : the reciprocal rule.
 - `SpaceTime.deriv_comp_coord`, `SpaceTime.deriv_apply_self` : the chain rule along a single
   coordinate, and the Kronecker delta of a coordinate function.
 - `SpaceTime.deriv_comp_coord_pair` : the two-coordinate chain rule.
@@ -95,6 +96,27 @@ lemma deriv_neg_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → ℝ) (x
   have hfun : (fun y : SpaceTime d => -f y) = -f := rfl
   rw [hfun, fderiv_neg]
   simp
+
+/-- Pointwise inverse rule for `SpaceTime.deriv` on a differentiable scalar field that does not
+vanish: `∂_μ (f⁻¹) = -∂_μ f / f²`. -/
+lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (h0 : f x ≠ 0) :
+    ∂_ μ (fun y => (f y)⁻¹) x = -(∂_ μ f x) / (f x) ^ 2 := by
+  have hinv : DifferentiableAt ℝ (fun y : SpaceTime d => (f y)⁻¹) x := hf.inv h0
+  have hev : (fun y : SpaceTime d => f y * (f y)⁻¹) =ᶠ[nhds x] fun _ => (1 : ℝ) := by
+    filter_upwards [hf.continuousAt.eventually_ne h0] with y hy
+    exact mul_inv_cancel₀ hy
+  have hzero : ∂_ μ (fun y => f y * (f y)⁻¹) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds μ hev]
+    exact SpaceTime.deriv_const_at μ 1 x
+  rw [deriv_mul_at μ hf hinv] at hzero
+  have h1 : f x * ∂_ μ (fun y => (f y)⁻¹) x = -(∂_ μ f x * (f x)⁻¹) := by
+    linarith [hzero]
+  rw [eq_div_iff (pow_ne_zero 2 h0)]
+  calc ∂_ μ (fun y => (f y)⁻¹) x * (f x) ^ 2
+      = (f x * ∂_ μ (fun y => (f y)⁻¹) x) * f x := by ring
+    _ = -(∂_ μ f x * (f x)⁻¹) * f x := by rw [h1]
+    _ = -∂_ μ f x := by field_simp
 
 /-- Pointwise linearity of `SpaceTime.deriv` over finite sums of differentiable scalar fields. -/
 lemma deriv_sum_at {d : ℕ} {ι : Type*} [Fintype ι] (μ : Fin 1 ⊕ Fin d)
