@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.SpaceAndTime.SpaceTime.PointwiseDerivatives
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables

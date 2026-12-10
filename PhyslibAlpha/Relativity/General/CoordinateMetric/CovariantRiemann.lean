@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.SpaceAndTime.SpaceTime.PointwiseDerivatives
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 import PhyslibAlpha.Relativity.General.Riemann.Basic
 import Mathlib.Tactic.Ring

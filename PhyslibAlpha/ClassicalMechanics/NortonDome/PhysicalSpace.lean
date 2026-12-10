@@ -5,6 +5,7 @@ Authors: Zhi Kai Pong
 -/
 module
 
+public import Physlib.SpaceAndTime.SpaceTime.PointwiseDerivatives
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Basic
 /-!
 

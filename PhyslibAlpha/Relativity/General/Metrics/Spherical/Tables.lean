@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.SpaceAndTime.SpaceTime.PointwiseDerivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
