@@ -41,6 +41,7 @@ Kretschmann scalar of the chart is read off them by substitution.
   - A.4. The components of the pair `(ξ, η)`
   - A.5. The components of the pair `(ξ, φ)`
   - A.6. The components of the pair `(η, φ)`
+- B. A vanishing component
 
 ## iv. References
 
@@ -273,3 +274,34 @@ lemma covariantRiemann_phietaphieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
   rw [covariantRiemann_apply S x, gComp_phiphi S x, riemann_phietaphieta S x hx hcont hd hf]
   ring_nf
 
+
+/-!
+
+## B. A vanishing component
+
+The profile enters the curvature only through the `(t, ξ)` block, so a component whose index pairs
+mix that block with the spatial scales vanishes. The component `R^t_{ξηξ}` is the first of these:
+its two derivative terms are derivatives of Christoffel entries of the form `Γ^t` with two
+spatial indices, which are identically zero.
+
+-/
+
+/-- The component `R^t_{ξηξ}` vanishes. -/
+lemma riemannComp_txietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  have h1 : ∂_ (Sum.inr 1)
+      (fun y => S.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inr 0)
+      (fun y => S.christoffel y (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)) x = 0 := by
+    simp [christoffel]
+  rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _),
+    SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
