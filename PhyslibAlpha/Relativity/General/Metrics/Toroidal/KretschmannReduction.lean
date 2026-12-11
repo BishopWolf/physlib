@@ -99,7 +99,7 @@ lemma covariantRiemann_tthetathetat (S : ToroidalMetric) (x : SpaceTime 3) (hx :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) /
-        (2 * S.conformal x ^ 3)) := by
+        (2 * conformal x ^ 3)) := by
   rw [covariantRiemann_apply, riemann_tthetattheta S x hx hcont hd hf, gComp_tt]
   simp only [conformal]
   field_simp [conformal_ne_zero S hx] <;> ring
@@ -113,7 +113,7 @@ lemma covariantRiemann_tphitphit (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
       S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        (2 * S.conformal x ^ 3) := by
+        (2 * conformal x ^ 3) := by
   rw [covariantRiemann_apply, riemann_tphitphi S x hx hcont hd hf, gComp_tt]
   simp only [conformal]
   field_simp [conformal_ne_zero S hx] <;> ring
@@ -127,11 +127,11 @@ lemma covariantRiemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-            S.conformal x / 2 +
+            conformal x / 2 +
           S.metricFn (radialCoord x) *
             (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
               Real.sinh (radialCoord x) ^ 2)) /
-        (S.metricFn (radialCoord x) * S.conformal x ^ 4) := by
+        (S.metricFn (radialCoord x) * conformal x ^ 4) := by
   rw [covariantRiemann_apply, riemann_rthetar S x hx hcont hd hf, gComp_rr]
   simp only [conformal]
   field_simp [hx.1, conformal_ne_zero S hx] <;> ring_nf
@@ -148,8 +148,8 @@ lemma covariantRiemann_rphirph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
             (2 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
               Real.cos (polarAngle x) ^ 2) -
           deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
-        (S.metricFn (radialCoord x) * S.conformal x ^ 4) := by
+              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * conformal x / 2) /
+        (S.metricFn (radialCoord x) * conformal x ^ 4) := by
   rw [covariantRiemann_apply, riemann_rphirphi S x hx hcont hd hf, gComp_rr]
   simp only [conformal]
   field_simp [hx.1, conformal_ne_zero S hx] <;> ring_nf
@@ -164,8 +164,8 @@ lemma covariantRiemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3)
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) *
-          (S.a ^ 2 * S.metricFn (radialCoord x) - S.conformal x ^ 2) /
-        S.conformal x ^ 6 := by
+          (S.a ^ 2 * S.metricFn (radialCoord x) - conformal x ^ 2) /
+        conformal x ^ 6 := by
   rw [covariantRiemann_apply, riemann_thetaphithetaphi S x hx hcont hd hf, gComp_thetatheta]
   simp only [conformal, scale, axialScale]
   field_simp [conformal_ne_zero S hx] <;> ring_nf
@@ -189,7 +189,7 @@ lemma covariantRiemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * Real.sinh (radialCoord x) * Real.sin (polarAngle x) *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        S.conformal x ^ 4 := by
+        conformal x ^ 4 := by
   rw [covariantRiemann_apply, riemann_rphietaphi S x hx hcont hd hf, gComp_rr]
   field_simp [hx.1] <;> ring_nf
 
@@ -284,8 +284,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_trrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
       (Sum.inr 1) = 0 := by
   rw [covariantRiemann_apply]
@@ -321,8 +320,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_trrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -358,8 +356,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_trthph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -395,8 +392,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tthtph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -432,8 +428,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tthrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
       (Sum.inr 1) = 0 := by
   rw [covariantRiemann_apply]
@@ -469,8 +464,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tthrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -506,8 +500,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tththph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -543,8 +536,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tphrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
       (Sum.inr 1) = 0 := by
   rw [covariantRiemann_apply]
@@ -580,8 +572,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tphrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -617,8 +608,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_tphthph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 1)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -654,8 +644,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_rthrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]
@@ -691,8 +680,7 @@ symbol the table has no entry for. -/
 lemma covariantRiemann_zero_rththph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply]

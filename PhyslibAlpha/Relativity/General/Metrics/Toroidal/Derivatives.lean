@@ -814,8 +814,8 @@ lemma contDiffAt_two_polarAngle (x : SpaceTime 3) :
   fun_prop
 
 /-- The conformal factor `D = cosh ξ - cos η` is `C²`. -/
-lemma contDiffAt_two_conformal (S : ToroidalMetric) (x : SpaceTime 3) :
-    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.conformal y) x := by
+lemma contDiffAt_two_conformal (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => conformal y) x := by
   have hc : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
     Real.contDiff_cosh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
   have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
@@ -836,18 +836,18 @@ lemma contDiffAt_two_gComp (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     contDiffAt_two_metricFn_radial S x hc2
   have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
     Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
-  have hD : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.conformal y) x :=
-    contDiffAt_two_conformal S x
-  have hD2 : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (S.conformal y) ^ 2) x := hD.pow 2
-  have hD2ne : (S.conformal x) ^ 2 ≠ 0 := pow_ne_zero 2 (conformal_ne_zero S hx)
+  have hD : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => conformal y) x :=
+    contDiffAt_two_conformal x
+  have hD2 : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (conformal y) ^ 2) x := hD.pow 2
+  have hD2ne : (conformal x) ^ 2 ≠ 0 := pow_ne_zero 2 (conformal_ne_zero S hx)
   have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by
     have h : (fun y : SpaceTime 3 => S.scale y) =
-        fun y => S.a ^ 2 * ((S.conformal y) ^ 2)⁻¹ := rfl
+        fun y => S.a ^ 2 * ((conformal y) ^ 2)⁻¹ := rfl
     rw [h]
     exact ContDiffAt.mul contDiffAt_const ((hD2).inv hD2ne)
   have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x := by
     have h : (fun y : SpaceTime 3 => S.axialScale y) =
-        fun y => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 * ((S.conformal y) ^ 2)⁻¹ := rfl
+        fun y => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 * ((conformal y) ^ 2)⁻¹ := rfl
     rw [h]
     exact ContDiffAt.mul (ContDiffAt.mul contDiffAt_const (hsinh.pow 2)) (hD2.inv hD2ne)
   intro i j
