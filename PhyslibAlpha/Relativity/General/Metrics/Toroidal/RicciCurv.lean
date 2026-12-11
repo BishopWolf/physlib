@@ -75,30 +75,30 @@ namespace Metrics.Toroidal
 namespace ToroidalMetric
 
 /-- `sinh²ξ = cosh²ξ - 1`, in the form in which the components are normalized. -/
-private lemma tor_sinh_sq (z : ℝ) : Real.sinh z ^ 2 = Real.cosh z ^ 2 - 1 := by
+lemma tor_sinh_sq (z : ℝ) : Real.sinh z ^ 2 = Real.cosh z ^ 2 - 1 := by
   linarith [Real.cosh_sq_sub_sinh_sq z]
 
 /-- `sin²η = 1 - cos²η`, in the form in which the components are normalized. -/
-private lemma tor_sin_sq (z : ℝ) : Real.sin z ^ 2 = 1 - Real.cos z ^ 2 := by
+lemma tor_sin_sq (z : ℝ) : Real.sin z ^ 2 = 1 - Real.cos z ^ 2 := by
   linarith [Real.sin_sq_add_cos_sq z]
 
 /-- The cube of `sinh`, reduced to the first power. -/
-private lemma tor_sinh_cu (z : ℝ) : Real.sinh z ^ 3 = Real.sinh z * (Real.cosh z ^ 2 - 1) := by
+lemma tor_sinh_cu (z : ℝ) : Real.sinh z ^ 3 = Real.sinh z * (Real.cosh z ^ 2 - 1) := by
   calc Real.sinh z ^ 3 = Real.sinh z * Real.sinh z ^ 2 := by ring
     _ = Real.sinh z * (Real.cosh z ^ 2 - 1) := by rw [tor_sinh_sq]
 
 /-- The cube of `sin`, reduced to the first power. -/
-private lemma tor_sin_cu (z : ℝ) : Real.sin z ^ 3 = Real.sin z * (1 - Real.cos z ^ 2) := by
+lemma tor_sin_cu (z : ℝ) : Real.sin z ^ 3 = Real.sin z * (1 - Real.cos z ^ 2) := by
   calc Real.sin z ^ 3 = Real.sin z * Real.sin z ^ 2 := by ring
     _ = Real.sin z * (1 - Real.cos z ^ 2) := by rw [tor_sin_sq]
 
 /-- The fourth power of `sinh`, reduced to the second power of `cosh`. -/
-private lemma tor_sinh_four (z : ℝ) : Real.sinh z ^ 4 = (Real.cosh z ^ 2 - 1) ^ 2 := by
+lemma tor_sinh_four (z : ℝ) : Real.sinh z ^ 4 = (Real.cosh z ^ 2 - 1) ^ 2 := by
   calc Real.sinh z ^ 4 = (Real.sinh z ^ 2) ^ 2 := by ring
     _ = (Real.cosh z ^ 2 - 1) ^ 2 := by rw [tor_sinh_sq]
 
 /-- The fourth power of `sin`, reduced to the second power of `cos`. -/
-private lemma tor_sin_four (z : ℝ) : Real.sin z ^ 4 = (1 - Real.cos z ^ 2) ^ 2 := by
+lemma tor_sin_four (z : ℝ) : Real.sin z ^ 4 = (1 - Real.cos z ^ 2) ^ 2 := by
   calc Real.sin z ^ 4 = (Real.sin z ^ 2) ^ 2 := by ring
     _ = (1 - Real.cos z ^ 2) ^ 2 := by rw [tor_sin_sq]
 
