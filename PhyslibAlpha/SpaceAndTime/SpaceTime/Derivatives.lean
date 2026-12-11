@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -37,6 +38,8 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
 - `SpaceTime.deriv_comp_coord_pair` : the two-coordinate chain rule.
 - `SpaceTime.deriv_sub_at`, `SpaceTime.deriv_const_mul_at` : the pointwise difference rule and
   scaling by a constant.
+- `SpaceTime.deriv_div_at`, `SpaceTime.deriv_sq_at`, `SpaceTime.deriv_cube_at` : the quotient rule
+  and the square and cube rules.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
 - `SpaceTime.deriv_comm_at` : local Schwarz symmetry of mixed second partial derivatives.
 
@@ -268,4 +271,39 @@ lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTi
   have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
     (differentiableAt_const c) hf
   simpa only [deriv_const_at, zero_mul, zero_add] using h
+
+/-- Pointwise quotient rule for `SpaceTime.deriv` on differentiable scalar fields:
+`∂_μ (f/g) = (∂_μ f · g - f · ∂_μ g)/g²`. -/
+lemma deriv_div_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hg0 : g x ≠ 0) :
+    ∂_ μ (fun y => f y / g y) x = (∂_ μ f x * g x - f x * ∂_ μ g x) / (g x) ^ 2 := by
+  have hg' : DifferentiableAt ℝ (fun y : SpaceTime d => (g y)⁻¹) x := hg.inv hg0
+  have hmul : (fun y : SpaceTime d => f y / g y) = fun y => f y * (g y)⁻¹ := by
+    funext y
+    rw [div_eq_mul_inv]
+  rw [hmul, deriv_mul_at μ hf hg', deriv_inv_at μ hg hg0]
+  field_simp
+  ring
+
+/-- Pointwise square rule for `SpaceTime.deriv` on a differentiable scalar field. -/
+lemma deriv_sq_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => f y ^ 2) x = 2 * f x * ∂_ μ f x := by
+  rw [show (fun y : SpaceTime d => f y ^ 2) = fun y => f y * f y from by
+    funext y
+    ring]
+  rw [deriv_mul_at μ hf hf]
+  ring
+
+/-- Pointwise cube rule for `SpaceTime.deriv` on a differentiable scalar field. -/
+lemma deriv_cube_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => f y ^ 3) x = 3 * f x ^ 2 * ∂_ μ f x := by
+  have hf2 : DifferentiableAt ℝ (fun y : SpaceTime d => f y ^ 2) x := hf.pow 2
+  rw [show (fun y : SpaceTime d => f y ^ 3) = fun y => f y * f y ^ 2 from by
+    funext y
+    ring]
+  rw [deriv_mul_at μ hf hf2, deriv_sq_at μ hf]
+  ring
+
 end SpaceTime
