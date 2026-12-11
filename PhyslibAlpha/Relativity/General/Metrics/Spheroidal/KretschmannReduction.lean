@@ -22,8 +22,9 @@ with `σ`, `μ` and `ν` not matching the first index vanish, and the twelve tha
 covariant components `R_{ρσμν}`, and by `SpheroidalMetric.covariantRiemann_apply` each of them is
 the mixed component lowered with the diagonal metric entry `g_{ρρ}`.
 
-This file records the twelve lowered components in the normal form produced by `ring_nf`, so that
-the Kretschmann scalar of the chart is read off them by substitution.
+The components of the three pairs that contain `t` have the metric entry cancelled against the
+curvature expression, and the six spatial ones are recorded in the normal form of `ring_nf`; the
+Kretschmann scalar of the chart is read off them by substitution.
 
 ## ii. Key results
 
@@ -64,7 +65,9 @@ namespace SpheroidalMetric
 ## A. The lowered components
 
 Each component is `g_{ρρ} R^ρ_{σρσ}`, with `g_{ρρ}` the diagonal metric entry of the repeated
-index, written in the normal form of `ring_nf` in terms of the scales of the chart.
+index. The pairs containing `t` have `g_{ρρ}` cancelled against the curvature, using that the
+scales of the regular chart do not vanish; the six spatial pairs keep the normal form of
+`ring_nf` in terms of `f`, `scale` and `axialScale`.
 
 -/
 
@@ -81,10 +84,9 @@ lemma covariantRiemann_ttrtr (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x �
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) =
-      S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x) * (S.metricFn
-        (radialCoord x))⁻¹ * (1 / 2) := by
+      deriv (deriv S.metricFn) (radialCoord x) / 2 := by
   rw [covariantRiemann_apply S x, gComp_tt S x 0, riemann_ttrtr S x hx hcont hd hf hf']
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-- The covariant component `R_{ξtξt}`. -/
 lemma covariantRiemann_rtrt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -93,10 +95,9 @@ lemma covariantRiemann_rtrt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) =
-      S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * deriv (deriv S.metricFn)
-        (radialCoord x) * (1 / 2) := by
+      deriv (deriv S.metricFn) (radialCoord x) / 2 := by
   rw [covariantRiemann_apply S x, gComp_rr S x, riemann_rtrt S x hx hcont hd hf hf']
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-!
 
@@ -110,10 +111,10 @@ lemma covariantRiemann_tthetattheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) =
-      S.metricFn (radialCoord x) * S.a ^ 2 * deriv S.metricFn (radialCoord x) * Real.sinh
-        (radialCoord x) * Real.cosh (radialCoord x) * (1 / 2) := by
+      S.a ^ 2 * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) * Real.sinh (radialCoord x) / 2 := by
   rw [covariantRiemann_apply S x, gComp_tt S x 0, riemann_tthetattheta S x hx hcont hd hf]
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-- The covariant component `R_{ηtηt}`. -/
 lemma covariantRiemann_thetathetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -121,10 +122,10 @@ lemma covariantRiemann_thetathetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx 
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) =
-      S.scale x * S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
-        Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (S.scale x)⁻¹ * (1 / 2) := by
+      S.a ^ 2 * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) * Real.sinh (radialCoord x) / 2 := by
   rw [covariantRiemann_apply S x, gComp_thetatheta S x, riemann_thetathetat S x hx hcont hd hf]
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-!
 
@@ -138,10 +139,10 @@ lemma covariantRiemann_tphitphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) =
-      S.metricFn (radialCoord x) * S.a ^ 2 * deriv S.metricFn (radialCoord x) * Real.sinh
-        (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2 * (1 / 2) := by
+      S.a ^ 2 * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2 := by
   rw [covariantRiemann_apply S x, gComp_tt S x 0, riemann_tphitphi S x hx hcont hd hf]
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-- The covariant component `R_{φtφt}`. -/
 lemma covariantRiemann_phiphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -149,10 +150,10 @@ lemma covariantRiemann_phiphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x 
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) =
-      S.axialScale x * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) * Real.cosh
-        (radialCoord x) * (Real.sinh (radialCoord x))⁻¹ * (1 / 2) := by
+      S.axialScale x * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) / (2 * Real.sinh (radialCoord x)) := by
   rw [covariantRiemann_apply S x, gComp_phiphi S x, riemann_phiphit S x hx hcont hd hf]
-  ring_nf
+  field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2, sinh_ne_zero S hx, sin_ne_zero S hx]
 
 /-!
 
