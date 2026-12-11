@@ -591,6 +591,30 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
     field_simp [hx.2.2] <;> ring_nf
 
+/-- The index order `Γ^t_{ξt}` of the trace differentiates as `Γ^t_{tξ}`, so the closed form of
+`deriv_christoffel_ttr_any` applies to it. -/
+lemma deriv_christoffel_ttr_symm (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inr 0) (Sum.inl i)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inl i) (Sum.inr 0)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inl i) (Sum.inr 0)
+      (Sum.inl i)))]
+
+/-- The index order `Γ^φ_{φη}` of the trace differentiates as the order `Γ^φ_{ηφ}` recorded in
+`deriv_christoffel_phiphitheta`. -/
+lemma deriv_christoffel_phiphitheta_symm (S : SpheroidalMetric) (x : SpaceTime 3)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
+      (Sum.inr 1)))]
+
 lemma deriv_christoffel_thetather_symm (S : SpheroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
