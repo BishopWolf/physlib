@@ -58,6 +58,7 @@ single product because the two derivative terms cancel against the connection pr
   f' D sinh ξ(1 - cosh ξ cos η)/2)/D⁴`.
 - `ToroidalMetric.riemann_thetaphithetaphi` : `R^η_{φηφ} = sinh²ξ(1 - cosh ξ cos η)(a²f -
   D²)/D⁴`.
+- `ToroidalMetric.riemann_rphietaphi` : `R^ξ_{φηφ} = a²f sinh ξ sin η(1 - cosh ξ cos η)/D⁴`.
 
 ## iii. Table of contents
 
@@ -81,11 +82,13 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
--- The branches of `repeat first` below are tried on every goal of a component, so the linters
--- report the ones that do not apply to that particular component.
+-- The branches of `repeat first` below are tried on every goal of a component, and the trigonometric
+-- reductions are shared by components that need only some of them, so the linters report the ones
+-- that do not apply to a particular component.
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unnecessarySeqFocus false
+set_option linter.unusedSimpArgs false
 
 namespace Metrics.Toroidal
 
@@ -375,6 +378,37 @@ lemma riemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
     | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+    | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+    | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+        (by intro y; simp [christoffel] <;> done)]
+  simp only [christoffel_eq S x hx hf]
+  simp (config := { failIfUnchanged := false }) [christoffel]
+  field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx] <;> ring_nf
+  all_goals
+    (simp (config := { failIfUnchanged := false }) only [hsinh, hsin] <;> ring_nf)
+
+set_option maxHeartbeats 2000000 in
+/-- `R^ξ_{φηφ}` equals `a²f sinh ξ sin η (1 - cosh ξ cos η)` divided by `D⁴`, for the static
+toroidal metric. It is the only mixed component whose two index pairs are distinct, the axial
+index `φ` occurring once in each. -/
+lemma riemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+      S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.sin (polarAngle x) *
+          (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
+        S.conformal x ^ 4 := by
+  have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  repeat first
+    | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
     | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
     | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
         (by intro y; simp [christoffel] <;> done)]
