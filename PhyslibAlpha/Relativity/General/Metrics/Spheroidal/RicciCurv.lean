@@ -24,8 +24,9 @@ The Ricci tensor is the trace `Ric_{σν} = ∑ ρ, R^ρ_{σρν}` of the coordi
 component combines two derivatives of the connection with a contraction of connection products. The
 derivatives are those of `Spheroidal/ChristoffelDeriv.lean`, stated for an arbitrary direction, and
 the products are read off the table `christoffel`; a component is therefore evaluated by rewriting
-every derivative in the trace and expanding the symbols, which leaves an expression in the profile,
-the two scales and `sinh ξ`, `cosh ξ`, `sin η`, `cos η`. That expression is the value stated below.
+every derivative in the trace and expanding the symbols, then normalizing the resulting
+expression in the profile, its derivatives, the two scales and `sinh ξ`, `cosh ξ`,
+`sin η`, `cos η`; that normal form is the value stated below.
 
 The spheroidal chart is not diagonal in its Ricci tensor. The scale `A² = a²(sinh²ξ + sin²η)`
 couples the two coordinates, so `Ric_{ξη}` does not vanish; the time-space pairs `(t, ξ)`, `(t, η)`
@@ -86,17 +87,14 @@ lemma ricci_tt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inl 0) =
-      (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
-      S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 +
-      (-(S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2 *
-      (deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)))) +
-      -deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) *
-      (S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2)) + S.a ^ 2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x *
-      (S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2) + S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.metricFn (radialCoord x) *
-      deriv S.metricFn (radialCoord x) / 2) := by
+      _root_.deriv S.metricFn (radialCoord x) * S.metricFn (radialCoord x) * S.a ^ 2 *
+      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (S.scale x)⁻¹ * (1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) * S.metricFn (radialCoord x) * S.a ^ 2 *
+      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2 *
+      (S.axialScale x)⁻¹ * (1 / 2) + _root_.deriv S.metricFn (radialCoord x) ^ 2 * (1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) ^ 2 * S.metricFn (radialCoord x) *
+      (S.metricFn (radialCoord x))⁻¹ * (-1 / 2) + S.metricFn (radialCoord x) *
+      _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * (1 / 2) := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -122,6 +120,7 @@ lemma ricci_tt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-- The radial-radial component, carrying the three spatial components at `σ = ξ`. -/
 lemma ricci_xixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -130,31 +129,21 @@ lemma ricci_xixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 0) =
-      -((deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
-      deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) / (2 *
-      S.metricFn (radialCoord x)) ^ 2) + (-(deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)))) + deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)))) + (-((S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 +
-      Real.sinh (radialCoord x) ^ 2) * S.scale x - S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)) * (S.a ^ 2 * (2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)))) / S.scale x ^ 2) + (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x))) + -(S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x))) + (-((S.a ^ 2 *
-      ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
-      Real.sin (polarAngle x) ^ 2) * S.axialScale x - S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) * (S.a ^ 2 * (2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2))) / S.axialScale x ^ 2) + (S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x * (-deriv S.metricFn (radialCoord x) /
-      (2 * S.metricFn (radialCoord x))) + -(S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x))))) := by
+      _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * S.metricFn (radialCoord x) *
+      (S.metricFn (radialCoord x))⁻¹ ^ 2 * (-1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 *
+      Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * (S.scale x)⁻¹ * (-1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 *
+      Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 *
+      (S.axialScale x)⁻¹ * (-1 / 2) - S.a ^ 2 * Real.cosh (radialCoord x) ^ 2 * S.scale x *
+      (S.scale x)⁻¹ ^ 2 - S.a ^ 2 * Real.cosh (radialCoord x) ^ 2 *
+      Real.sin (polarAngle x) ^ 2 * S.axialScale x * (S.axialScale x)⁻¹ ^ 2 - S.a ^ 2 *
+      Real.sinh (radialCoord x) ^ 2 * S.scale x * (S.scale x)⁻¹ ^ 2 - S.a ^ 2 *
+      Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * S.axialScale x *
+      (S.axialScale x)⁻¹ ^ 2 + S.a ^ 4 * Real.cosh (radialCoord x) ^ 2 *
+      Real.sinh (radialCoord x) ^ 2 * (S.scale x)⁻¹ ^ 2 + S.a ^ 4 *
+      Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+      Real.sin (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -180,6 +169,7 @@ lemma ricci_xixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-- The angular component in the `η` direction, carrying the three spatial components
 at `σ = η`. -/
@@ -188,30 +178,20 @@ lemma ricci_etaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 1) =
-      -(deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      (-(S.a ^ 2 * (deriv S.metricFn (radialCoord x) * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)) + S.metricFn (radialCoord x) *
-      (Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2))) +
-      (-(-deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x)) + (-((S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.cos (polarAngle x) ^ 2 -
-      Real.sin (polarAngle x) ^ 2)) * S.axialScale x - S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * (2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x))))) / S.axialScale x ^ 2) +
-      (-(S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x) / S.scale x) + -(S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) /
-      S.axialScale x))))) := by
+      -(_root_.deriv S.metricFn (radialCoord x) * S.a ^ 2 * Real.sinh (radialCoord x) *
+      Real.cosh (radialCoord x)) - S.metricFn (radialCoord x) * S.a ^ 2 *
+      Real.sinh (radialCoord x) ^ 2 - S.metricFn (radialCoord x) * S.a ^ 2 *
+      Real.cosh (radialCoord x) ^ 2 + S.metricFn (radialCoord x) * S.a ^ 4 *
+      Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 * (S.scale x)⁻¹ -
+      S.metricFn (radialCoord x) * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 *
+      Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ -
+      S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 *
+      S.axialScale x * (S.axialScale x)⁻¹ ^ 2 + S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+      Real.sin (polarAngle x) ^ 2 * S.axialScale x * (S.axialScale x)⁻¹ ^ 2 + S.a ^ 4 *
+      Real.sinh (radialCoord x) ^ 2 * (S.scale x)⁻¹ * Real.cos (polarAngle x) ^ 2 *
+      Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ + S.a ^ 4 *
+      Real.sinh (radialCoord x) ^ 4 * Real.cos (polarAngle x) ^ 2 *
+      Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -231,6 +211,7 @@ lemma ricci_etaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-- The angular component in the `φ` direction, carrying the three spatial components
 at `σ = φ`. -/
@@ -239,32 +220,22 @@ lemma ricci_phiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 2) =
-      -(deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + (-(S.a ^ 2 * (deriv S.metricFn (radialCoord x) *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) + S.metricFn (radialCoord x) *
-      ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
-      Real.sin (polarAngle x) ^ 2))) + (-(-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (S.a ^ 2 * S.metricFn (radialCoord x) *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + S.a ^ 2 * S.metricFn (radialCoord x) *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2 *
-      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x)) + ((-(S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.cos (polarAngle x) ^ 2 -
-      Real.sin (polarAngle x) ^ 2)) * S.scale x) + S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * (S.a ^ 2 * (2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)))) / S.scale x ^ 2 + (-(S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (S.a ^ 2 * S.metricFn (radialCoord x) *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + -(S.a ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x) / S.scale x * (S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x) / S.scale x)) + S.a ^ 2 *
-      Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x) /
-      S.scale x * (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x)))) := by
+      -(_root_.deriv S.metricFn (radialCoord x) * S.a ^ 2 * Real.sinh (radialCoord x) *
+      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) -
+      S.metricFn (radialCoord x) * S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+      Real.sin (polarAngle x) ^ 2 - S.metricFn (radialCoord x) * S.a ^ 2 *
+      Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 -
+      S.metricFn (radialCoord x) * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 *
+      Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (S.scale x)⁻¹ +
+      S.metricFn (radialCoord x) * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 *
+      Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ +
+      S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * S.scale x *
+      (S.scale x)⁻¹ ^ 2 - S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+      Real.cos (polarAngle x) ^ 2 * S.scale x * (S.scale x)⁻¹ ^ 2 + S.a ^ 4 *
+      Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 *
+      Real.cos (polarAngle x) ^ 2 * (S.scale x)⁻¹ ^ 2 + S.a ^ 4 *
+      Real.sinh (radialCoord x) ^ 4 * Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ *
+      Real.cos (polarAngle x) ^ 2 * (S.scale x)⁻¹ := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -284,6 +255,7 @@ lemma ricci_phiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-!
 
@@ -299,17 +271,13 @@ lemma ricci_xieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 1) =
-      -((S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x))) * S.axialScale x - S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) * (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * (2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x))))) / S.axialScale x ^ 2) +
-      (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x) + -(S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x))) := by
+      -(S.a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+      Real.sin (polarAngle x) * Real.cos (polarAngle x) * S.axialScale x *
+      (S.axialScale x)⁻¹ ^ 2 * 2) + S.a ^ 4 * Real.sinh (radialCoord x) ^ 3 *
+      Real.cosh (radialCoord x) * Real.sin (polarAngle x) * Real.cos (polarAngle x) *
+      (S.axialScale x)⁻¹ * (S.scale x)⁻¹ + S.a ^ 4 * Real.sinh (radialCoord x) ^ 3 *
+      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) *
+      (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -335,6 +303,7 @@ lemma ricci_xieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-- The component `Ric_{ηξ}`, the mirror of `ricci_xieta` in the index order of the trace. -/
 lemma ricci_etaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -342,25 +311,13 @@ lemma ricci_etaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 0) =
-      -(S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) * (S.a ^ 2 * (2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x)))) / S.scale x ^ 2 - -(S.a ^ 2 *
-      (Real.sin (polarAngle x) * Real.cos (polarAngle x)) * (S.a ^ 2 * (2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x)))) / S.scale x ^ 2 + (S.a ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x) / S.scale x * (S.a ^ 2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x) - S.a ^ 2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x * (S.a ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x) / S.scale x)) + (-((S.a ^ 2 * (2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * S.axialScale x - S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * (S.a ^ 2 * (2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2))) / S.axialScale x ^ 2) +
-      (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x) + -(S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) /
-      S.axialScale x)))) := by
+      -(S.a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+      Real.sin (polarAngle x) * Real.cos (polarAngle x) * S.axialScale x *
+      (S.axialScale x)⁻¹ ^ 2 * 2) + S.a ^ 4 * Real.sinh (radialCoord x) ^ 3 *
+      Real.cosh (radialCoord x) * Real.sin (polarAngle x) * Real.cos (polarAngle x) *
+      (S.scale x)⁻¹ * (S.axialScale x)⁻¹ + S.a ^ 4 * Real.sinh (radialCoord x) ^ 3 *
+      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) *
+      (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -380,6 +337,7 @@ lemma ricci_etaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
   simp (config := { failIfUnchanged := false }) [christoffel]
+  ring_nf
 
 /-- The component `Ric_{tξ}` vanishes. -/
 lemma ricci_txi_eq_zero (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -703,96 +661,63 @@ lemma ricciScalar_eq (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciScalar x =
-      -(S.metricFn (radialCoord x))⁻¹ * ((deriv S.metricFn (radialCoord x) *
-      deriv S.metricFn (radialCoord x) + S.metricFn (radialCoord x) *
-      deriv (deriv S.metricFn) (radialCoord x)) / 2 + (-(S.metricFn (radialCoord x) *
-      deriv S.metricFn (radialCoord x) / 2 * (deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)))) + -deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (S.metricFn (radialCoord x) *
-      deriv S.metricFn (radialCoord x) / 2)) + S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (S.metricFn (radialCoord x) *
-      deriv S.metricFn (radialCoord x) / 2) + S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) / S.axialScale x *
-      (S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) /
-      2)) +
-      S.metricFn (radialCoord x) *
-      (-((deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
-      deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) / (2 *
-      S.metricFn (radialCoord x)) ^ 2) + (-(deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)))) + deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)))) + (-((S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 +
-      Real.sinh (radialCoord x) ^ 2) * S.scale x - S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)) * (S.a ^ 2 * (2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)))) / S.scale x ^ 2) + (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x))) + -(S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x))) + (-((S.a ^ 2 *
-      ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
-      Real.sin (polarAngle x) ^ 2) * S.axialScale x - S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) * (S.a ^ 2 * (2 *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2))) / S.axialScale x ^ 2) + (S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x * (-deriv S.metricFn (radialCoord x) /
-      (2 * S.metricFn (radialCoord x))) + -(S.a ^ 2 * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x)))))) +
-      (S.scale x)⁻¹ *
-      (-(deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      (-(S.a ^ 2 * (deriv S.metricFn (radialCoord x) * (Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x)) + S.metricFn (radialCoord x) *
-      (Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2))) +
-      (-(-deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) * (S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x)) + (-((S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.cos (polarAngle x) ^ 2 -
-      Real.sin (polarAngle x) ^ 2)) * S.axialScale x - S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * (2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x))))) / S.axialScale x ^ 2) +
-      (-(S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) +
-      S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x) / S.scale x) + -(S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.axialScale x * (S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) /
-      S.axialScale x)))))) +
-      (S.axialScale x)⁻¹ *
-      (-(deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) * (S.a ^ 2 *
-      S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + (-(S.a ^ 2 * (deriv S.metricFn (radialCoord x) *
-      (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) + S.metricFn (radialCoord x) *
-      ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
-      Real.sin (polarAngle x) ^ 2))) + (-(-deriv S.metricFn (radialCoord x) / (2 *
-      S.metricFn (radialCoord x)) * (S.a ^ 2 * S.metricFn (radialCoord x) *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + S.a ^ 2 * S.metricFn (radialCoord x) *
+      -(S.metricFn (radialCoord x))⁻¹ * (_root_.deriv S.metricFn (radialCoord x) *
+      S.metricFn (radialCoord x) * S.a ^ 2 * Real.sinh (radialCoord x) *
+      Real.cosh (radialCoord x) * (S.scale x)⁻¹ * (1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) * S.metricFn (radialCoord x) * S.a ^ 2 *
       Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2 *
-      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2) / S.axialScale x)) + ((-(S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.cos (polarAngle x) ^ 2 -
-      Real.sin (polarAngle x) ^ 2)) * S.scale x) + S.a ^ 2 *
-      (Real.sinh (radialCoord x) ^ 2 * (Real.sin (polarAngle x) *
-      Real.cos (polarAngle x))) * (S.a ^ 2 * (2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)))) / S.scale x ^ 2 + (-(S.a ^ 2 * Real.sinh (radialCoord x) *
-      Real.cosh (radialCoord x) / S.scale x * (S.a ^ 2 * S.metricFn (radialCoord x) *
-      Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-      Real.sin (polarAngle x) ^ 2)) + -(S.a ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x) / S.scale x * (S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
-      Real.sin (polarAngle x) * Real.cos (polarAngle x) / S.scale x)) + S.a ^ 2 *
-      Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x) /
-      S.scale x * (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-      Real.cos (polarAngle x)) / S.axialScale x))))) := by
+      (S.axialScale x)⁻¹ * (1 / 2) + _root_.deriv S.metricFn (radialCoord x) ^ 2 * (1 / 2) +
+      _root_.deriv S.metricFn (radialCoord x) ^ 2 * S.metricFn (radialCoord x) *
+      (S.metricFn (radialCoord x))⁻¹ * (-1 / 2) + S.metricFn (radialCoord x) *
+      _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * (1 / 2))
+      + S.metricFn (radialCoord x) *
+        (_root_.deriv (_root_.deriv S.metricFn) (radialCoord x) *
+        S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ ^ 2 * (-1 / 2) +
+        _root_.deriv S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 *
+        Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * (S.scale x)⁻¹ * (-1 / 2) +
+        _root_.deriv S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 *
+        Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
+        Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ * (-1 / 2) - S.a ^ 2 *
+        Real.cosh (radialCoord x) ^ 2 * S.scale x * (S.scale x)⁻¹ ^ 2 - S.a ^ 2 *
+        Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * S.axialScale x *
+        (S.axialScale x)⁻¹ ^ 2 - S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * S.scale x *
+        (S.scale x)⁻¹ ^ 2 - S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * S.axialScale x * (S.axialScale x)⁻¹ ^ 2 + S.a ^ 4 *
+        Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (S.scale x)⁻¹ ^ 2 +
+        S.a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ ^ 2)
+      + (S.scale x)⁻¹ * (-(_root_.deriv S.metricFn (radialCoord x) * S.a ^ 2 *
+        Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) -
+        S.metricFn (radialCoord x) * S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 -
+        S.metricFn (radialCoord x) * S.a ^ 2 * Real.cosh (radialCoord x) ^ 2 +
+        S.metricFn (radialCoord x) * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 *
+        Real.cosh (radialCoord x) ^ 2 * (S.scale x)⁻¹ - S.metricFn (radialCoord x) *
+        S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ - S.a ^ 2 *
+        Real.sinh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 * S.axialScale x *
+        (S.axialScale x)⁻¹ ^ 2 + S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * S.axialScale x * (S.axialScale x)⁻¹ ^ 2 + S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 2 * (S.scale x)⁻¹ * Real.cos (polarAngle x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ + S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 4 * Real.cos (polarAngle x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ ^ 2)
+      + (S.axialScale x)⁻¹ * (-(_root_.deriv S.metricFn (radialCoord x) * S.a ^ 2 *
+        Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sin (polarAngle x) ^ 2) - S.metricFn (radialCoord x) * S.a ^ 2 *
+        Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 -
+        S.metricFn (radialCoord x) * S.a ^ 2 * Real.cosh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 - S.metricFn (radialCoord x) * S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * (S.scale x)⁻¹ + S.metricFn (radialCoord x) * S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 *
+        Real.sin (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ + S.a ^ 2 *
+        Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * S.scale x *
+        (S.scale x)⁻¹ ^ 2 - S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+        Real.cos (polarAngle x) ^ 2 * S.scale x * (S.scale x)⁻¹ ^ 2 + S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 *
+        Real.cos (polarAngle x) ^ 2 * (S.scale x)⁻¹ ^ 2 + S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 4 * Real.sin (polarAngle x) ^ 2 * (S.axialScale x)⁻¹ *
+        Real.cos (polarAngle x) ^ 2 * (S.scale x)⁻¹) := by
   have hdiag : ∀ k l : Fin 1 ⊕ Fin 3, k ≠ l → S.toCoordinateMetric.ginvComp x k l = 0 := by
     intro k l hkl
     rw [toCoordinateMetric_ginvComp]
