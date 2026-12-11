@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Tables
@@ -40,11 +41,13 @@ as they must in a static chart, and so do `(ξ, φ)` and `(η, φ)`.
   components.
 - `ToroidalMetric.ricci_xieta`, `ricci_etaxi` : the two nonvanishing off-diagonal components.
 - `ToroidalMetric.ricciComp_eq_zero_of_ne` : every other off-diagonal component vanishes.
+- `ToroidalMetric.ricciScalar_eq` : the Ricci scalar, the trace against the inverse metric.
 
 ## iii. Table of contents
 
 - A. The diagonal components
 - B. The off-diagonal components
+- C. The Ricci scalar
 
 ## iv. References
 
@@ -783,6 +786,59 @@ lemma ricciComp_eq_zero_of_ne (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈
   · exact ricci_zx_eq_zero S x hx hcont hd hf hf'
   · exact ricci_zy_eq_zero S x hx hcont hd hf hf'
   · exact absurd rfl hσν
+
+
+/-!
+
+## C. The Ricci scalar
+
+The metric is diagonal, so the trace against the inverse metric keeps only the four diagonal
+components, weighted by `-f⁻¹`, `f`, `D²/a²` and `D²/(a² sinh²ξ)`. Clearing the denominators and
+reducing `sinh²ξ` and `sin²η` leaves one polynomial over `D² sinh ξ a²`.
+
+-/
+
+/-- The Ricci scalar
+`R = (2 D (cosh ξ cos η a² f' + sinh ξ a² f + 3 sinh ξ f) - 2 D² sinh ξ (sin²η - a² f'') -
+4 sinh³ξ a² f - 6 cosh ξ cos η sinh ξ a² f)/(D² sinh ξ a²)`, in the combination of profile and
+chart coordinates that the trace produces. -/
+lemma ricciScalar_eq (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.ricciScalar x =
+      (2 * Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
+            deriv S.metricFn (radialCoord x) +
+          2 * Real.cosh (radialCoord x) * S.conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
+              S.metricFn (radialCoord x) -
+          6 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) * Real.sinh (radialCoord x) *
+              S.a ^ 2 * S.metricFn (radialCoord x) +
+          2 * S.conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) -
+          2 * S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) -
+          S.conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2 *
+              deriv (deriv S.metricFn) (radialCoord x) +
+          2 * S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) * S.a ^ 2 *
+              S.metricFn (radialCoord x) +
+          2 * S.conformal x * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
+              deriv S.metricFn (radialCoord x) -
+          2 * S.conformal x * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
+          4 * Real.sinh (radialCoord x) ^ 3 * S.a ^ 2 * S.metricFn (radialCoord x) +
+          6 * Real.sinh (radialCoord x) * S.a ^ 2 * S.metricFn (radialCoord x)) /
+        (S.conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2) := by
+  have hdiag : ∀ k l : Fin 1 ⊕ Fin 3, k ≠ l → S.toCoordinateMetric.ginvComp x k l = 0 := by
+    intro k l hkl
+    rw [toCoordinateMetric_ginvComp]
+    exact ginvComp_off S x hkl
+  rw [CoordinateMetric.ricciScalar_eq_diag _ _ hdiag]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three,
+    toCoordinateMetric_ginvComp, ginvComp_tt, ginvComp_rr, ginvComp_thetatheta,
+    ginvComp_phiphi, scale, axialScale]
+  rw [ricci_tt S x hx hcont hd hf hf', ricci_xixi S x hx hcont hd hf hf',
+    ricci_etaeta S x hx hcont hd hf hf', ricci_phiphi S x hx hcont hd hf hf']
+  simp only [conformal]
+  field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx, a_ne_zero S hx]
+  ring_nf
 
 end ToroidalMetric
 
