@@ -299,8 +299,7 @@ the static toroidal metric. -/
 lemma riemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
             S.conformal x / 2 +
@@ -331,8 +330,7 @@ divided by `D⁴`, for the static toroidal metric. -/
 lemma riemann_rphirphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       S.a ^ 2 * (S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 *
             (2 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
@@ -363,8 +361,7 @@ Toroidal metric. -/
 lemma riemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       Real.sinh (radialCoord x) ^ 2 *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) *
@@ -394,8 +391,7 @@ index `φ` occurring once in each. -/
 lemma riemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
           Real.sin (polarAngle x) *
