@@ -38,6 +38,8 @@ the elementary factors `sinh ξ cosh ξ` and `sin η cos η`.
   `∂_ξ` of the three static symbols.
 - `SpheroidalMetric.deriv_christoffel_time` : the derivative along `t` of any symbol, which
   vanishes because no closed form depends on `t`.
+- `SpheroidalMetric.deriv_christoffel_thetather_symm` : the same derivative in the order of the
+  lower index pair that the curvature formula produces.
 - `SpheroidalMetric.deriv_christoffel_thetather`, `deriv_christoffel_thetathetatheta`,
   `deriv_christoffel_thetaphiphi`, `deriv_christoffel_rthetatheta`, `deriv_christoffel_rphiphi`,
   `deriv_christoffel_phiphir`, `deriv_christoffel_phiphitheta` : the derivatives of the seven
@@ -544,6 +546,28 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
     deriv_sinh_sq, deriv_sin_cos_any, deriv_axialScale_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
     field_simp [hx.2.2] <;> ring_nf
+
+lemma deriv_christoffel_thetather_symm (S : SpheroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)) x =
+      (if μ = Sum.inr 0 then
+        (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+              S.scale x -
+            S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) *
+              (S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)))) /
+          (S.scale x) ^ 2
+       else if μ = Sum.inr 1 then
+        (-(S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x))) *
+            (S.a ^ 2 * (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)))) /
+          (S.scale x) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 1)
+      (Sum.inr 1) (Sum.inr 0)))]
+  exact deriv_christoffel_thetather S x hx hcont hd μ
 
 end SpheroidalMetric
 

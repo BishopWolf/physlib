@@ -15,7 +15,7 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 # Riemann components of the static spheroidal metric
 
 The Riemann components of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²(sinh²ξ + sin²η) dη² +
-a² sinh²ξ sin²η dφ²` that carry exactly one time index, in closed form.
+a² sinh²ξ sin²η dφ²`, in closed form.
 
 ## i. Overview
 
@@ -38,12 +38,15 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
   `a² f f' sinh ξ cosh ξ/(2A²)` and `-a² f' sinh ξ cosh ξ/2`.
 - `SpheroidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
   `f f' cosh ξ/(2 sinh ξ)` and `-a² f' sinh ξ cosh ξ sin²η/2`.
+- `SpheroidalMetric.riemann_etaxietaxi` : the spatial component `R^η_{ξηξ}`, which the angular
+  part of the Ricci trace requires.
 
 ## iii. Table of contents
 
 - A. The components `R^t_{ξtξ}` and `R^ξ_{tξt}`
 - B. The components `R^t_{ηtη}` and `R^η_{tηt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
+- D. The spatial component `R^η_{ξηξ}`
 
 ## iv. References
 
@@ -249,6 +252,47 @@ lemma riemann_tphitphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
   simp [christoffel]; field_simp [a_ne_zero S hx, hx.1, hx.2.1]
+
+
+/-!
+
+## D. The spatial component `R^η_{ξηξ}`
+
+The Ricci trace in the angular directions needs the components that carry no time index. In this
+chart the derivative terms are those of the two angular symbols of section C of
+`Spheroidal/ChristoffelDeriv.lean`, and the product term is `Γ^η_{ηξ} Γ^ξ_{ξξ}`.
+
+-/
+
+/-- `R^η_{ξηξ}` for the static spheroidal metric. -/
+lemma riemann_etaxietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) =
+      -((S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+            S.scale x -
+          S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) *
+            (S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)))) /
+        (S.scale x) ^ 2) -
+        (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) / S.scale x) ^ 2 +
+      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) / S.scale x) *
+        (-(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x))) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, deriv_christoffel_thetather_symm S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  set V := S.scale x with hV
+  have hV0 : V ≠ 0 := by rw [hV]; exact hx.2.1
+  field_simp [hV0, hx.1]
+  ring
 
 end SpheroidalMetric
 
