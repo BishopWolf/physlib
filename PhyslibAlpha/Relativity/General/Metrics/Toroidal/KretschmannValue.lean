@@ -85,20 +85,20 @@ neighbourhood of the point, and the toroidal chart is regular on `S.regular`.
 /-- The angular scale of the chart depends continuously on the point. -/
 private lemma continuousAt_scale (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
     ContinuousAt (fun y : SpaceTime 3 => S.scale y) x := by
-  have hD : ContinuousAt (fun y : SpaceTime 3 => S.conformal y) x :=
-    (contDiffAt_two_conformal S x).continuousAt
-  have hne : S.conformal x ≠ 0 := conformal_ne_zero S hx
+  have hD : ContinuousAt (fun y : SpaceTime 3 => conformal y) x :=
+    (contDiffAt_two_conformal x).continuousAt
+  have hne : conformal x ≠ 0 := conformal_ne_zero S hx
   simp only [scale]
   exact ContinuousAt.div continuousAt_const (hD.pow 2) (pow_ne_zero 2 hne)
 
 /-- The axial scale of the chart depends continuously on the point. -/
 private lemma continuousAt_axialScale (S : ToroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) : ContinuousAt (fun y : SpaceTime 3 => S.axialScale y) x := by
-  have hD : ContinuousAt (fun y : SpaceTime 3 => S.conformal y) x :=
-    (contDiffAt_two_conformal S x).continuousAt
+  have hD : ContinuousAt (fun y : SpaceTime 3 => conformal y) x :=
+    (contDiffAt_two_conformal x).continuousAt
   have hsinh : ContinuousAt (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
     Real.continuous_sinh.continuousAt.comp (contDiffAt_two_radialCoord x).continuousAt
-  have hne : S.conformal x ≠ 0 := conformal_ne_zero S hx
+  have hne : conformal x ≠ 0 := conformal_ne_zero S hx
   simp only [axialScale]
   exact ContinuousAt.div (continuousAt_const.mul (hsinh.pow 2)) (hD.pow 2) (pow_ne_zero 2 hne)
 
@@ -1324,18 +1324,18 @@ sq_trrt S x,
     self_last,
     covariantRiemann_zero_trtth S x hx hcont hd hf hf',
     covariantRiemann_zero_trtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrth S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trthph S x hx hcont hd hf hf',
-    covariantRiemann_zero_tthtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_tthrth S x hx hcont hd hf hf',
-    covariantRiemann_zero_tthrph S x hx hcont hd hf hf',
-    covariantRiemann_zero_tththph S x hx hcont hd hf hf',
-    covariantRiemann_zero_tphrth S x hx hcont hd hf hf',
-    covariantRiemann_zero_tphrph S x hx hcont hd hf hf',
-    covariantRiemann_zero_tphthph S x hx hcont hd hf hf',
-    covariantRiemann_zero_rthrph S x hx hcont hd hf hf',
-    covariantRiemann_zero_rththph S x hx hcont hd hf hf',
+    covariantRiemann_zero_trrth S x hx hcont hd hf,
+    covariantRiemann_zero_trrph S x hx hcont hd hf,
+    covariantRiemann_zero_trthph S x hx hcont hd hf,
+    covariantRiemann_zero_tthtph S x hx hcont hd hf,
+    covariantRiemann_zero_tthrth S x hx hcont hd hf,
+    covariantRiemann_zero_tthrph S x hx hcont hd hf,
+    covariantRiemann_zero_tththph S x hx hcont hd hf,
+    covariantRiemann_zero_tphrth S x hx hcont hd hf,
+    covariantRiemann_zero_tphrph S x hx hcont hd hf,
+    covariantRiemann_zero_tphthph S x hx hcont hd hf,
+    covariantRiemann_zero_rthrph S x hx hcont hd hf,
+    covariantRiemann_zero_rththph S x hx hcont hd hf,
     ginvComp_tt,
     ginvComp_rr,
     ginvComp_thetatheta,
@@ -1361,30 +1361,30 @@ lemma kretschmann_value (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
           deriv (deriv S.metricFn) (radialCoord x) / 2) ^ 2 +
         (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
           -(S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
-          Real.sinh (radialCoord x) / (2 * S.conformal x ^ 3))) ^ 2 +
+          Real.sinh (radialCoord x) / (2 * conformal x ^ 3))) ^ 2 +
         (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
           S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) * (1 - Real.cosh (radialCoord x) *
-          Real.cos (polarAngle x)) / (2 * S.conformal x ^ 3)) ^ 2 +
+          Real.cos (polarAngle x)) / (2 * conformal x ^ 3)) ^ 2 +
         (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
           S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-          S.conformal x / 2 + S.metricFn (radialCoord x) * (1 - Real.cosh (radialCoord x) *
+          conformal x / 2 + S.metricFn (radialCoord x) * (1 - Real.cosh (radialCoord x) *
           Real.cos (polarAngle x) - Real.sinh (radialCoord x) ^ 2)) /
-          (S.metricFn (radialCoord x) * S.conformal x ^ 4)) ^ 2 +
+          (S.metricFn (radialCoord x) * conformal x ^ 4)) ^ 2 +
         (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
           S.a ^ 2 * (S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 * (2 -
           Real.cosh (radialCoord x) * Real.cos (polarAngle x) - Real.cos (polarAngle x) ^ 2) -
           deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * (1 -
-          Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
-          (S.metricFn (radialCoord x) * S.conformal x ^ 4)) ^ 2 +
+          Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * conformal x / 2) /
+          (S.metricFn (radialCoord x) * conformal x ^ 4)) ^ 2 +
         (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
           S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (1 - Real.cosh (radialCoord x) *
           Real.cos (polarAngle x)) * (S.a ^ 2 * S.metricFn (radialCoord x) -
-          S.conformal x ^ 2) / S.conformal x ^ 6) ^ 2) +
+          conformal x ^ 2) / conformal x ^ 6) ^ 2) +
       8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
         (S.ginvComp x idxP idxP) ^ 2 *
         (S.a ^ 2 * Real.sinh (radialCoord x) * Real.sin (polarAngle x) * (1 -
-        Real.cosh (radialCoord x) * Real.cos (polarAngle x)) / S.conformal x ^ 4) ^ 2) := by
+        Real.cosh (radialCoord x) * Real.cos (polarAngle x)) / conformal x ^ 4) ^ 2) := by
   rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
   simp only [covariantRiemann_trtr S x hx hcont hd hf hf',
     covariantRiemann_tthetathetat S x hx hcont hd hf,

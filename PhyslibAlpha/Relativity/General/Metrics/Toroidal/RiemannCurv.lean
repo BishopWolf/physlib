@@ -302,11 +302,11 @@ lemma riemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-            S.conformal x / 2 +
+            conformal x / 2 +
           S.metricFn (radialCoord x) *
             (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
               Real.sinh (radialCoord x) ^ 2)) /
-        S.conformal x ^ 4 := by
+        conformal x ^ 4 := by
   have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
     linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
   have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
@@ -336,8 +336,8 @@ lemma riemann_rphirphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
             (2 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
               Real.cos (polarAngle x) ^ 2) -
           deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
-              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
-        S.conformal x ^ 4 := by
+              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * conformal x / 2) /
+        conformal x ^ 4 := by
   have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
     linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
   have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
@@ -365,8 +365,8 @@ lemma riemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
     S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       Real.sinh (radialCoord x) ^ 2 *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) *
-          (S.a ^ 2 * S.metricFn (radialCoord x) - S.conformal x ^ 2) /
-        S.conformal x ^ 4 := by
+          (S.a ^ 2 * S.metricFn (radialCoord x) - conformal x ^ 2) /
+        conformal x ^ 4 := by
   have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
     linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
   have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
@@ -396,7 +396,7 @@ lemma riemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
       S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
           Real.sin (polarAngle x) *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        S.conformal x ^ 4 := by
+        conformal x ^ 4 := by
   have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
     linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
   have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by

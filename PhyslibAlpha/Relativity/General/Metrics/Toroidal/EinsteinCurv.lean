@@ -71,22 +71,22 @@ lemma einstein_tt (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) =
       S.metricFn (radialCoord x) *
-        (Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
+        (Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
               deriv S.metricFn (radialCoord x) +
-            2 * Real.cosh (radialCoord x) * S.conformal x * Real.sinh (radialCoord x) *
+            2 * Real.cosh (radialCoord x) * conformal x * Real.sinh (radialCoord x) *
                 S.a ^ 2 * S.metricFn (radialCoord x) -
             6 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
                 Real.sinh (radialCoord x) * S.a ^ 2 * S.metricFn (radialCoord x) +
-            2 * S.conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) -
-            2 * S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) +
-            2 * S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) * S.a ^ 2 *
+            2 * conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) -
+            2 * conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) +
+            2 * conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) * S.a ^ 2 *
                 S.metricFn (radialCoord x) +
-            S.conformal x * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
+            conformal x * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
                 deriv S.metricFn (radialCoord x) -
-            S.conformal x * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
+            conformal x * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
             4 * Real.sinh (radialCoord x) ^ 3 * S.a ^ 2 * S.metricFn (radialCoord x) +
             6 * Real.sinh (radialCoord x) * S.a ^ 2 * S.metricFn (radialCoord x)) /
-        (2 * S.conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2) := by
+        (2 * conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_tt S x hx hcont hd hf hf',
     ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_tt]
   simp only [conformal]
@@ -99,28 +99,28 @@ lemma einstein_xixi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 0) =
-      -(2 * Real.cosh (radialCoord x) ^ 2 * S.conformal x * Real.cos (polarAngle x) *
+      -(2 * Real.cosh (radialCoord x) ^ 2 * conformal x * Real.cos (polarAngle x) *
               S.a ^ 2 * S.metricFn (radialCoord x) +
             2 * Real.cosh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 * S.a ^ 2 *
                 S.metricFn (radialCoord x) +
-            Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) *
+            Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) *
                 Real.sinh (radialCoord x) * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
-            2 * Real.cosh (radialCoord x) * S.conformal x * S.a ^ 2 *
+            2 * Real.cosh (radialCoord x) * conformal x * S.a ^ 2 *
                 S.metricFn (radialCoord x) -
             4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
                 Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 * S.metricFn (radialCoord x) -
             4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) * S.a ^ 2 *
                 S.metricFn (radialCoord x) +
-            2 * S.conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 -
-            2 * S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 *
+            2 * conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 -
+            2 * conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 *
                 Real.sinh (radialCoord x) ^ 2 +
-            S.conformal x * Real.sinh (radialCoord x) ^ 3 * S.a ^ 2 *
+            conformal x * Real.sinh (radialCoord x) ^ 3 * S.a ^ 2 *
                 deriv S.metricFn (radialCoord x) -
-            S.conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
+            conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
                 deriv S.metricFn (radialCoord x) +
             4 * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 * S.metricFn (radialCoord x) +
             2 * S.a ^ 2 * S.metricFn (radialCoord x)) /
-        (2 * S.conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
+        (2 * conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
           S.metricFn (radialCoord x)) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_xixi S x hx hcont hd hf hf',
     ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_rr]
@@ -135,18 +135,18 @@ lemma einstein_etaeta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) =
       S.a ^ 2 *
-        (-2 * Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) *
+        (-2 * Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) *
               deriv S.metricFn (radialCoord x) +
             4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
                 Real.sinh (radialCoord x) * S.metricFn (radialCoord x) +
-            S.conformal x ^ 2 * Real.sinh (radialCoord x) *
+            conformal x ^ 2 * Real.sinh (radialCoord x) *
                 deriv (deriv S.metricFn) (radialCoord x) -
-            2 * S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) *
+            2 * conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) *
                 S.metricFn (radialCoord x) +
-            2 * S.conformal x * deriv S.metricFn (radialCoord x) -
+            2 * conformal x * deriv S.metricFn (radialCoord x) -
             4 * Real.sinh (radialCoord x) * S.metricFn (radialCoord x)) /
-        (2 * S.conformal x ^ 4 * Real.sinh (radialCoord x)) := by
-  rw [CoordinateMetric.einsteinComp_def, ricci_etaeta S x hx hcont hd hf hf',
+        (2 * conformal x ^ 4 * Real.sinh (radialCoord x)) := by
+  rw [CoordinateMetric.einsteinComp_def, ricci_etaeta S x hx hcont hd hf,
     ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_thetatheta]
   simp only [conformal, scale]
   field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx, a_ne_zero S hx] <;> ring_nf
@@ -159,26 +159,26 @@ lemma einstein_phiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.einsteinComp x (Sum.inr 2) (Sum.inr 2) =
       S.a ^ 2 *
-        (2 * Real.cosh (radialCoord x) ^ 2 * S.conformal x * Real.cos (polarAngle x) *
+        (2 * Real.cosh (radialCoord x) ^ 2 * conformal x * Real.cos (polarAngle x) *
               S.metricFn (radialCoord x) +
             2 * Real.cosh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 *
                 S.metricFn (radialCoord x) -
-            2 * Real.cosh (radialCoord x) * S.conformal x * Real.sinh (radialCoord x) ^ 2 *
+            2 * Real.cosh (radialCoord x) * conformal x * Real.sinh (radialCoord x) ^ 2 *
                 S.metricFn (radialCoord x) -
-            2 * Real.cosh (radialCoord x) * S.conformal x * S.metricFn (radialCoord x) -
+            2 * Real.cosh (radialCoord x) * conformal x * S.metricFn (radialCoord x) -
             2 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
                 Real.sinh (radialCoord x) ^ 2 * S.metricFn (radialCoord x) -
             4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
                 S.metricFn (radialCoord x) +
-            S.conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+            conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
                 deriv (deriv S.metricFn) (radialCoord x) -
-            2 * S.conformal x * Real.sinh (radialCoord x) ^ 3 *
+            2 * conformal x * Real.sinh (radialCoord x) ^ 3 *
                 deriv S.metricFn (radialCoord x) +
             4 * Real.sinh (radialCoord x) ^ 4 * S.metricFn (radialCoord x) +
             2 * Real.sinh (radialCoord x) ^ 2 * S.metricFn (radialCoord x) +
             2 * S.metricFn (radialCoord x)) /
-        (2 * S.conformal x ^ 4) := by
-  rw [CoordinateMetric.einsteinComp_def, ricci_phiphi S x hx hcont hd hf hf',
+        (2 * conformal x ^ 4) := by
+  rw [CoordinateMetric.einsteinComp_def, ricci_phiphi S x hx hcont hd hf,
     ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_phiphi]
   simp only [conformal, axialScale]
   field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx, a_ne_zero S hx] <;> ring_nf
@@ -199,7 +199,7 @@ lemma einstein_xieta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
     S.toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 1) =
       Real.sin (polarAngle x) *
         (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        (S.conformal x ^ 2 * Real.sinh (radialCoord x)) := by
+        (conformal x ^ 2 * Real.sinh (radialCoord x)) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_xieta S x hx hcont hd hf hf',
     toCoordinateMetric_gComp, gComp_off S x (α := Sum.inr 0) (β := Sum.inr 1) (by simp)]
   ring

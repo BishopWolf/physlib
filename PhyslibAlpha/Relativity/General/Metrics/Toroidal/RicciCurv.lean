@@ -118,12 +118,12 @@ lemma ricci_tt (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inl 0) =
       S.metricFn (radialCoord x) *
-        (S.conformal x * Real.sinh (radialCoord x) *
+        (conformal x * Real.sinh (radialCoord x) *
             deriv (deriv S.metricFn) (radialCoord x) -
           (Real.cosh (radialCoord x) * Real.cos (polarAngle x) +
               Real.sinh (radialCoord x) ^ 2 - 1) *
             deriv S.metricFn (radialCoord x)) /
-        (2 * S.conformal x * Real.sinh (radialCoord x)) := by
+        (2 * conformal x * Real.sinh (radialCoord x)) := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -162,29 +162,29 @@ lemma ricci_xixi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 0) =
-      -(2 * Real.cosh (radialCoord x) ^ 2 * S.conformal x * Real.cos (polarAngle x) *
+      -(2 * Real.cosh (radialCoord x) ^ 2 * conformal x * Real.cos (polarAngle x) *
             S.metricFn (radialCoord x) +
           2 * Real.cosh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 *
               S.metricFn (radialCoord x) -
-          Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) *
+          Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) *
               Real.sinh (radialCoord x) * deriv S.metricFn (radialCoord x) -
-          2 * Real.cosh (radialCoord x) * S.conformal x * Real.sinh (radialCoord x) ^ 2 *
+          2 * Real.cosh (radialCoord x) * conformal x * Real.sinh (radialCoord x) ^ 2 *
               S.metricFn (radialCoord x) -
-          2 * Real.cosh (radialCoord x) * S.conformal x * S.metricFn (radialCoord x) +
+          2 * Real.cosh (radialCoord x) * conformal x * S.metricFn (radialCoord x) +
           2 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
               Real.sinh (radialCoord x) ^ 2 * S.metricFn (radialCoord x) -
           4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
               S.metricFn (radialCoord x) +
-          S.conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+          conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
               deriv (deriv S.metricFn) (radialCoord x) -
-          2 * S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 *
+          2 * conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 *
               S.metricFn (radialCoord x) -
-          S.conformal x * Real.sinh (radialCoord x) ^ 3 * deriv S.metricFn (radialCoord x) +
-          S.conformal x * Real.sinh (radialCoord x) * deriv S.metricFn (radialCoord x) +
+          conformal x * Real.sinh (radialCoord x) ^ 3 * deriv S.metricFn (radialCoord x) +
+          conformal x * Real.sinh (radialCoord x) * deriv S.metricFn (radialCoord x) +
           4 * Real.sinh (radialCoord x) ^ 4 * S.metricFn (radialCoord x) -
           2 * Real.sinh (radialCoord x) ^ 2 * S.metricFn (radialCoord x) +
           2 * S.metricFn (radialCoord x)) /
-        (2 * S.conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
+        (2 * conformal x ^ 2 * Real.sinh (radialCoord x) ^ 2 *
           S.metricFn (radialCoord x)) := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -221,19 +221,18 @@ profile. -/
 lemma ricci_etaeta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 1) =
-      (Real.cosh (radialCoord x) * S.conformal x * S.a ^ 2 * S.metricFn (radialCoord x) -
+      (Real.cosh (radialCoord x) * conformal x * S.a ^ 2 * S.metricFn (radialCoord x) -
           Real.cosh (radialCoord x) * Real.cos (polarAngle x) * S.a ^ 2 *
             S.metricFn (radialCoord x) +
-          S.conformal x ^ 3 * Real.cos (polarAngle x) -
-          S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 +
-          S.conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
+          conformal x ^ 3 * Real.cos (polarAngle x) -
+          conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 +
+          conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
             deriv S.metricFn (radialCoord x) -
           2 * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 * S.metricFn (radialCoord x) +
           S.a ^ 2 * S.metricFn (radialCoord x)) /
-        S.conformal x ^ 4 := by
+        conformal x ^ 4 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -268,29 +267,28 @@ lemma ricci_etaeta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
 lemma ricci_phiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 2) =
-      (Real.cosh (radialCoord x) ^ 2 * S.conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
+      (Real.cosh (radialCoord x) ^ 2 * conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
             S.metricFn (radialCoord x) +
           Real.cosh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 * S.a ^ 2 *
               S.metricFn (radialCoord x) +
-          Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) *
+          Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) *
               Real.sinh (radialCoord x) * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
-          Real.cosh (radialCoord x) * S.conformal x * S.a ^ 2 * S.metricFn (radialCoord x) -
+          Real.cosh (radialCoord x) * conformal x * S.a ^ 2 * S.metricFn (radialCoord x) -
           4 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) *
               Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 * S.metricFn (radialCoord x) -
           2 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) * S.a ^ 2 *
               S.metricFn (radialCoord x) +
-          S.conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 -
-          S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) ^ 2 +
-          S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
+          conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 -
+          conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) ^ 2 +
+          conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
               S.metricFn (radialCoord x) -
-          S.conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
+          conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
               deriv S.metricFn (radialCoord x) +
           4 * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 * S.metricFn (radialCoord x) +
           S.a ^ 2 * S.metricFn (radialCoord x)) /
-        S.conformal x ^ 4 := by
+        conformal x ^ 4 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -338,7 +336,7 @@ lemma ricci_xieta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 1) =
       Real.sin (polarAngle x) *
         (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        (S.conformal x ^ 2 * Real.sinh (radialCoord x)) := by
+        (conformal x ^ 2 * Real.sinh (radialCoord x)) := by
   have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
     linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
   rw [CoordinateMetric.ricciComp_formula]
@@ -374,12 +372,11 @@ lemma ricci_xieta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
 lemma ricci_etaxi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 0) =
       Real.sin (polarAngle x) *
         (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
-        (S.conformal x ^ 2 * Real.sinh (radialCoord x)) := by
+        (conformal x ^ 2 * Real.sinh (radialCoord x)) := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -449,8 +446,7 @@ private lemma ricci_tx_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_ty_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inr 1) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -484,8 +480,7 @@ private lemma ricci_ty_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_tz_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inr 2) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -589,8 +584,7 @@ private lemma ricci_xz_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_yt_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inl 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -624,8 +618,7 @@ private lemma ricci_yt_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_yz_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 2) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -659,8 +652,7 @@ private lemma ricci_yz_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_zt_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inl 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -694,8 +686,7 @@ private lemma ricci_zt_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_zx_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -729,8 +720,7 @@ private lemma ricci_zx_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
 private lemma ricci_zy_eq_zero (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 1) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -772,19 +762,19 @@ lemma ricciComp_eq_zero_of_ne (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈
   fin_cases σ <;> fin_cases ν
   · exact absurd rfl hσν
   · exact ricci_tx_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_ty_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_tz_eq_zero S x hx hcont hd hf hf'
+  · exact ricci_ty_eq_zero S x hx hcont hd hf
+  · exact ricci_tz_eq_zero S x hx hcont hd hf
   · exact ricci_xt_eq_zero S x hx hcont hd hf hf'
   · exact absurd rfl hσν
   · exact absurd ⟨rfl, rfl⟩ hξη
   · exact ricci_xz_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_yt_eq_zero S x hx hcont hd hf hf'
+  · exact ricci_yt_eq_zero S x hx hcont hd hf
   · exact absurd ⟨rfl, rfl⟩ hηξ
   · exact absurd rfl hσν
-  · exact ricci_yz_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_zt_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_zx_eq_zero S x hx hcont hd hf hf'
-  · exact ricci_zy_eq_zero S x hx hcont hd hf hf'
+  · exact ricci_yz_eq_zero S x hx hcont hd hf
+  · exact ricci_zt_eq_zero S x hx hcont hd hf
+  · exact ricci_zx_eq_zero S x hx hcont hd hf
+  · exact ricci_zy_eq_zero S x hx hcont hd hf
   · exact absurd rfl hσν
 
 
@@ -808,24 +798,24 @@ lemma ricciScalar_eq (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciScalar x =
-      (2 * Real.cosh (radialCoord x) * S.conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
+      (2 * Real.cosh (radialCoord x) * conformal x * Real.cos (polarAngle x) * S.a ^ 2 *
             deriv S.metricFn (radialCoord x) +
-          2 * Real.cosh (radialCoord x) * S.conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
+          2 * Real.cosh (radialCoord x) * conformal x * Real.sinh (radialCoord x) * S.a ^ 2 *
               S.metricFn (radialCoord x) -
           6 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) * Real.sinh (radialCoord x) *
               S.a ^ 2 * S.metricFn (radialCoord x) +
-          2 * S.conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) -
-          2 * S.conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) -
-          S.conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2 *
+          2 * conformal x ^ 3 * Real.cos (polarAngle x) * Real.sinh (radialCoord x) -
+          2 * conformal x ^ 2 * Real.sin (polarAngle x) ^ 2 * Real.sinh (radialCoord x) -
+          conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2 *
               deriv (deriv S.metricFn) (radialCoord x) +
-          2 * S.conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) * S.a ^ 2 *
+          2 * conformal x * Real.cos (polarAngle x) * Real.sinh (radialCoord x) * S.a ^ 2 *
               S.metricFn (radialCoord x) +
-          2 * S.conformal x * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
+          2 * conformal x * Real.sinh (radialCoord x) ^ 2 * S.a ^ 2 *
               deriv S.metricFn (radialCoord x) -
-          2 * S.conformal x * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
+          2 * conformal x * S.a ^ 2 * deriv S.metricFn (radialCoord x) -
           4 * Real.sinh (radialCoord x) ^ 3 * S.a ^ 2 * S.metricFn (radialCoord x) +
           6 * Real.sinh (radialCoord x) * S.a ^ 2 * S.metricFn (radialCoord x)) /
-        (S.conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2) := by
+        (conformal x ^ 2 * Real.sinh (radialCoord x) * S.a ^ 2) := by
   have hdiag : ∀ k l : Fin 1 ⊕ Fin 3, k ≠ l → S.toCoordinateMetric.ginvComp x k l = 0 := by
     intro k l hkl
     rw [toCoordinateMetric_ginvComp]
@@ -835,7 +825,7 @@ lemma ricciScalar_eq (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
     toCoordinateMetric_ginvComp, ginvComp_tt, ginvComp_rr, ginvComp_thetatheta,
     ginvComp_phiphi, scale, axialScale]
   rw [ricci_tt S x hx hcont hd hf hf', ricci_xixi S x hx hcont hd hf hf',
-    ricci_etaeta S x hx hcont hd hf hf', ricci_phiphi S x hx hcont hd hf hf']
+    ricci_etaeta S x hx hcont hd hf, ricci_phiphi S x hx hcont hd hf]
   simp only [conformal]
   field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx, a_ne_zero S hx]
   ring_nf
