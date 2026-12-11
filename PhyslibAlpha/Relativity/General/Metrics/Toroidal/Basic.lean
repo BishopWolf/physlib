@@ -95,6 +95,11 @@ noncomputable def radialCoord (x : SpaceTime 3) : ℝ := x (Sum.inr 0)
 /-- The angular coordinate `η` of a chart point. -/
 noncomputable def polarAngle (x : SpaceTime 3) : ℝ := x (Sum.inr 1)
 
+/-- The conformal factor `D = cosh ξ - cos η` of the toroidal chart, whose reciprocal square is the
+common factor of the two spatial scales. -/
+noncomputable def conformal (S : ToroidalMetric) (x : SpaceTime 3) : ℝ :=
+  Real.cosh (radialCoord x) - Real.cos (polarAngle x)
+
 /-- The angular scale `a²(cosh ξ - cos η)⁻²` of the toroidal chart. -/
 noncomputable def scale (S : ToroidalMetric) (x : SpaceTime 3) : ℝ :=
   S.a ^ 2 / (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2

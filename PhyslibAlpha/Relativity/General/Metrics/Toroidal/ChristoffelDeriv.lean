@@ -119,6 +119,78 @@ lemma deriv_christoffel_comp_radius (S : ToroidalMetric) (x : SpaceTime 3)
     hψ.hasDerivAt μ
   simpa only [radialCoord] using hcomp
 
+/-- The derivative of `Γ^t_{tξ} = f'/(2f)` in every direction is the derivative of its profile along
+`ξ` and zero in the other three. -/
+lemma deriv_christoffel_ttr_any (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
+      deriv (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) (radialCoord x) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  have hψ : DifferentiableAt ℝ (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s))
+      (radialCoord x) :=
+    (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn (radialCoord x)
+      hf hf' hx.1).differentiableAt
+  exact deriv_christoffel_comp_radius S x hx hcont hd _ _ _ _
+    (fun y => by simp [christoffel]) hψ μ
+
+/-- The derivative of `Γ^ξ_{tt} = f f'/2` in every direction is the derivative of its profile along
+`ξ` and zero in the other three. -/
+lemma deriv_christoffel_rtt_any (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
+      deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (radialCoord x) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  have hψ : DifferentiableAt ℝ (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2)
+      (radialCoord x) :=
+    (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
+      (radialCoord x) hf hf').differentiableAt
+  exact deriv_christoffel_comp_radius S x hx hcont hd _ _ _ _
+    (fun y => by simp [christoffel]) hψ μ
+
+/-- The derivative of `Γ^ξ_{ξξ} = -f'/(2f)` in every direction is the derivative of its profile
+along `ξ` and zero in the other three. -/
+lemma deriv_christoffel_rrr_any (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
+      deriv (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) (radialCoord x) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  have hψ : DifferentiableAt ℝ (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s))
+      (radialCoord x) :=
+    (GeneralRelativity.Metrics.hasDerivAt_neg_derivFn_div_two_mul S.metricFn (radialCoord x)
+      hf hf' hx.1).differentiableAt
+  exact deriv_christoffel_comp_radius S x hx hcont hd _ _ _ _
+    (fun y => by simp [christoffel]) hψ μ
+
+/-- Two symbols with the same closed form have the same coordinate derivatives. This is how a
+trace, which writes the lower indices in the order it produces them, reaches a symbol tabulated
+in the opposite order. -/
+lemma deriv_christoffel_congr (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    {k i j k' i' j' : Fin 1 ⊕ Fin 3} {μ : Fin 1 ⊕ Fin 3}
+    (h : ∀ y : SpaceTime 3, christoffel S y k i j = christoffel S y k' i' j') :
+    ∂_ μ (fun y => S.toCoordinateMetric.christoffel y k i j) x =
+      ∂_ μ (fun y => S.toCoordinateMetric.christoffel y k' i' j') x := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j),
+    SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k' i' j')]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
+      fun y => christoffel S y k' i' j' := by
+    funext y
+    exact h y
+  rw [hc]
+
 /-- The radial derivative of `Γ^t_{tξ}` is the derivative of its profile `f'/(2f)`. -/
 lemma deriv_christoffel_ttr (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
@@ -512,6 +584,88 @@ lemma deriv_christoffel_rphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
     field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
     simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+
+/-- The derivative of `Γ^t_{ξt}`, which the symmetry of the table makes equal to that of
+`Γ^t_{tξ}`. -/
+lemma deriv_christoffel_ttr_symm (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)) x =
+      deriv (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) (radialCoord x) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [deriv_christoffel_congr S x hx hcont hd
+    (k := Sum.inl 0) (i := Sum.inr 0) (j := Sum.inl 0)
+    (k' := Sum.inl 0) (i' := Sum.inl 0) (j' := Sum.inr 0)
+    (by intro y; exact christoffel_symm_lower S y _ _ _)]
+  exact deriv_christoffel_ttr_any S x hx hcont hd hf hf' μ
+
+/-- The derivative of `Γ^η_{ηξ}`, which the symmetry of the table makes equal to that of
+`Γ^η_{ξη}`. -/
+lemma deriv_christoffel_thetather_symm (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)) x =
+      (if μ = Sum.inr 0 then
+        (Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 1) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [deriv_christoffel_congr S x hx hcont hd
+    (k := Sum.inr 1) (i := Sum.inr 1) (j := Sum.inr 0)
+    (k' := Sum.inr 1) (i' := Sum.inr 0) (j' := Sum.inr 1)
+    (by intro y; exact christoffel_symm_lower S y _ _ _)]
+  exact deriv_christoffel_thetather S x hx hcont hd μ
+
+/-- The derivative of `Γ^φ_{φξ}`, which the symmetry of the table makes equal to that of
+`Γ^φ_{ξφ}`. -/
+lemma deriv_christoffel_phiphir_symm (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)) x =
+      (if μ = Sum.inr 0 then
+        (Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 1) /
+            (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2 -
+          1 / Real.sinh (radialCoord x) ^ 2
+       else if μ = Sum.inr 1 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [deriv_christoffel_congr S x hx hcont hd
+    (k := Sum.inr 2) (i := Sum.inr 2) (j := Sum.inr 0)
+    (k' := Sum.inr 2) (i' := Sum.inr 0) (j' := Sum.inr 2)
+    (by intro y; exact christoffel_symm_lower S y _ _ _)]
+  exact deriv_christoffel_phiphir S x hx hcont hd μ
+
+/-- The derivative of `Γ^φ_{φη}`, which the symmetry of the table makes equal to that of
+`Γ^φ_{ηφ}`. -/
+lemma deriv_christoffel_phiphitheta_symm (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [deriv_christoffel_congr S x hx hcont hd
+    (k := Sum.inr 2) (i := Sum.inr 2) (j := Sum.inr 1)
+    (k' := Sum.inr 2) (i' := Sum.inr 1) (j' := Sum.inr 2)
+    (by intro y; exact christoffel_symm_lower S y _ _ _)]
+  exact deriv_christoffel_phiphitheta S x hx hcont hd μ
 
 end ToroidalMetric
 

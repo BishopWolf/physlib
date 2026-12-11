@@ -30,7 +30,8 @@ symbol `Γ^φ_{ξφ}` needs `sinh ξ ≠ 0`.
 
 ## ii. Key results
 
-- `ToroidalMetric.christoffel` : the closed-form table of all sixty-four symbols.
+- `ToroidalMetric.christoffel` : the closed-form table of all sixty-four symbols, with
+  `christoffel_symm_lower` its symmetry in the two lower indices.
 - `ToroidalMetric.christoffel_eq` : agreement of the computed symbols with the table, and
   `eventual_christoffel_eq` the same on a neighbourhood of a regular point.
 
@@ -102,6 +103,12 @@ noncomputable def christoffel (S : ToroidalMetric) (x : SpaceTime 3)
      else if (i = Sum.inr 1 ∧ j = Sum.inr 2) ∨ (i = Sum.inr 2 ∧ j = Sum.inr 1) then
        -(Real.sin (polarAngle x)) / (Real.cosh (radialCoord x) - Real.cos (polarAngle x))
      else 0)
+
+/-- The table is symmetric in its two lower indices, which is what the Levi-Civita symbols of a
+metric with vanishing torsion are. -/
+lemma christoffel_symm_lower (S : ToroidalMetric) (x : SpaceTime 3) (k i j : Fin 1 ⊕ Fin 3) :
+    christoffel S x k i j = christoffel S x k j i := by
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [christoffel]
 
 /-!
 
