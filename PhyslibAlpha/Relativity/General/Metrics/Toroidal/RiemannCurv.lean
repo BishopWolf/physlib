@@ -15,8 +15,8 @@ import Mathlib.Tactic.Ring
 
 # Riemann curvature of the static toroidal metric
 
-The Riemann components of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²D⁻² dη² + a² sinh²ξ D⁻² dφ²` with
-`D = cosh ξ - cos η` that carry exactly one time index, in closed form.
+The independent Riemann components of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²D⁻² dη² +
+a² sinh²ξ D⁻² dφ²` with `D = cosh ξ - cos η`, in closed form.
 
 ## i. Overview
 
@@ -37,9 +37,12 @@ index and an upper angular index vanishes. That leaves:
   pieces `Γ^t_{tξ} Γ^ξ_{ηη}` and `Γ^t_{tξ} Γ^ξ_{φφ}`.
 
 Together they are the mixed components with one time index whose symbol derivatives are either zero
-or, for `Γ^t_{tξ}` and `Γ^ξ_{tt}`, derivatives of a profile in `ξ` alone. The components with two
-spatial curvature indices are not treated here: they need the derivative of a symbol that depends on
-both chart coordinates, for which no chain rule is available in `SpaceTime.Derivatives`.
+or, for `Γ^t_{tξ}` and `Γ^ξ_{tt}`, derivatives of a profile in `ξ` alone.
+
+The components with two spatial curvature indices, treated in section D, pair `ξ`, `η` and `φ`.
+Each combines the derivatives of two symbols that depend on both chart coordinates, read off from
+`Toroidal/ChristoffelDeriv.lean`, with products of the connection. The `ηφ` component collapses to a
+single product because the two derivative terms cancel against the connection products.
 
 ## ii. Key results
 
@@ -49,12 +52,19 @@ both chart coordinates, for which no chain rule is available in `SpaceTime.Deriv
 - `ToroidalMetric.riemann_thetathetat` : `R^η_{tηt} = -f f' sinh ξ/(2D)`.
 - `ToroidalMetric.riemann_tphitphi` : `R^t_{φtφ} = -a² f' sinh ξ(1 - cosh ξ cos η)/(2D³)`.
 - `ToroidalMetric.riemann_phiphit` : `R^φ_{tφt} = f f'(1 - cosh ξ cos η)/(2 sinh ξ D)`.
+- `ToroidalMetric.riemann_rthetar` : `R^ξ_{ηξη} = a²(f' D sinh ξ/2 + f(1 - cosh ξ cos η -
+  sinh²ξ))/D⁴`.
+- `ToroidalMetric.riemann_rphirphi` : `R^ξ_{φξφ} = a²(f sinh²ξ(2 - cosh ξ cos η - cos²η) -
+  f' D sinh ξ(1 - cosh ξ cos η)/2)/D⁴`.
+- `ToroidalMetric.riemann_thetaphithetaphi` : `R^η_{φηφ} = sinh²ξ(1 - cosh ξ cos η)(a²f -
+  D²)/D⁴`.
 
 ## iii. Table of contents
 
 - A. The components `R^t_{ξtξ}` and `R^ξ_{tξt}`
 - B. The components `R^t_{ηtη}` and `R^η_{tηt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
+- D. The components with two spatial indices
 
 ## iv. References
 
@@ -70,6 +80,12 @@ namespace GeneralRelativity
 
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
+
+-- The branches of `repeat first` below are tried on every goal of a component, so the linters
+-- report the ones that do not apply to that particular component.
+set_option linter.unusedTactic false
+set_option linter.unreachableTactic false
+set_option linter.unnecessarySeqFocus false
 
 namespace Metrics.Toroidal
 
@@ -262,6 +278,111 @@ lemma riemann_tphitphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
   simp [christoffel]
   field_simp [hx.1, conformal_ne_zero S hx]
 
+/-!
+
+## D. The components with two spatial indices
+
+With `ρ = ξ`, `σ = η`, `μ = ξ` and `ν = η`, the derivatives are `∂_ξ Γ^ξ_{ηη}` and the vanishing
+`∂_η Γ^ξ_{ξη}`, and the connection products contribute `Γ^ξ_{ξξ} Γ^ξ_{ηη} - Γ^ξ_{ηη} Γ^η_{ξη}`. With
+`ρ = ξ`, `σ = φ` the same structure gives `∂_ξ Γ^ξ_{φφ} - Γ^ξ_{φφ} Γ^φ_{ξφ}`, and with `ρ = η`,
+`σ = φ` the derivative `∂_η Γ^η_{φφ}` with the products `Γ^η_{ηξ} Γ^ξ_{φφ} - Γ^η_{φφ} Γ^φ_{ηφ}`,
+whose last two terms cancel in the form `sin²η + cos²η = 1`.
+
+-/
+
+set_option maxHeartbeats 2000000 in
+/-- `R^ξ_{ηξη}` equals `a²(f' D sinh ξ/2 + f(1 - cosh ξ cos η - sinh²ξ))` divided by `D⁴`, for
+the static toroidal metric. -/
+lemma riemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
+      S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            S.conformal x / 2 +
+          S.metricFn (radialCoord x) *
+            (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
+              Real.sinh (radialCoord x) ^ 2)) /
+        S.conformal x ^ 4 := by
+  have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  repeat first
+    | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+    | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+    | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+        (by intro y; simp [christoffel] <;> done)]
+  simp only [christoffel_eq S x hx hf]
+  simp (config := { failIfUnchanged := false }) [christoffel]
+  field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx] <;> ring_nf
+  all_goals
+    (simp (config := { failIfUnchanged := false }) only [hsinh, hsin] <;> ring_nf)
+
+set_option maxHeartbeats 2000000 in
+/-- `R^ξ_{φξφ}` equals `a²(f sinh²ξ(2 - cosh ξ cos η - cos²η) - f' D sinh ξ (1 - cosh ξ cos η)/2)`
+divided by `D⁴`, for the static toroidal metric. -/
+lemma riemann_rphirphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
+      S.a ^ 2 * (S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 *
+            (2 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
+              Real.cos (polarAngle x) ^ 2) -
+          deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
+        S.conformal x ^ 4 := by
+  have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  repeat first
+    | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+    | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+    | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+        (by intro y; simp [christoffel] <;> done)]
+  simp only [christoffel_eq S x hx hf]
+  simp (config := { failIfUnchanged := false }) [christoffel]
+  field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx] <;> ring_nf
+  all_goals
+    (simp (config := { failIfUnchanged := false }) only [hsinh, hsin] <;> ring_nf)
+
+set_option maxHeartbeats 2000000 in
+/-- `R^η_{φηφ}` equals `sinh²ξ (1 - cosh ξ cos η)(a²f - D²)` divided by `D⁴`, for the static
+Toroidal metric. -/
+lemma riemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+      Real.sinh (radialCoord x) ^ 2 *
+          (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) *
+          (S.a ^ 2 * S.metricFn (radialCoord x) - S.conformal x ^ 2) /
+        S.conformal x ^ 4 := by
+  have hsinh : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  repeat first
+    | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+    | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+    | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+        (by intro y; simp [christoffel] <;> done)]
+  simp only [christoffel_eq S x hx hf]
+  simp (config := { failIfUnchanged := false }) [christoffel]
+  field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx] <;> ring_nf
+  all_goals
+    (simp (config := { failIfUnchanged := false }) only [hsinh, hsin] <;> ring_nf)
 
 end ToroidalMetric
 
