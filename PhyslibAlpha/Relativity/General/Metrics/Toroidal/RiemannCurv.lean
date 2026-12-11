@@ -82,9 +82,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
--- The branches of `repeat first` below are tried on every goal of a component, and the trigonometric
--- reductions are shared by components that need only some of them, so the linters report the ones
--- that do not apply to a particular component.
+-- The branches of `repeat first` below are tried on every goal of a component, and the
+-- trigonometric reductions are shared by components that need only some of them, so the linters
+-- report the ones that do not apply to a particular component.
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unnecessarySeqFocus false
