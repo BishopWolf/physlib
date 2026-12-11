@@ -38,15 +38,16 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
   `a² f f' sinh ξ cosh ξ/(2A²)` and `-a² f' sinh ξ cosh ξ/2`.
 - `SpheroidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
   `f f' cosh ξ/(2 sinh ξ)` and `-a² f' sinh ξ cosh ξ sin²η/2`.
-- `SpheroidalMetric.riemann_etaxietaxi` : the spatial component `R^η_{ξηξ}`, which the angular
-  part of the Ricci trace requires.
+- `SpheroidalMetric.riemann_etaxietaxi`, `riemann_phixiphixi`, `riemann_xiphixiphi` : the spatial
+  components `R^η_{ξηξ}`, `R^φ_{ξφξ}` and `R^ξ_{φξφ}`, which the angular part of the Ricci trace
+  requires.
 
 ## iii. Table of contents
 
 - A. The components `R^t_{ξtξ}` and `R^ξ_{tξt}`
 - B. The components `R^t_{ηtη}` and `R^η_{tηt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
-- D. The spatial component `R^η_{ξηξ}`
+- D. The spatial components
 
 ## iv. References
 
@@ -256,7 +257,7 @@ lemma riemann_tphitphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
 
 /-!
 
-## D. The spatial component `R^η_{ξηξ}`
+## D. The spatial components
 
 The Ricci trace in the angular directions needs the components that carry no time index. In this
 chart the derivative terms are those of the two angular symbols of section C of
@@ -292,6 +293,75 @@ lemma riemann_etaxietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   set V := S.scale x with hV
   have hV0 : V ≠ 0 := by rw [hV]; exact hx.2.1
   field_simp [hV0, hx.1]
+  ring
+
+/-- `R^φ_{ξφξ}` for the static spheroidal metric. -/
+lemma riemann_phixiphixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) =
+      -((S.a ^ 2 * ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+              Real.sin (polarAngle x) ^ 2) * S.axialScale x -
+            S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+              Real.sin (polarAngle x) ^ 2) *
+              (S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+                Real.sin (polarAngle x) ^ 2))) /
+        (S.axialScale x) ^ 2) +
+      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) *
+        (-(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x))) -
+      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) ^ 2 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, deriv_christoffel_phiphir_symm S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  set W := S.axialScale x with hW
+  have hW0 : W ≠ 0 := by rw [hW]; exact hx.2.2
+  field_simp [hW0, hx.1]
+  ring
+
+/-- `R^ξ_{φξφ}` for the static spheroidal metric. -/
+lemma riemann_xiphixiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
+      -(S.a ^ 2 * (deriv S.metricFn (radialCoord x) *
+              (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+                Real.sin (polarAngle x) ^ 2) +
+            S.metricFn (radialCoord x) *
+              ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+                Real.sin (polarAngle x) ^ 2))) +
+      (-(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x))) *
+          (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) -
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) *
+        (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  set W := S.axialScale x with hW
+  have hW0 : W ≠ 0 := by rw [hW]; exact hx.2.2
+  field_simp [hW0, hx.1]
   ring
 
 end SpheroidalMetric
