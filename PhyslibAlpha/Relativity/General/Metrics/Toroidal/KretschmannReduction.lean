@@ -202,24 +202,506 @@ lemma covariantRiemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x
 ## C. The fourteen patterns of vanishing components
 
 The representative for each unordered pair of distinct index pairs, in the orientation with the
-first index of each pair smaller than the second. The mixed component vanishes because both of its
-derivatives either vanish or hit a symbol that is zero, and because every surviving connection
-product carries a symbol the table has no entry for.
+first index of each pair smaller than the second. The mixed component vanishes because its two
+derivatives either vanish or hit a symbol the table has no entry for, and because every surviving
+connection product carries such a symbol.
 
 -/
 
 set_option maxHeartbeats 2000000 in
-/-- `R_{tξtη} = 0`: the two index pairs differ and no symbol with a lower time index survives. -/
+/-- `R_{tξtη} = 0`: the index pairs `tξ|tη` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
 lemma covariantRiemann_zero_trtth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) =
-      0 := by
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)
+      (Sum.inr 1) = 0 := by
   rw [covariantRiemann_apply]
   have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)
       (Sum.inr 1) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tξtφ} = 0`: the index pairs `tξ|tφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_trtph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tξξη} = 0`: the index pairs `tξ|ξη` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_trrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tξξφ} = 0`: the index pairs `tξ|ξφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_trrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tξηφ} = 0`: the index pairs `tξ|ηφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_trthph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tηtφ} = 0`: the index pairs `tη|tφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tthtph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tηξη} = 0`: the index pairs `tη|ξη` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tthrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tηξφ} = 0`: the index pairs `tη|ξφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tthrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tηηφ} = 0`: the index pairs `tη|ηφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tththph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tφξη} = 0`: the index pairs `tφ|ξη` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tphrth (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
+      (Sum.inr 1) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tφξφ} = 0`: the index pairs `tφ|ξφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tphrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{tφηφ} = 0`: the index pairs `tφ|ηφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_tphthph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{ξηξφ} = 0`: the index pairs `ξη|ξφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_rthrph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+    rw [CoordinateMetric.riemannComp_formula]
+    simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+    repeat first
+      | rw [deriv_christoffel_ttr_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_rtt_any S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather S x hx hcont hd]
+      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
+      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+      | rw [deriv_christoffel_rthetatheta S x hx hcont hd hf]
+      | rw [deriv_christoffel_rphiphi S x hx hcont hd hf]
+      | rw [deriv_christoffel_ttr_symm S x hx hcont hd hf hf']
+      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
+      | rw [deriv_christoffel_phiphitheta_symm S x hx hcont hd]
+      | rw [deriv_christoffel_of_zero S x hx hcont hd _ _ _ _
+          (by intro y; simp [christoffel] <;> done)]
+    simp only [christoffel_eq S x hx hf]
+    simp (config := { failIfUnchanged := false }) [christoffel]
+    try field_simp [hx.1, conformal_ne_zero S hx, sinh_ne_zero S hx]
+    all_goals (try ring_nf)
+  rw [hz, mul_zero]
+
+set_option maxHeartbeats 2000000 in
+/-- `R_{ξηηφ} = 0`: the index pairs `ξη|ηφ` differ and every term of the mixed component carries a
+symbol the table has no entry for. -/
+lemma covariantRiemann_zero_rththph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply]
+  have hz : S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)
+      (Sum.inr 2) = 0 := by
     rw [CoordinateMetric.riemannComp_formula]
     simp only [conformal, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
