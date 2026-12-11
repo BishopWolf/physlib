@@ -14,37 +14,56 @@ import Mathlib.Tactic.Ring
 
 # Derivatives of the toroidal Christoffel symbols
 
-The partial derivatives `∂_ξ Γ^k_{ij}` that the toroidal Riemann components contain.
+The partial derivatives `∂_μ Γ^k_{ij}` of every nonvanishing toroidal symbol, in closed form and in
+every coordinate direction.
 
 ## i. Overview
 
-The Riemann tensor is built from the connection and its coordinate derivatives, so the curvature of
-a static toroidal spacetime needs `∂_μ Γ^k_{ij}`. A symbol is replaced on a neighbourhood by its
-closed-form table entry (`eventual_christoffel_eq`), and the toroidal radial coordinate
-`ξ = x (Sum.inr 0)` then lets the spacetime derivative be read off from the ordinary derivative of
-the profile through `SpaceTime.deriv_comp_coord`.
+The Riemann, Ricci and Kretschmann curvatures are built from the connection and its coordinate
+derivatives, so the chart needs `∂_μ Γ^k_{ij}` for all ten nonvanishing symbols of
+`Toroidal/Tables.lean`. A symbol is replaced on a neighbourhood by its closed-form table entry
+(`eventual_christoffel_eq`), after which the derivative is a derivative of an explicit expression in
+the two chart coordinates `ξ` and `η`.
 
-Only the two symbols whose profile is a function of `ξ` alone, `Γ^t_{tξ} = f'/(2f)` and
-`Γ^ξ_{tt} = f f'/2`, are differentiated here: they are the ones that enter the components of
-`Toroidal/RiemannCurv.lean`. The angular and axial symbols depend on both chart coordinates, so
-their derivatives need a chain rule for a two-variable function of two coordinates, which this
-module does not supply.
+Three of the ten symbols take the profile `f(ξ)` alone — `Γ^t_{tξ}`, `Γ^ξ_{tt}` and `Γ^ξ_{ξξ}` —
+so their derivative is the ordinary derivative of a one-variable profile, read off through
+`SpaceTime.deriv_comp_coord`. `deriv_christoffel_comp_radius` packages that for an arbitrary
+profile, and `deriv_christoffel_of_zero` records that a symbol vanishing everywhere has vanishing
+derivative.
+
+The other seven mix the two coordinates through the conformal factor `D = cosh ξ - cos η`, so no
+chain rule along a single coordinate reaches them. Each is written as a quotient of products of
+`cosh ξ`, `sinh ξ`, `cos η`, `sin η` and `D`, and its derivative follows from the quotient, product
+and chain rules of `SpaceTime.Derivatives` together with the direction-generic coordinate
+derivatives of `Toroidal/Derivatives.lean`. The result is stated for an arbitrary direction `μ`,
+with the `ξ`- and `η`-derivatives as the two nonzero branches, so that a curvature trace can read
+every term it needs from one lemma per symbol.
 
 ## ii. Key results
 
-- `ToroidalMetric.deriv_christoffel_ttr` : `∂_ξ Γ^t_{tξ}` is the derivative of the profile
-  `f'/(2f)`.
-- `ToroidalMetric.deriv_christoffel_rtt` : `∂_ξ Γ^ξ_{tt}` is the derivative of `f f'/2`.
+- `ToroidalMetric.deriv_christoffel_of_zero`, `deriv_christoffel_comp_radius` : the derivative of a
+  vanishing symbol, and of a symbol whose profile is a function of `ξ`.
+- `ToroidalMetric.deriv_christoffel_ttr`, `deriv_christoffel_rtt` : the radial derivatives of
+  `Γ^t_{tξ}` and `Γ^ξ_{tt}`.
+- `ToroidalMetric.deriv_christoffel_thetather`, `deriv_christoffel_thetathetatheta`,
+  `deriv_christoffel_thetaphiphi` : the derivatives of `Γ^η_{ξη}`, `Γ^η_{ηη}` and `Γ^η_{φφ}`.
+- `ToroidalMetric.deriv_christoffel_phiphir`, `deriv_christoffel_phiphitheta` : the derivatives of
+  `Γ^φ_{ξφ}` and `Γ^φ_{ηφ}`.
+- `ToroidalMetric.deriv_christoffel_rthetatheta`, `deriv_christoffel_rphiphi` : the derivatives of
+  the two symbols with an upper radial index, `Γ^ξ_{ηη}` and `Γ^ξ_{φφ}`.
 
 ## iii. Table of contents
 
-- A. The radial derivatives of `Γ^t_{tξ}` and `Γ^ξ_{tt}`
+- A. Vanishing symbols and symbols with a radial profile
+- B. The angular symbols
+- C. The axial symbols and the two radial-index symbols
 
 ## iv. References
 
 * R. M. Wald, *General Relativity* (1984), Ch. 3 (Sec. 3.2). [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8 (Sec. 8.4).
   [ref: mtw_1973_gravitation]
+* P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
 -/
 
 @[expose] public section
@@ -60,9 +79,45 @@ namespace ToroidalMetric
 
 /-!
 
-## A. The radial derivatives of `Γ^t_{tξ}` and `Γ^ξ_{tt}`
+## A. Vanishing symbols and symbols with a radial profile
+
+Two shortcuts cover most of a curvature trace: a symbol that is identically zero contributes
+nothing, and a symbol that is a one-variable function of `ξ` is differentiated by the ordinary
+derivative of that function.
 
 -/
+
+/-- A symbol that vanishes everywhere has vanishing coordinate derivatives, so it contributes
+nothing to a curvature trace. -/
+lemma deriv_christoffel_of_zero (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (k i j μ : Fin 1 ⊕ Fin 3) (h : ∀ y : SpaceTime 3, christoffel S y k i j = 0) :
+    ∂_ μ (fun y => S.toCoordinateMetric.christoffel y k i j) x = 0 := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun _ => 0 := by
+    funext y
+    exact h y
+  rw [hc, SpaceTime.deriv_const_at]
+
+/-- The derivative of a symbol whose profile depends on the radius alone is `ψ'(ξ)` in the radial
+direction and vanishes in the other three, whichever index order the symbol is written in. -/
+lemma deriv_christoffel_comp_radius (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (k i j : Fin 1 ⊕ Fin 3) (ψ : ℝ → ℝ)
+    (h : ∀ y : SpaceTime 3, christoffel S y k i j = ψ (radialCoord y))
+    (hψ : DifferentiableAt ℝ ψ (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y => S.toCoordinateMetric.christoffel y k i j) x =
+      deriv ψ (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => ψ (radialCoord y) := by
+    funext y
+    exact h y
+  rw [hc]
+  have hcomp := SpaceTime.deriv_comp_coord ψ (deriv ψ (radialCoord x)) (Sum.inr 0) x
+    hψ.hasDerivAt μ
+  simpa only [radialCoord] using hcomp
 
 /-- The radial derivative of `Γ^t_{tξ}` is the derivative of its profile `f'/(2f)`. -/
 lemma deriv_christoffel_ttr (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -104,6 +159,359 @@ lemma deriv_christoffel_rtt (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     (deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (radialCoord x))
     (Sum.inr 0) x hψ.hasDerivAt (Sum.inr 0)
   simpa [radialCoord] using h
+
+/-!
+
+## B. The angular symbols
+
+`Γ^η_{ξη} = -sinh ξ/D`, `Γ^η_{ηη} = -sin η/D` and `Γ^η_{φφ} = sinh²ξ sin η/D` all mix the two
+coordinates. Their derivatives are read off with the quotient rule, the derivative of `D` in each
+direction, and the identities `cosh²ξ - sinh²ξ = 1` and `sin²η + cos²η = 1`, which are substituted
+before the denominators are cleared.
+
+-/
+
+/-- The derivative of `Γ^η_{ξη} = -sinh ξ/D`: `(cosh ξ cos η - 1)/D²` along `ξ` and
+`sinh ξ sin η/D²` along `η`. -/
+lemma deriv_christoffel_thetather (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        (Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 1) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) =
+      fun y => -(Real.sinh (radialCoord y)) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) := by
+    funext y
+    simp [christoffel]
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sinh (radialCoord y))) x :=
+    (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).neg
+  rw [hfun, SpaceTime.deriv_div_at μ hnum
+      (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
+    SpaceTime.deriv_neg_at, deriv_sinh_any, deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+/-- The derivative of `Γ^η_{ηη} = -sin η/D`: `sinh ξ sin η/D²` along `ξ` and
+`(1 - cosh ξ cos η)/D²` along `η`. -/
+lemma deriv_christoffel_thetathetatheta (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)) =
+      fun y => -(Real.sin (polarAngle y)) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) := by
+    funext y
+    simp [christoffel]
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (polarAngle y))) x :=
+    (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).neg
+  rw [hfun, SpaceTime.deriv_div_at μ hnum
+      (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
+    SpaceTime.deriv_neg_at, deriv_sin_any, deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+/-- The derivative of `Γ^η_{φφ} = sinh²ξ sin η/D`: `sinh ξ sin η(cosh²ξ + 1 - 2 cosh ξ cos η)/D²`
+along `ξ` and `sinh²ξ(cosh ξ cos η - 1)/D²` along `η`. -/
+lemma deriv_christoffel_thetaphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
+      (if μ = Sum.inr 0 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) *
+            (Real.cosh (radialCoord x) ^ 2 + 1 -
+              2 * Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        Real.sinh (radialCoord x) ^ 2 *
+            (Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 1) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) =
+      fun y => Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) := by
+    funext y
+    simp [christoffel]
+  have hsinh2 : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
+    (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2
+  have hsin' : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
+    Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y)) x := hsinh2.mul hsin'
+  rw [hfun, SpaceTime.deriv_div_at μ hnum
+      (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
+    SpaceTime.deriv_mul_at μ hsinh2 hsin', deriv_sinh_sq_any, deriv_sin_any,
+    deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+/-!
+
+## C. The axial symbols and the two radial-index symbols
+
+`Γ^φ_{ξφ} = (1 - cosh ξ cos η)/(sinh ξ D)` and `Γ^φ_{ηφ} = -sin η/D` carry the axial index, and
+`Γ^ξ_{ηη} = a² f sinh ξ/D³` and `Γ^ξ_{φφ} = -a² f sinh ξ(1 - cosh ξ cos η)/D³` are the two symbols
+whose upper index is radial. The last two carry the profile and a cube of `D`, so their derivatives
+involve `f'` and, along `ξ`, the identity `cosh²ξ - sinh²ξ = 1` once more.
+
+-/
+
+/-- The derivative of `Γ^φ_{ξφ} = (1 - cosh ξ cos η)/(sinh ξ D)`:
+`(cosh ξ cos η - 1)/D² - 1/sinh²ξ` along `ξ` and `sinh ξ sin η/D²` along `η`. -/
+lemma deriv_christoffel_phiphir (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x =
+      (if μ = Sum.inr 0 then
+        (Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 1) /
+            (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2 -
+          1 / Real.sinh (radialCoord x) ^ 2
+       else if μ = Sum.inr 1 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) =
+      fun y => (1 - Real.cosh (radialCoord y) * Real.cos (polarAngle y)) /
+        (Real.sinh (radialCoord y) *
+          (Real.cosh (radialCoord y) - Real.cos (polarAngle y))) := by
+    funext y
+    simp [christoffel]
+  have hcξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
+    Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)
+  have hcη : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
+    Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)
+  have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+  have hcξcη : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x := hcξ.mul hcη
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      1 - Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x :=
+    (differentiableAt_const 1).sub hcξcη
+  have hg : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      Real.sinh (radialCoord y) *
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y))) x :=
+    hsξ.mul (differentiableAt_conformal (x := x))
+  have hD := conformal_ne_zero S hx
+  have hs := sinh_ne_zero S hx
+  rw [hfun, SpaceTime.deriv_div_at μ hnum hg (mul_ne_zero hs hD),
+    SpaceTime.deriv_sub_at μ (differentiableAt_const 1) hcξcη,
+    SpaceTime.deriv_mul_at μ hcξ hcη, deriv_cosh_any, deriv_cos_any,
+    SpaceTime.deriv_const_at, SpaceTime.deriv_mul_at μ hsξ
+      (differentiableAt_conformal (x := x)), deriv_sinh_any, deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+/-- The derivative of `Γ^φ_{ηφ} = -sin η/D`, the same function as `Γ^η_{ηη}`:
+`sinh ξ sin η/D²` along `ξ` and `(1 - cosh ξ cos η)/D²` along `η`. -/
+lemma deriv_christoffel_phiphitheta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x =
+      (if μ = Sum.inr 0 then
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else if μ = Sum.inr 1 then
+        (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 2
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) =
+      fun y => -(Real.sin (polarAngle y)) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) := by
+    funext y
+    simp [christoffel]
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (polarAngle y))) x :=
+    (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).neg
+  rw [hfun, SpaceTime.deriv_div_at μ hnum
+      (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
+    SpaceTime.deriv_neg_at, deriv_sin_any, deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+set_option maxHeartbeats 1000000 in
+/-- The derivative of `Γ^ξ_{ηη} = a² f sinh ξ/D³`:
+`a²((f' sinh ξ + f cosh ξ)D - 3 f sinh²ξ)/D⁴` along `ξ` and `-3a² f sinh ξ sin η/D⁴` along `η`. -/
+lemma deriv_christoffel_rthetatheta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        S.a ^ 2 * ((deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) +
+              S.metricFn (radialCoord x) * Real.cosh (radialCoord x)) *
+            (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) -
+          3 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 4
+       else if μ = Sum.inr 1 then
+        -(3 * S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.sin (polarAngle x) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 4)
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) =
+      fun y => S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 3 := by
+    funext y
+    simp [christoffel]
+  have hF : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+    hf.comp x (differentiableAt_radialCoord x)
+  have hA : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      S.a ^ 2 * S.metricFn (radialCoord y)) x := hF.const_mul _
+  have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y)) x := hA.mul hsξ
+  have hden : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 3) x :=
+    (differentiableAt_conformal (x := x)).pow 3
+  have hD := conformal_ne_zero S hx
+  rw [hfun, SpaceTime.deriv_div_at μ hnum hden (pow_ne_zero 3 hD),
+    SpaceTime.deriv_mul_at μ hA hsξ, SpaceTime.deriv_const_mul_at μ (S.a ^ 2) hF,
+    deriv_metricFn_any S x hf, deriv_sinh_any,
+    SpaceTime.deriv_cube_at μ (differentiableAt_conformal (x := x)), deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
+
+set_option maxHeartbeats 1000000 in
+/-- The derivative of `Γ^ξ_{φφ} = -a² f sinh ξ(1 - cosh ξ cos η)/D³`: the profile and the axial
+factor `1 - cosh ξ cos η` both contribute to the radial derivative, and the angular derivative is
+`-a² f sinh ξ sin η(cosh²ξ + 2 cosh ξ cos η - 3)/D⁴`. -/
+lemma deriv_christoffel_rphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
+      (if μ = Sum.inr 0 then
+        -(S.a ^ 2 * (((deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) +
+                  S.metricFn (radialCoord x) * Real.cosh (radialCoord x)) *
+                (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) -
+              S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 *
+                Real.cos (polarAngle x)) *
+              (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) -
+            3 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 *
+              (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x))) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 4)
+       else if μ = Sum.inr 1 then
+        -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.sin (polarAngle x) *
+            (Real.cosh (radialCoord x) ^ 2 +
+              2 * Real.cosh (radialCoord x) * Real.cos (polarAngle x) - 3) /
+          (Real.cosh (radialCoord x) - Real.cos (polarAngle x)) ^ 4)
+       else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  have hfun : (fun y : SpaceTime 3 =>
+      S.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) =
+      fun y => -(S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y) *
+        (1 - Real.cosh (radialCoord y) * Real.cos (polarAngle y)) /
+        (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 3) := by
+    funext y
+    simp [christoffel]
+  have hF : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+    hf.comp x (differentiableAt_radialCoord x)
+  have hA : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      S.a ^ 2 * S.metricFn (radialCoord y)) x := hF.const_mul _
+  have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+  have hcξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
+    Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)
+  have hcη : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
+    Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)
+  have hcξcη : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x := hcξ.mul hcη
+  have hsub : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      1 - Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x :=
+    (differentiableAt_const 1).sub hcξcη
+  have hprod : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y)) x := hA.mul hsξ
+  have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y) *
+        (1 - Real.cosh (radialCoord y) * Real.cos (polarAngle y))) x := hprod.mul hsub
+  have hden : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
+      (Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 3) x :=
+    (differentiableAt_conformal (x := x)).pow 3
+  have hD := conformal_ne_zero S hx
+  rw [hfun, SpaceTime.deriv_neg_at,
+    SpaceTime.deriv_div_at μ hnum hden (pow_ne_zero 3 hD),
+    SpaceTime.deriv_mul_at μ hprod hsub,
+    SpaceTime.deriv_mul_at μ hA hsξ, SpaceTime.deriv_const_mul_at μ (S.a ^ 2) hF,
+    deriv_metricFn_any S x hf, deriv_sinh_any,
+    SpaceTime.deriv_sub_at μ (differentiableAt_const 1) hcξcη,
+    SpaceTime.deriv_mul_at μ hcξ hcη, deriv_cosh_any, deriv_cos_any,
+    SpaceTime.deriv_const_at,
+    SpaceTime.deriv_cube_at μ (differentiableAt_conformal (x := x)), deriv_conformal_any]
+  have hsinh_sq : Real.sinh (radialCoord x) ^ 2 = Real.cosh (radialCoord x) ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq (radialCoord x)]
+  have hsin_sq : Real.sin (polarAngle x) ^ 2 = 1 - Real.cos (polarAngle x) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (polarAngle x)]
+  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
+    field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx] <;>
+    simp (config := { failIfUnchanged := false }) only [hsinh_sq, hsin_sq] <;> ring
 
 end ToroidalMetric
 

@@ -193,6 +193,76 @@ lemma deriv_conformal_polar (x : SpaceTime 3) :
     (Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)),
     deriv_cosh_polar, deriv_cos_polar, zero_sub, neg_neg]
 
+/-- `∂_μ cosh ξ = sinh ξ` in the radial direction and zero in the other three. -/
+lemma deriv_cosh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x =
+      Real.sinh (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s) (Real.sinh (radialCoord x))
+    (Sum.inr 0) x (Real.hasDerivAt_cosh (radialCoord x)) μ
+  simpa only [radialCoord] using h
+
+/-- `∂_μ sinh ξ = cosh ξ` in the radial direction and zero in the other three. -/
+lemma deriv_sinh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x =
+      Real.cosh (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s) (Real.cosh (radialCoord x))
+    (Sum.inr 0) x (Real.hasDerivAt_sinh (radialCoord x)) μ
+  simpa only [radialCoord] using h
+
+/-- `∂_μ cos η = -sin η` in the angular direction and zero in the other three. -/
+lemma deriv_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x =
+      -Real.sin (polarAngle x) * (if μ = Sum.inr 1 then 1 else 0) := by
+  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cos s) (-Real.sin (polarAngle x))
+    (Sum.inr 1) x (Real.hasDerivAt_cos (polarAngle x)) μ
+  simpa only [polarAngle] using h
+
+/-- `∂_μ sin η = cos η` in the angular direction and zero in the other three. -/
+lemma deriv_sin_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x =
+      Real.cos (polarAngle x) * (if μ = Sum.inr 1 then 1 else 0) := by
+  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s) (Real.cos (polarAngle x))
+    (Sum.inr 1) x (Real.hasDerivAt_sin (polarAngle x)) μ
+  simpa only [polarAngle] using h
+
+/-- `∂_μ sinh²ξ = 2 sinh ξ cosh ξ` in the radial direction and zero in the other three. -/
+lemma deriv_sinh_sq_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x =
+      2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  have hd : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
+      (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) (radialCoord x) :=
+    ((Real.hasDerivAt_sinh (radialCoord x)).pow 2).congr_deriv (by norm_num)
+  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2)
+    (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) (Sum.inr 0) x hd μ
+  simpa only [radialCoord] using h
+
+/-- The conformal factor is constant in the time and azimuthal directions. -/
+lemma deriv_conformal_ne (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+    (hξ : μ ≠ Sum.inr 0) (hη : μ ≠ Sum.inr 1) :
+    ∂_ μ (fun y : SpaceTime 3 =>
+      Real.cosh (radialCoord y) - Real.cos (polarAngle y)) x = 0 := by
+  rw [SpaceTime.deriv_sub_at μ
+    (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y))
+    (g := fun y : SpaceTime 3 => Real.cos (polarAngle y))
+    (Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x))
+    (Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)),
+    deriv_cosh_ne x μ hξ, deriv_cos_ne x μ hη, sub_zero]
+
+/-- `∂_μ (cosh ξ - cos η)` in every direction: `sinh ξ` along `ξ` and `sin η` along `η`. -/
+lemma deriv_conformal_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 =>
+      Real.cosh (radialCoord y) - Real.cos (polarAngle y)) x =
+      Real.sinh (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) +
+        Real.sin (polarAngle x) * (if μ = Sum.inr 1 then 1 else 0) := by
+  rw [SpaceTime.deriv_sub_at μ
+    (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y))
+    (g := fun y : SpaceTime 3 => Real.cos (polarAngle y))
+    (Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x))
+    (Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)),
+    deriv_cosh_any, deriv_cos_any]
+  simp only [neg_mul, sub_neg_eq_add]
+
 /-!
 
 ## B. Derivatives of the scales
@@ -707,6 +777,15 @@ lemma deriv_axialScale_any (S : ToroidalMetric) (x : SpaceTime 3)
       simpa using deriv_axialScale_polar S x hD
     · simp only [hξ, hη]
       exact deriv_axialScale_ne S x μ hD hξ hη
+
+/-- `∂_μ (f ∘ ξ) = f'` in the radial direction and zero otherwise. -/
+lemma deriv_metricFn_any (S : ToroidalMetric) (x : SpaceTime 3)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
+      deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  have h := SpaceTime.deriv_comp_coord S.metricFn (deriv S.metricFn (radialCoord x))
+    (Sum.inr 0) x hf.hasDerivAt μ
+  simpa only [radialCoord] using h
 
 end ToroidalMetric
 
