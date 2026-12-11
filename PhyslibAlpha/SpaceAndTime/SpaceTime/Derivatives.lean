@@ -36,6 +36,7 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
 - `SpaceTime.deriv_comp_coord_pair` : the two-coordinate chain rule.
 - `SpaceTime.deriv_sub_at`, `SpaceTime.deriv_const_mul_at` : the pointwise difference rule and
   scaling by a constant.
+- `SpaceTime.deriv_inv_at`, `SpaceTime.deriv_div_at` : the pointwise inverse and quotient rules.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
 - `SpaceTime.deriv_comm_at` : local Schwarz symmetry of mixed second partial derivatives.
 
@@ -246,4 +247,39 @@ lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTi
   have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
     (differentiableAt_const c) hf
   simpa only [deriv_const_at, zero_mul, zero_add] using h
+
+/-- Pointwise inverse rule for `SpaceTime.deriv` on a differentiable scalar field that does not
+vanish: `∂_μ (f⁻¹) = -∂_μ f / f²`. -/
+lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (h0 : f x ≠ 0) :
+    ∂_ μ (fun y => (f y)⁻¹) x = -(∂_ μ f x) / (f x) ^ 2 := by
+  have hinv : DifferentiableAt ℝ (fun y : SpaceTime d => (f y)⁻¹) x := hf.inv h0
+  have hev : (fun y : SpaceTime d => f y * (f y)⁻¹) =ᶠ[nhds x] fun _ => (1 : ℝ) := by
+    filter_upwards [hf.continuousAt.eventually_ne h0] with y hy
+    exact mul_inv_cancel₀ hy
+  have hzero : ∂_ μ (fun y => f y * (f y)⁻¹) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds μ hev]
+    exact SpaceTime.deriv_const_at μ 1 x
+  rw [deriv_mul_at μ hf hinv] at hzero
+  have h1 : f x * ∂_ μ (fun y => (f y)⁻¹) x = -(∂_ μ f x * (f x)⁻¹) := by
+    linarith [hzero]
+  rw [eq_div_iff (pow_ne_zero 2 h0)]
+  calc ∂_ μ (fun y => (f y)⁻¹) x * (f x) ^ 2
+      = (f x * ∂_ μ (fun y => (f y)⁻¹) x) * f x := by ring
+    _ = -(∂_ μ f x * (f x)⁻¹) * f x := by rw [h1]
+    _ = -∂_ μ f x := by field_simp
+
+/-- Pointwise quotient rule for `SpaceTime.deriv` on differentiable scalar fields:
+`∂_μ (f/g) = (∂_μ f · g - f · ∂_μ g)/g²`. -/
+lemma deriv_div_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hg0 : g x ≠ 0) :
+    ∂_ μ (fun y => f y / g y) x = (∂_ μ f x * g x - f x * ∂_ μ g x) / (g x) ^ 2 := by
+  have hg' : DifferentiableAt ℝ (fun y : SpaceTime d => (g y)⁻¹) x := hg.inv hg0
+  have hmul : (fun y : SpaceTime d => f y / g y) = fun y => f y * (g y)⁻¹ := by
+    funext y
+    rw [div_eq_mul_inv]
+  rw [hmul, deriv_mul_at μ hf hg', deriv_inv_at μ hg hg0]
+  field_simp
+  ring
+
 end SpaceTime
