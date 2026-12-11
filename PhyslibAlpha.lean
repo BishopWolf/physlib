@@ -858,6 +858,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Tables
