@@ -124,8 +124,7 @@ set_option maxHeartbeats 2000000 in
 lemma covariantRiemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
             S.conformal x / 2 +
@@ -133,7 +132,7 @@ lemma covariantRiemann_rthetar (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
             (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
               Real.sinh (radialCoord x) ^ 2)) /
         (S.metricFn (radialCoord x) * S.conformal x ^ 4) := by
-  rw [covariantRiemann_apply, riemann_rthetar S x hx hcont hd hf hf', gComp_rr]
+  rw [covariantRiemann_apply, riemann_rthetar S x hx hcont hd hf, gComp_rr]
   simp only [conformal]
   field_simp [hx.1, conformal_ne_zero S hx] <;> ring_nf
 
@@ -143,8 +142,7 @@ divided by `f D⁴`, for the static toroidal metric. -/
 lemma covariantRiemann_rphirph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       S.a ^ 2 * (S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 *
             (2 - Real.cosh (radialCoord x) * Real.cos (polarAngle x) -
@@ -152,7 +150,7 @@ lemma covariantRiemann_rphirph (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
           deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
               (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
         (S.metricFn (radialCoord x) * S.conformal x ^ 4) := by
-  rw [covariantRiemann_apply, riemann_rphirphi S x hx hcont hd hf hf', gComp_rr]
+  rw [covariantRiemann_apply, riemann_rphirphi S x hx hcont hd hf, gComp_rr]
   simp only [conformal]
   field_simp [hx.1, conformal_ne_zero S hx] <;> ring_nf
 
@@ -162,14 +160,13 @@ toroidal metric. -/
 lemma covariantRiemann_thetaphithetaphi (S : ToroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) *
           (S.a ^ 2 * S.metricFn (radialCoord x) - S.conformal x ^ 2) /
         S.conformal x ^ 6 := by
-  rw [covariantRiemann_apply, riemann_thetaphithetaphi S x hx hcont hd hf hf', gComp_thetatheta]
+  rw [covariantRiemann_apply, riemann_thetaphithetaphi S x hx hcont hd hf, gComp_thetatheta]
   simp only [conformal, scale, axialScale]
   field_simp [conformal_ne_zero S hx] <;> ring_nf
 
@@ -188,13 +185,12 @@ toroidal metric. -/
 lemma covariantRiemann_rphietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * Real.sinh (radialCoord x) * Real.sin (polarAngle x) *
           (1 - Real.cosh (radialCoord x) * Real.cos (polarAngle x)) /
         S.conformal x ^ 4 := by
-  rw [covariantRiemann_apply, riemann_rphietaphi S x hx hcont hd hf hf', gComp_rr]
+  rw [covariantRiemann_apply, riemann_rphietaphi S x hx hcont hd hf, gComp_rr]
   field_simp [hx.1] <;> ring_nf
 
 /-!

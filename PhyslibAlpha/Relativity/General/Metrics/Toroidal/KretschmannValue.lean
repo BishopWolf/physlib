@@ -66,6 +66,13 @@ namespace Metrics.Toroidal
 
 namespace ToroidalMetric
 
+/-! The four chart directions, written short so that the statements below stay on one line. -/
+
+local notation "idxT" => (Sum.inl 0 : Fin 1 ⊕ Fin 3)
+local notation "idxR" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
+local notation "idxH" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
+local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
+
 /-!
 
 ## A. The regular chart and repeated indices
@@ -130,1585 +137,1012 @@ states its value.
 
 -/
 
-/-- The orientation `trrt` of the covariant component. -/
 private lemma sq_trrt (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxR idxT]
   ring
 
-/-- The orientation `trht` of the covariant component. -/
 private lemma sq_trht (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxH idxT]
   ring
 
-/-- The orientation `trhr` of the covariant component. -/
 private lemma sq_trhr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxH idxR]
   ring
 
-/-- The orientation `trpt` of the covariant component. -/
 private lemma sq_trpt (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxT]
   ring
 
-/-- The orientation `trpr` of the covariant component. -/
 private lemma sq_trpr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxR]
   ring
 
-/-- The orientation `trph` of the covariant component. -/
 private lemma sq_trph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxH]
   ring
 
-/-- The orientation `thtr` of the covariant component. -/
 private lemma sq_thtr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
 
-/-- The orientation `thrt` of the covariant component. -/
 private lemma sq_thrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
-/-- The orientation `thht` of the covariant component. -/
 private lemma sq_thht (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxH idxT]
   ring
 
-/-- The orientation `thhr` of the covariant component. -/
 private lemma sq_thhr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxH idxR]
   ring
 
-/-- The orientation `thpt` of the covariant component. -/
 private lemma sq_thpt (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxT]
   ring
 
-/-- The orientation `thpr` of the covariant component. -/
 private lemma sq_thpr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxR]
   ring
 
-/-- The orientation `thph` of the covariant component. -/
 private lemma sq_thph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxH]
   ring
 
-/-- The orientation `tptr` of the covariant component. -/
 private lemma sq_tptr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
 
-/-- The orientation `tpth` of the covariant component. -/
 private lemma sq_tpth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
 
-/-- The orientation `tprt` of the covariant component. -/
 private lemma sq_tprt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
-/-- The orientation `tpht` of the covariant component. -/
 private lemma sq_tpht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
-/-- The orientation `tphr` of the covariant component. -/
 private lemma sq_tphr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxH idxR]
   ring
 
-/-- The orientation `tppt` of the covariant component. -/
 private lemma sq_tppt (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxT]
   ring
 
-/-- The orientation `tppr` of the covariant component. -/
 private lemma sq_tppr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxR]
   ring
 
-/-- The orientation `tpph` of the covariant component. -/
 private lemma sq_tpph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxH]
   ring
 
-/-- The orientation `rttr` of the covariant component. -/
 private lemma sq_rttr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxR]
   ring
 
-/-- The orientation `rtth` of the covariant component. -/
 private lemma sq_rtth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxH]
   ring
 
-/-- The orientation `rttp` of the covariant component. -/
 private lemma sq_rttp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxP]
   ring
 
-/-- The orientation `rtrt` of the covariant component. -/
 private lemma sq_rtrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxR idxT]
   ring
 
-/-- The orientation `rtrh` of the covariant component. -/
 private lemma sq_rtrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxR idxH]
   ring
 
-/-- The orientation `rtrp` of the covariant component. -/
 private lemma sq_rtrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxR idxP]
   ring
 
-/-- The orientation `rtht` of the covariant component. -/
 private lemma sq_rtht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxH idxT]
   ring
 
-/-- The orientation `rthr` of the covariant component. -/
 private lemma sq_rthr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxH idxR]
   ring
 
-/-- The orientation `rthp` of the covariant component. -/
 private lemma sq_rthp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxH idxP]
   ring
 
-/-- The orientation `rtpt` of the covariant component. -/
 private lemma sq_rtpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxT]
   ring
 
-/-- The orientation `rtpr` of the covariant component. -/
 private lemma sq_rtpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxR]
   ring
 
-/-- The orientation `rtph` of the covariant component. -/
 private lemma sq_rtph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 0) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxT idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxR idxP idxH]
   ring
 
-/-- The orientation `rhtr` of the covariant component. -/
 private lemma sq_rhtr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
 
-/-- The orientation `rhth` of the covariant component. -/
 private lemma sq_rhth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
 
-/-- The orientation `rhtp` of the covariant component. -/
 private lemma sq_rhtp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
 
-/-- The orientation `rhrt` of the covariant component. -/
 private lemma sq_rhrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
-/-- The orientation `rhht` of the covariant component. -/
 private lemma sq_rhht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
-/-- The orientation `rhhr` of the covariant component. -/
 private lemma sq_rhhr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxH idxR]
   ring
 
-/-- The orientation `rhpt` of the covariant component. -/
 private lemma sq_rhpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
-/-- The orientation `rhpr` of the covariant component. -/
 private lemma sq_rhpr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxR]
   ring
 
-/-- The orientation `rhph` of the covariant component. -/
 private lemma sq_rhph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxH]
   ring
 
-/-- The orientation `rptr` of the covariant component. -/
 private lemma sq_rptr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
 
-/-- The orientation `rpth` of the covariant component. -/
 private lemma sq_rpth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
 
-/-- The orientation `rptp` of the covariant component. -/
 private lemma sq_rptp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
 
-/-- The orientation `rprt` of the covariant component. -/
 private lemma sq_rprt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
-/-- The orientation `rprh` of the covariant component. -/
 private lemma sq_rprh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
 
-/-- The orientation `rpht` of the covariant component. -/
 private lemma sq_rpht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
-/-- The orientation `rphr` of the covariant component. -/
 private lemma sq_rphr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
-/-- The orientation `rppt` of the covariant component. -/
 private lemma sq_rppt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
-/-- The orientation `rppr` of the covariant component. -/
 private lemma sq_rppr (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxR]
   ring
 
-/-- The orientation `rpph` of the covariant component. -/
 private lemma sq_rpph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxH]
   ring
 
-/-- The orientation `httr` of the covariant component. -/
 private lemma sq_httr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxT idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
-/-- The orientation `htth` of the covariant component. -/
 private lemma sq_htth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxT idxH]
   ring
 
-/-- The orientation `http` of the covariant component. -/
 private lemma sq_http (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxT idxP]
   ring
 
-/-- The orientation `htrt` of the covariant component. -/
 private lemma sq_htrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
-/-- The orientation `htrh` of the covariant component. -/
 private lemma sq_htrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxR idxH]
   ring
 
-/-- The orientation `htrp` of the covariant component. -/
 private lemma sq_htrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxR idxP]
   ring
 
-/-- The orientation `htht` of the covariant component. -/
 private lemma sq_htht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxH idxT]
   ring
 
-/-- The orientation `hthr` of the covariant component. -/
 private lemma sq_hthr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxH idxR]
   ring
 
-/-- The orientation `hthp` of the covariant component. -/
 private lemma sq_hthp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxH idxP]
   ring
 
-/-- The orientation `htpt` of the covariant component. -/
 private lemma sq_htpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxT]
   ring
 
-/-- The orientation `htpr` of the covariant component. -/
 private lemma sq_htpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxR]
   ring
 
-/-- The orientation `htph` of the covariant component. -/
 private lemma sq_htph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxT idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxH idxP idxH]
   ring
 
-/-- The orientation `hrtr` of the covariant component. -/
 private lemma sq_hrtr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxT idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
-/-- The orientation `hrth` of the covariant component. -/
 private lemma sq_hrth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxT idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
-/-- The orientation `hrtp` of the covariant component. -/
 private lemma sq_hrtp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxT idxP,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
-/-- The orientation `hrrt` of the covariant component. -/
 private lemma sq_hrrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
-/-- The orientation `hrrh` of the covariant component. -/
 private lemma sq_hrrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxR idxH]
   ring
 
-/-- The orientation `hrrp` of the covariant component. -/
 private lemma sq_hrrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxR idxP]
   ring
 
-/-- The orientation `hrht` of the covariant component. -/
 private lemma sq_hrht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
-/-- The orientation `hrhr` of the covariant component. -/
 private lemma sq_hrhr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxH idxR]
   ring
 
-/-- The orientation `hrhp` of the covariant component. -/
 private lemma sq_hrhp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxH idxP]
   ring
 
-/-- The orientation `hrpt` of the covariant component. -/
 private lemma sq_hrpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
-/-- The orientation `hrpr` of the covariant component. -/
 private lemma sq_hrpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxR]
   ring
 
-/-- The orientation `hrph` of the covariant component. -/
 private lemma sq_hrph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 1) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxR idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxH idxP idxH]
   ring
 
-/-- The orientation `hptr` of the covariant component. -/
 private lemma sq_hptr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
 
-/-- The orientation `hpth` of the covariant component. -/
 private lemma sq_hpth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
 
-/-- The orientation `hptp` of the covariant component. -/
 private lemma sq_hptp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
 
-/-- The orientation `hprt` of the covariant component. -/
 private lemma sq_hprt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
-/-- The orientation `hprh` of the covariant component. -/
 private lemma sq_hprh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
 
-/-- The orientation `hprp` of the covariant component. -/
 private lemma sq_hprp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
 
-/-- The orientation `hpht` of the covariant component. -/
 private lemma sq_hpht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
-/-- The orientation `hphr` of the covariant component. -/
 private lemma sq_hphr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
-/-- The orientation `hppt` of the covariant component. -/
 private lemma sq_hppt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
-/-- The orientation `hppr` of the covariant component. -/
 private lemma sq_hppr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
-/-- The orientation `hpph` of the covariant component. -/
 private lemma sq_hpph (S : ToroidalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxH]
   ring
 
-/-- The orientation `pttr` of the covariant component. -/
 private lemma sq_pttr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxT idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
-/-- The orientation `ptth` of the covariant component. -/
 private lemma sq_ptth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxT idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
-/-- The orientation `pttp` of the covariant component. -/
 private lemma sq_pttp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxT idxP]
   ring
 
-/-- The orientation `ptrt` of the covariant component. -/
 private lemma sq_ptrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
-/-- The orientation `ptrh` of the covariant component. -/
 private lemma sq_ptrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxR idxH]
   ring
 
-/-- The orientation `ptrp` of the covariant component. -/
 private lemma sq_ptrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxR idxP]
   ring
 
-/-- The orientation `ptht` of the covariant component. -/
 private lemma sq_ptht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
-/-- The orientation `pthr` of the covariant component. -/
 private lemma sq_pthr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxH idxR]
   ring
 
-/-- The orientation `pthp` of the covariant component. -/
 private lemma sq_pthp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxH idxP]
   ring
 
-/-- The orientation `ptpt` of the covariant component. -/
 private lemma sq_ptpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxT]
   ring
 
-/-- The orientation `ptpr` of the covariant component. -/
 private lemma sq_ptpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxR]
   ring
 
-/-- The orientation `ptph` of the covariant component. -/
 private lemma sq_ptph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inl 0)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxT idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxT idxP idxP idxH]
   ring
 
-/-- The orientation `prtr` of the covariant component. -/
 private lemma sq_prtr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxT idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
-/-- The orientation `prth` of the covariant component. -/
 private lemma sq_prth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxT idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
-/-- The orientation `prtp` of the covariant component. -/
 private lemma sq_prtp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inl 0) (Sum.inr 2),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxT idxP,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
-/-- The orientation `prrt` of the covariant component. -/
 private lemma sq_prrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
-/-- The orientation `prrh` of the covariant component. -/
 private lemma sq_prrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxR idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
-/-- The orientation `prrp` of the covariant component. -/
 private lemma sq_prrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxR idxP]
   ring
 
-/-- The orientation `prht` of the covariant component. -/
 private lemma sq_prht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
-/-- The orientation `prhr` of the covariant component. -/
 private lemma sq_prhr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
-/-- The orientation `prhp` of the covariant component. -/
 private lemma sq_prhp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxH idxP]
   ring
 
-/-- The orientation `prpt` of the covariant component. -/
 private lemma sq_prpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 0) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
-/-- The orientation `prpr` of the covariant component. -/
 private lemma sq_prpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxR]
   ring
 
-/-- The orientation `prph` of the covariant component. -/
 private lemma sq_prph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 0)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxR idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxR idxP idxP idxH]
   ring
 
-/-- The orientation `phtr` of the covariant component. -/
 private lemma sq_phtr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxT idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxT idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
-/-- The orientation `phth` of the covariant component. -/
 private lemma sq_phth (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxT idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxT idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
-/-- The orientation `phtp` of the covariant component. -/
 private lemma sq_phtp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inl 0) (Sum.inr 2),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxT idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxT idxP,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
-/-- The orientation `phrt` of the covariant component. -/
 private lemma sq_phrt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 0)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxR idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxR idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
-/-- The orientation `phrh` of the covariant component. -/
 private lemma sq_phrh (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxR idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxR idxH,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
-/-- The orientation `phrp` of the covariant component. -/
 private lemma sq_phrp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 0) (Sum.inr 2),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxR idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxR idxP,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
-/-- The orientation `phht` of the covariant component. -/
 private lemma sq_phht (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxH idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxH idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
-/-- The orientation `phhr` of the covariant component. -/
 private lemma sq_phhr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxH idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxH idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
-/-- The orientation `phhp` of the covariant component. -/
 private lemma sq_phhp (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 1) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxH idxP ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxH idxP]
   ring
 
-/-- The orientation `phpt` of the covariant component. -/
 private lemma sq_phpt (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inl 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inl 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxP idxT ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxT,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
-/-- The orientation `phpr` of the covariant component. -/
 private lemma sq_phpr (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 0),
-    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 0) (Sum.inr 2)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxP idxR ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxR,
+    S.toCoordinateMetric.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
-/-- The orientation `phph` of the covariant component. -/
 private lemma sq_phph (S : ToroidalMetric) (x : SpaceTime 3)
     (hdom : S.toCoordinateMetric.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
-    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1) ^ 2 =
-      S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 1) (Sum.inr 2) ^ 2 := by
-  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 (Sum.inr 2) (Sum.inr 1)
-      (Sum.inr 2) (Sum.inr 1),
-    S.toCoordinateMetric.covariantRiemannComp_skew_last x (Sum.inr 1) (Sum.inr 2)
-      (Sum.inr 2) (Sum.inr 1)]
+    S.toCoordinateMetric.covariantRiemannComp x idxP idxH idxP idxH ^ 2 =
+      S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP ^ 2 := by
+  rw [S.toCoordinateMetric.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxP idxH,
+    S.toCoordinateMetric.covariantRiemannComp_skew_last x idxH idxP idxP idxH]
   ring
 
 /-!
@@ -1721,41 +1155,41 @@ private lemma sq_phph (S : ToroidalMetric) (x : SpaceTime 3)
 covariant components squared: the six components whose index pairs agree enter in the four
 orientations of their indices and `R_{ξφηφ}`, whose index pairs are distinct, in the eight
 orientations of its two pairs. -/
-theorem kretschmann_eq_seven (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_eq_seven (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
-      4 * ((S.ginvComp x (Sum.inl 0) (Sum.inl 0) *
-          S.ginvComp x (Sum.inr 0) (Sum.inr 0) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
-          (Sum.inl 0) (Sum.inr 0)) ^ 2 +
-        (S.ginvComp x (Sum.inl 0) (Sum.inl 0) *
-          S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
-          (Sum.inl 0) (Sum.inr 1)) ^ 2 +
-        (S.ginvComp x (Sum.inl 0) (Sum.inl 0) *
-          S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
-          (Sum.inl 0) (Sum.inr 2)) ^ 2 +
-        (S.ginvComp x (Sum.inr 0) (Sum.inr 0) *
-          S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
-          (Sum.inr 0) (Sum.inr 1)) ^ 2 +
-        (S.ginvComp x (Sum.inr 0) (Sum.inr 0) *
-          S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-          (Sum.inr 0) (Sum.inr 2)) ^ 2 +
-        (S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
-          S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
-          (Sum.inr 1) (Sum.inr 2)) ^ 2) +
-      8 * (S.ginvComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
-        (S.ginvComp x (Sum.inr 2) (Sum.inr 2)) ^ 2 *
-        S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
-          (Sum.inr 1) (Sum.inr 2) ^ 2) := by
+      4 * ((S.ginvComp x idxT idxT *
+          S.ginvComp x idxR idxR *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxR
+          idxT idxR) ^ 2 +
+        (S.ginvComp x idxT idxT *
+          S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxH
+          idxT idxH) ^ 2 +
+        (S.ginvComp x idxT idxT *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxP
+          idxT idxP) ^ 2 +
+        (S.ginvComp x idxR idxR *
+          S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxH
+          idxR idxH) ^ 2 +
+        (S.ginvComp x idxR idxR *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+          idxR idxP) ^ 2 +
+        (S.ginvComp x idxH idxH *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxH idxP
+          idxH idxP) ^ 2) +
+      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxP idxP) ^ 2 *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+          idxH idxP ^ 2) := by
   have hdom : S.toCoordinateMetric.domain ∈ nhds x := regular_mem_nhds S x hx hcont
   have hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x := by
     intro i j
@@ -1916,49 +1350,49 @@ sq_trrt S x,
 
 /-- The Kretschmann scalar of the static toroidal metric, with the seven covariant components
 replaced by their values. -/
-theorem kretschmann_value (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_value (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
-      4 * ((S.ginvComp x (Sum.inl 0) (Sum.inl 0) * S.ginvComp x (Sum.inr 0) (Sum.inr 0) *
+      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
           deriv (deriv S.metricFn) (radialCoord x) / 2) ^ 2 +
-        (S.ginvComp x (Sum.inl 0) (Sum.inl 0) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
+        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
           -(S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) / (2 * S.conformal x ^ 3))) ^ 2 +
-        (S.ginvComp x (Sum.inl 0) (Sum.inl 0) * S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
+        (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
           S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) * (1 - Real.cosh (radialCoord x) *
           Real.cos (polarAngle x)) / (2 * S.conformal x ^ 3)) ^ 2 +
-        (S.ginvComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
+        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
           S.a ^ 2 * (deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
           S.conformal x / 2 + S.metricFn (radialCoord x) * (1 - Real.cosh (radialCoord x) *
           Real.cos (polarAngle x) - Real.sinh (radialCoord x) ^ 2)) /
           (S.metricFn (radialCoord x) * S.conformal x ^ 4)) ^ 2 +
-        (S.ginvComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
+        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
           S.a ^ 2 * (S.metricFn (radialCoord x) * Real.sinh (radialCoord x) ^ 2 * (2 -
           Real.cosh (radialCoord x) * Real.cos (polarAngle x) - Real.cos (polarAngle x) ^ 2) -
           deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * (1 -
           Real.cosh (radialCoord x) * Real.cos (polarAngle x)) * S.conformal x / 2) /
           (S.metricFn (radialCoord x) * S.conformal x ^ 4)) ^ 2 +
-        (S.ginvComp x (Sum.inr 1) (Sum.inr 1) * S.ginvComp x (Sum.inr 2) (Sum.inr 2) *
+        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
           S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (1 - Real.cosh (radialCoord x) *
           Real.cos (polarAngle x)) * (S.a ^ 2 * S.metricFn (radialCoord x) -
           S.conformal x ^ 2) / S.conformal x ^ 6) ^ 2) +
-      8 * (S.ginvComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) *
-        (S.ginvComp x (Sum.inr 2) (Sum.inr 2)) ^ 2 *
+      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxP idxP) ^ 2 *
         (S.a ^ 2 * Real.sinh (radialCoord x) * Real.sin (polarAngle x) * (1 -
         Real.cosh (radialCoord x) * Real.cos (polarAngle x)) / S.conformal x ^ 4) ^ 2) := by
   rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
   simp only [covariantRiemann_trtr S x hx hcont hd hf hf',
     covariantRiemann_tthetathetat S x hx hcont hd hf,
     covariantRiemann_tphitphit S x hx hcont hd hf,
-    covariantRiemann_rthetar S x hx hcont hd hf hf',
-    covariantRiemann_rphirph S x hx hcont hd hf hf',
-    covariantRiemann_thetaphithetaphi S x hx hcont hd hf hf',
-    covariantRiemann_rphietaphi S x hx hcont hd hf hf']
+    covariantRiemann_rthetar S x hx hcont hd hf,
+    covariantRiemann_rphirph S x hx hcont hd hf,
+    covariantRiemann_thetaphithetaphi S x hx hcont hd hf,
+    covariantRiemann_rphietaphi S x hx hcont hd hf]
   ring
 
 end ToroidalMetric
