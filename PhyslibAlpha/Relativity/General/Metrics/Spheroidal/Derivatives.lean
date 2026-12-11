@@ -430,6 +430,33 @@ lemma deriv_inv_metricFn_any (S : SpheroidalMetric) (x : SpaceTime 3)
   · rw [deriv_inv_metricFn_ne S x hf hf0 μ hξ]
     simp [hξ]
 
+/-- `∂_μ f'(ξ)` vanishes away from the radial direction. -/
+lemma deriv_deriv_metricFn_ne (S : SpheroidalMetric) (x : SpaceTime 3)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3)
+    (hμ : μ ≠ Sum.inr 0) :
+    ∂_ μ (fun y : SpaceTime 3 => deriv S.metricFn (radialCoord y)) x = 0 := by
+  have h : HasDerivAt (fun s : ℝ => deriv S.metricFn s)
+      (deriv (deriv S.metricFn) (radialCoord x)) (radialCoord x) := hf'.hasDerivAt
+  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s) _
+    (Sum.inr 0) x h μ
+  have hne : ((μ : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp [hμ]
+  simpa [radialCoord, hne] using key
+
+/-- `∂_μ f'(ξ)` is `f''` radially and vanishes in the other directions. -/
+lemma deriv_deriv_metricFn_any (S : SpheroidalMetric) (x : SpaceTime 3)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => deriv S.metricFn (radialCoord y)) x =
+      deriv (deriv S.metricFn) (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  by_cases hξ : μ = Sum.inr 0
+  · subst hξ
+    have h : HasDerivAt (fun s : ℝ => deriv S.metricFn s)
+        (deriv (deriv S.metricFn) (radialCoord x)) (radialCoord x) := hf'.hasDerivAt
+    have key := SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s) _
+      (Sum.inr 0) x h (Sum.inr 0)
+    simpa [radialCoord] using key
+  · rw [deriv_deriv_metricFn_ne S x hf' μ hξ]
+    simp [hξ]
+
 /-- `∂_μ a²(sinh²ξ + sin²η)` vanishes away from the two chart directions. -/
 lemma deriv_scale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hξ : μ ≠ Sum.inr 0) (hη : μ ≠ Sum.inr 1) :
