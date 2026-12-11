@@ -55,6 +55,8 @@ single coordinate. The work is therefore staged: the derivative of `D` in each d
   `deriv_axialScale_any` : the component derivatives in a single direction-generic form, with the
   Kronecker delta of the direction written out, which is what the closed-form Christoffel table
   consumes.
+- `ToroidalMetric.contDiffAt_two_gComp` : the covariant components are `C²` at a regular point whose
+  radial profile is, so the algebraic symmetries of the curvature apply there.
 
 ## iii. Table of contents
 
@@ -62,6 +64,7 @@ single coordinate. The work is therefore staged: the derivative of `D` in each d
 - B. Derivatives of the scales
 - C. Metric components
 - D. Direction-generic component derivatives
+- E. Twice continuously differentiable components
 
 ## iv. References
 
@@ -786,6 +789,78 @@ lemma deriv_metricFn_any (S : ToroidalMetric) (x : SpaceTime 3)
   have h := SpaceTime.deriv_comp_coord S.metricFn (deriv S.metricFn (radialCoord x))
     (Sum.inr 0) x hf.hasDerivAt μ
   simpa only [radialCoord] using h
+
+/-!
+
+## E. Twice continuously differentiable components
+
+The covariant Riemann curvature of a `C²` metric obeys its algebraic symmetries, so the
+Kretschmann scalar of the chart needs the metric components to be `C²`.
+
+-/
+
+/-- The toroidal radial coordinate is `C²`: it is a coordinate projection. -/
+lemma contDiffAt_two_radialCoord (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
+  have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
+  rw [h]
+  fun_prop
+
+/-- The toroidal angular coordinate is `C²`: it is a coordinate projection. -/
+lemma contDiffAt_two_polarAngle (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x := by
+  have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
+  rw [h]
+  fun_prop
+
+/-- The conformal factor `D = cosh ξ - cos η` is `C²`. -/
+lemma contDiffAt_two_conformal (S : ToroidalMetric) (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.conformal y) x := by
+  have hc : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
+    Real.contDiff_cosh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
+  have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
+    Real.contDiff_cos.contDiffAt.comp x (contDiffAt_two_polarAngle x)
+  simpa only [conformal] using hc.sub hs
+
+/-- A `C²` profile read through the radial coordinate is `C²`. -/
+lemma contDiffAt_two_metricFn_radial (S : ToroidalMetric) (x : SpaceTime 3)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+  hc2.comp x (contDiffAt_two_radialCoord x)
+
+/-- The covariant metric components are `C²` at a regular point whose profile is. -/
+lemma contDiffAt_two_gComp (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
+    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
+  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+    contDiffAt_two_metricFn_radial S x hc2
+  have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
+  have hD : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.conformal y) x :=
+    contDiffAt_two_conformal S x
+  have hD2 : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (S.conformal y) ^ 2) x := hD.pow 2
+  have hD2ne : (S.conformal x) ^ 2 ≠ 0 := pow_ne_zero 2 (conformal_ne_zero S hx)
+  have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by
+    have h : (fun y : SpaceTime 3 => S.scale y) =
+        fun y => S.a ^ 2 * ((S.conformal y) ^ 2)⁻¹ := rfl
+    rw [h]
+    exact ContDiffAt.mul contDiffAt_const ((hD2).inv hD2ne)
+  have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x := by
+    have h : (fun y : SpaceTime 3 => S.axialScale y) =
+        fun y => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 * ((S.conformal y) ^ 2)⁻¹ := rfl
+    rw [h]
+    exact ContDiffAt.mul (ContDiffAt.mul contDiffAt_const (hsinh.pow 2)) (hD2.inv hD2ne)
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [gComp, spatialDiag, Sum.elim_inl, Sum.elim_inr, reduceIte, Fin.reduceFinMk,
+      Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+    first
+      | exact contDiffAt_const
+      | exact hf.neg
+      | exact hf.inv hx.1
+      | exact hscale
+      | exact haxial
 
 end ToroidalMetric
 
