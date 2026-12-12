@@ -50,7 +50,7 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
 - A. The components `R^t_{μtμ}` and `R^μ_{tμt}`
 - B. The components `R^t_{νtν}` and `R^ν_{tνt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
-- D. The first spatial component
+- D. The spatial components
 
 ## iv. References
 
