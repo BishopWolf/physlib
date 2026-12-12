@@ -33,6 +33,8 @@ from `ricciScalar_eq` and from the component values of the metric by clearing de
 - `ToroidalMetric.einstein_tt`, `einstein_xixi`, `einstein_etaeta`, `einstein_phiphi` : the four
   diagonal components.
 - `ToroidalMetric.einstein_xieta` : the one nonvanishing off-diagonal component.
+- `ToroidalMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
+  vanishes.
 
 ## iii. Table of contents
 
@@ -202,6 +204,23 @@ lemma einstein_xieta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
         (conformal x ^ 2 * Real.sinh (radialCoord x)) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_xieta S x hx hcont hd hf hf',
     toCoordinateMetric_gComp, gComp_off S x (α := Sum.inr 0) (β := Sum.inr 1) (by simp)]
+  ring
+
+
+/-- Every off-diagonal Einstein component vanishes, except for the pair `(ξ, η)` and its mirror.
+The Ricci component vanishes off that pair by `ricciComp_eq_zero_of_ne` and the metric component by
+the diagonal shape of the chart. -/
+lemma einsteinComp_eq_zero_of_ne (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν)
+    (hξη : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hηξ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
+    S.toCoordinateMetric.einsteinComp x σ ν = 0 := by
+  rw [CoordinateMetric.einsteinComp_def,
+    ricciComp_eq_zero_of_ne S x hx hcont hd hf hf' hσν hξη hηξ,
+    toCoordinateMetric_gComp, gComp_off S x hσν]
   ring
 
 end ToroidalMetric
