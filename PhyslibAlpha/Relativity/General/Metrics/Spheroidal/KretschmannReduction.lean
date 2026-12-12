@@ -42,6 +42,7 @@ Kretschmann scalar of the chart is read off them by substitution.
   - A.5. The components of the pair `(ξ, φ)`
   - A.6. The components of the pair `(η, φ)`
 - B. The mixed components with a lower time index
+- C. The covariant components with a lower time index
 
 ## iv. References
 
@@ -367,3 +368,61 @@ lemma riemannComp_tetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x �
   simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
   simp only [christoffel_eq S x hx hf]
   ring
+
+/-!
+
+## C. The covariant components with a lower time index
+
+The metric is diagonal, so lowering the first index of a mixed component multiplies it by `g^t_t`
+(`covariantRiemann_apply`), and the six mixed components of section B give the six covariant
+components `R_{tσμν}`.
+
+-/
+
+/-- The covariant component `R_{tξηξ}` vanishes. -/
+lemma covariantRiemann_txietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 0) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_txietaxi S x hx hcont hd hf, mul_zero]
+
+/-- The covariant component `R_{tξηη}` vanishes. -/
+lemma covariantRiemann_txietaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 1) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_txietaeta S x hx hf, mul_zero]
+
+/-- The covariant component `R_{tξφξ}` vanishes. -/
+lemma covariantRiemann_txiphixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 2)
+      (Sum.inr 0) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_txiphixi S x hx hcont hd hf, mul_zero]
+
+/-- The covariant component `R_{tξφφ}` vanishes. -/
+lemma covariantRiemann_txiphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 2)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_txiphiphi S x hx hf, mul_zero]
+
+/-- The covariant component `R_{tηφη}` vanishes. -/
+lemma covariantRiemann_tetapheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 2)
+      (Sum.inr 1) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_tetapheta S x hx hcont hd hf, mul_zero]
+
+/-- The covariant component `R_{tηφφ}` vanishes. -/
+lemma covariantRiemann_tetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 2)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_tetaphiphi S x hx hf, mul_zero]
