@@ -90,8 +90,7 @@ lemma ricci_tt    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inl 0) =
       _root_.deriv S.metricFn (radialCoord x) * S.metricFn (radialCoord x) * radialCoord x *
         (S.scale x)⁻¹ * (1 / 2) +
@@ -101,8 +100,7 @@ lemma ricci_tt    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
       _root_.deriv S.metricFn (radialCoord x) ^ 2 * S.metricFn (radialCoord x) *
         (S.metricFn (radialCoord x))⁻¹ * (-1 / 2) +
       S.metricFn (radialCoord x) * _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) *
-        (1 / 2)
- := by
+        (1 / 2) := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -136,8 +134,7 @@ lemma ricci_sigmasigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 0) =
       _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * S.metricFn (radialCoord x) *
         (S.metricFn (radialCoord x))⁻¹ ^ 2 * (-1 / 2) +
@@ -145,8 +142,7 @@ lemma ricci_sigmasigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
         radialCoord x * (S.scale x)⁻¹ * (-1 / 2) +
       _root_.deriv S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ *
         (radialCoord x)⁻¹ * (-1 / 2) -
-      polarAngle x ^ 2 * (S.scale x)⁻¹ ^ 2
- := by
+      polarAngle x ^ 2 * (S.scale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -179,14 +175,12 @@ lemma ricci_sigmasigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
 lemma ricci_tautau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 1) =
       -(_root_.deriv S.metricFn (radialCoord x) * radialCoord x) - S.metricFn (radialCoord x) -
       S.metricFn (radialCoord x) * radialCoord x * (radialCoord x)⁻¹ +
       S.metricFn (radialCoord x) * radialCoord x ^ 2 * (S.scale x)⁻¹ +
-      (S.scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹
- := by
+      (S.scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹ := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -214,16 +208,14 @@ lemma ricci_tautau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
 lemma ricci_phiphi    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 2) =
       -(_root_.deriv S.metricFn (radialCoord x) * radialCoord x * polarAngle x ^ 2) +
       S.metricFn (radialCoord x) * radialCoord x * polarAngle x ^ 2 * (radialCoord x)⁻¹ -
       S.metricFn (radialCoord x) * radialCoord x ^ 2 * polarAngle x ^ 2 * (S.scale x)⁻¹ -
       S.metricFn (radialCoord x) * polarAngle x ^ 2 +
       radialCoord x ^ 2 * polarAngle x * (S.scale x)⁻¹ * (polarAngle x)⁻¹ -
-      radialCoord x ^ 4 * (S.scale x)⁻¹ ^ 2
- := by
+      radialCoord x ^ 4 * (S.scale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -258,12 +250,10 @@ lemma ricci_sigmatau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 1) =
       (polarAngle x)⁻¹ * radialCoord x * (S.scale x)⁻¹ -
-        (polarAngle x)⁻¹ * (radialCoord x)⁻¹
- := by
+        (polarAngle x)⁻¹ * (radialCoord x)⁻¹ := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -295,12 +285,10 @@ lemma ricci_sigmatau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
 lemma ricci_tausigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 0) =
       (S.scale x)⁻¹ * radialCoord x * (polarAngle x)⁻¹ -
-        (polarAngle x)⁻¹ * (radialCoord x)⁻¹
- := by
+        (polarAngle x)⁻¹ * (radialCoord x)⁻¹ := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
@@ -328,8 +316,7 @@ lemma ricci_tsigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inr 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -361,8 +348,7 @@ lemma ricci_tsigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
 lemma ricci_ttau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inr 1) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -389,8 +375,7 @@ lemma ricci_ttau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
 lemma ricci_tphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inl 0) (Sum.inr 2) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -418,8 +403,7 @@ lemma ricci_sigmat_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inl 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -451,8 +435,7 @@ lemma ricci_sigmat_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
 lemma ricci_taut_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inl 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -479,8 +462,7 @@ lemma ricci_taut_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
 lemma ricci_phit_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inl 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -508,8 +490,7 @@ lemma ricci_sigmaph_i_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
- :
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 0) (Sum.inr 2) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -541,8 +522,7 @@ lemma ricci_sigmaph_i_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x
 lemma ricci_phisigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 0) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -569,8 +549,7 @@ lemma ricci_phisigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x 
 lemma ricci_tauphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 1) (Sum.inr 2) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
@@ -597,8 +576,7 @@ lemma ricci_tauphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
 lemma ricci_phitau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
- :
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.ricciComp x (Sum.inr 2) (Sum.inr 1) = 0 := by
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
