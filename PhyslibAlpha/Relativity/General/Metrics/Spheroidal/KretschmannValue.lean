@@ -16,8 +16,8 @@ import Mathlib.Tactic.Ring
 
 # Value of the Kretschmann scalar of the static spheroidal metric
 
-The Kretschmann scalar of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²(sinh²ξ + sin²η) dη² + a² sinh²ξ sin²η dφ²`,
-in terms of the profile and its first two derivatives.
+The Kretschmann scalar of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²(sinh²ξ + sin²η) dη² +
+a² sinh²ξ sin²η dφ²`, in terms of the profile and its first two derivatives.
 
 ## i. Overview
 
@@ -33,19 +33,22 @@ each surviving orientation of the seven nonvanishing components into the orienta
 value is stated: the symmetries of the curvature only change the sign, so the squares agree.
 Section C collapses the sum: each of the six components whose index pairs agree survives in four
 orientations and `R_{ξφηφ}`, whose index pairs are distinct, in eight, which gives the scalar as a
-sum of seven weighted squares.
+sum of seven weighted squares. Section D substitutes the seven values.
 
 ## ii. Key results
 
-- `SpheroidalMetric.regular_mem_nhds` : the regular chart is a neighbourhood of each of its points.
+- `SpheroidalMetric.regular_mem_nhds` : the regular chart is a neighbourhood of each of its
+        points.
 - `SpheroidalMetric.kretschmann_eq_seven` : the Kretschmann scalar as a sum of the seven
   nonvanishing components squared, weighted by the inverse metric.
+- `SpheroidalMetric.kretschmann_value` : the same sum with the seven component values substituted.
 
 ## iii. Table of contents
 
 - A. The regular chart and repeated indices
 - B. Orientations of the covariant components
 - C. The scalar as a sum of weighted squares
+- D. The value of the Kretschmann scalar
 
 ## iv. References
 
@@ -81,6 +84,8 @@ neighbourhood of the point, and the spheroidal chart is regular on `S.regular`.
 
 -/
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.eventually_regular`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The regular chart of the metric is a neighbourhood of each of its points. -/
 lemma regular_mem_nhds (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : S.regular ∈ nhds x := by
@@ -1393,6 +1398,80 @@ lemma kretschmann_eq_seven (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
     ginvComp_thetatheta,
     ginvComp_phiphi]
   ring
+
+/-!
+
+## D. The value of the Kretschmann scalar
+
+-/
+
+/-- The Kretschmann scalar of the static spheroidal metric, with the seven covariant components
+replaced by their values. -/
+lemma kretschmann_value (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
+    kretschmann S x =
+      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
+          (deriv (deriv S.metricFn) (radialCoord x) / 2)) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
+          (S.a ^ 2 * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) * Real.sinh (radialCoord x) / 2)) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
+          (S.a ^ 2 * Real.cosh (radialCoord x) * deriv S.metricFn (radialCoord x) * S.metricFn
+        (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2)) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          (-(S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 * Real.sinh
+        (radialCoord x) ^ 2) - S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a
+        ^ 2
+        * Real.cosh (radialCoord x) ^ 2 + S.metricFn (radialCoord x) * (S.metricFn (radialCoord
+        x))⁻¹ * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 * (S.scale
+        x)⁻¹ + S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ ^ 2 * S.a ^ 2 * deriv
+        S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (1
+        / 2)
+        - (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 * deriv S.metricFn (radialCoord x) * Real.sinh
+        (radialCoord x) * Real.cosh (radialCoord x))) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
+          (-(S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 * Real.sinh
+        (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2) - S.metricFn (radialCoord x) *
+        (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin
+        (polarAngle x) ^ 2 + S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ * S.a ^
+        4 *
+        Real.sinh (radialCoord x) ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x)
+        ^ 4
+        * (S.axialScale x)⁻¹ + S.metricFn (radialCoord x) * (S.metricFn (radialCoord x))⁻¹ ^ 2 *
+        S.a
+        ^ 2 * deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh
+        (radialCoord
+        x) * Real.sin (polarAngle x) ^ 2 * (1 / 2) - (S.metricFn (radialCoord x))⁻¹ * S.a ^ 2 *
+        deriv S.metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sin (polarAngle x) ^ 2)) ^ 2 +
+        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
+          (S.scale x * S.a ^ 4 * Real.sinh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 *
+        Real.sin (polarAngle x) ^ 2 * (S.scale x)⁻¹ ^ 2 - S.scale x * S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (S.scale x)⁻¹ *
+        Real.cosh (radialCoord x) ^ 2 * S.metricFn (radialCoord x) + S.scale x * S.a ^ 4 *
+        Real.sinh (radialCoord x) ^ 4 * Real.cos (polarAngle
+        x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (S.scale x)⁻¹ * (S.axialScale x)⁻¹ - S.scale x ^
+        2 *
+        S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.cos (polarAngle x) ^ 2 * (S.scale x)⁻¹ ^
+        2 +
+        S.scale x ^ 2 * S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 *
+        (S.scale x)⁻¹ ^ 2)) ^ 2) +
+      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxP idxP) ^ 2 *
+        (-(S.a ^ 4 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) / S.scale x)) ^ 2) := by
+  rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
+  simp only [covariantRiemann_ttrtr S x hx hcont hd hf hf',
+    covariantRiemann_tthetattheta S x hx hcont hd hf,
+    covariantRiemann_tphitphi S x hx hcont hd hf,
+    covariantRiemann_xietaxieta S x hx hcont hd hf,
+    covariantRiemann_xiphixiphi S x hx hcont hd hf,
+    covariantRiemann_etaphietaphi S x hx hcont hd hf,
+    covariantRiemann_xiphietaphi S x hx hcont hd hf]
 
 end SpheroidalMetric
 
