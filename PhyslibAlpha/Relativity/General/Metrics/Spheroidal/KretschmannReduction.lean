@@ -31,7 +31,9 @@ vanish. Section B records the mixed components `R^t_{σμν}` with three spatial
 their covariant forms; section D records the mixed components with two lower time indices and
 section E their covariant forms. Section F closes the components that pair the time direction with
 a spatial pair sharing one of its indices, and section G their covariant forms; section H does the
-same for a disjoint spatial pair, and section I their covariant forms.
+same for a disjoint spatial pair, and section I their covariant forms. Section J closes the last
+component, which pairs two spatial index pairs sharing the radial direction, and section K its
+covariant form.
 
 ## ii. Key results
 
@@ -56,6 +58,8 @@ same for a disjoint spatial pair, and section I their covariant forms.
 - G. The covariant components of section F
 - H. The mixed components with a lower time index and a disjoint spatial pair
 - I. The covariant components of section H
+- J. The mixed component pairing two spatial pairs that share an index
+- K. The covariant component of section J
 
 ## iv. References
 
@@ -784,3 +788,52 @@ lemma covariantRiemann_tphixieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : 
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 0)
       (Sum.inr 1) = 0 := by
   rw [covariantRiemann_apply, riemannComp_tphixieta S x hx hcont hd hf, mul_zero]
+
+/-!
+
+## J. The mixed component pairing two spatial pairs that share an index
+
+The component `R^ξ_{ηξφ}` is the last of the mixed components: it pairs two spatial index pairs that
+share the radial direction. Its derivative terms differentiate `Γ^ξ_{ηφ}` and `Γ^ξ_{ξη}`, both
+identically zero, and its two products `Γ^ξ_{ξξ}Γ^ξ_{φη}` and `Γ^ξ_{φφ}Γ^φ_{ξη}` each carry a
+vanishing factor.
+
+-/
+
+/-- The component `R^ξ_{ηξφ}` vanishes: both derivative terms differentiate a vanishing symbol and
+every product carries one. -/
+lemma riemannComp_xietaxiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  have h1 : ∂_ (Sum.inr 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-!
+
+## K. The covariant component of section J
+
+-/
+
+/-- The covariant component `R_{ξηξφ}` vanishes. -/
+lemma covariantRiemann_xietaxiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 2) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_xietaxiphi S x hx hcont hd hf, mul_zero]
