@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -266,7 +267,7 @@ lemma deriv_christoffel_thetather (S : ToroidalMetric) (x : SpaceTime 3) (hx : x
     funext y
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sinh (radialCoord y))) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).neg
+    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).neg
   rw [hfun, SpaceTime.deriv_div_at μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_at, deriv_sinh_any, deriv_conformal_any]
@@ -301,7 +302,7 @@ lemma deriv_christoffel_thetathetatheta (S : ToroidalMetric) (x : SpaceTime 3)
     funext y
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (polarAngle y))) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).neg
+    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).neg
   rw [hfun, SpaceTime.deriv_div_at μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_at, deriv_sin_any, deriv_conformal_any]
@@ -339,9 +340,9 @@ lemma deriv_christoffel_thetaphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx :
     funext y
     simp [christoffel]
   have hsinh2 : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2
+    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
   have hsin' : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
-    Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)
+    Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y)) x := hsinh2.mul hsin'
   rw [hfun, SpaceTime.deriv_div_at μ hnum
@@ -392,11 +393,11 @@ lemma deriv_christoffel_phiphir (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
     funext y
     simp [christoffel]
   have hcξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
-    Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)
+    Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hcη : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
-    Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)
+    Real.differentiableAt_cos.comp x (differentiableAt_coord (Sum.inr 1) x)
   have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+    Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hcξcη : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x := hcξ.mul hcη
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -444,7 +445,7 @@ lemma deriv_christoffel_phiphitheta (S : ToroidalMetric) (x : SpaceTime 3) (hx :
     funext y
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (polarAngle y))) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).neg
+    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).neg
   rw [hfun, SpaceTime.deriv_div_at μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_at, deriv_sin_any, deriv_conformal_any]
@@ -485,11 +486,11 @@ lemma deriv_christoffel_rthetatheta (S : ToroidalMetric) (x : SpaceTime 3) (hx :
     funext y
     simp [christoffel]
   have hF : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hf.comp x (differentiableAt_radialCoord x)
+    hf.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hA : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       S.a ^ 2 * S.metricFn (radialCoord y)) x := hF.const_mul _
   have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+    Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       S.a ^ 2 * S.metricFn (radialCoord y) * Real.sinh (radialCoord y)) x := hA.mul hsξ
   have hden : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -545,15 +546,15 @@ lemma deriv_christoffel_rphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x �
     funext y
     simp [christoffel]
   have hF : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hf.comp x (differentiableAt_radialCoord x)
+    hf.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hA : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       S.a ^ 2 * S.metricFn (radialCoord y)) x := hF.const_mul _
   have hsξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)
+    Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hcξ : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
-    Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)
+    Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hcη : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cos (polarAngle y)) x :=
-    Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x)
+    Real.differentiableAt_cos.comp x (differentiableAt_coord (Sum.inr 1) x)
   have hcξcη : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       Real.cosh (radialCoord y) * Real.cos (polarAngle y)) x := hcξ.mul hcη
   have hsub : DifferentiableAt ℝ (fun y : SpaceTime 3 =>

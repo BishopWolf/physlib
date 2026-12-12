@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.KretschmannReduction
@@ -97,7 +98,7 @@ private lemma continuousAt_axialScale (S : ToroidalMetric) (x : SpaceTime 3)
   have hD : ContinuousAt (fun y : SpaceTime 3 => conformal y) x :=
     (contDiffAt_two_conformal x).continuousAt
   have hsinh : ContinuousAt (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.continuous_sinh.continuousAt.comp (contDiffAt_two_radialCoord x).continuousAt
+    Real.continuous_sinh.continuousAt.comp (contDiffAt_coord (Sum.inr 0) 2 x).continuousAt
   have hne : conformal x ≠ 0 := conformal_ne_zero S hx
   simp only [axialScale]
   exact ContinuousAt.div (continuousAt_const.mul (hsinh.pow 2)) (hD.pow 2) (pow_ne_zero 2 hne)
@@ -106,7 +107,7 @@ private lemma continuousAt_axialScale (S : ToroidalMetric) (x : SpaceTime 3)
 lemma regular_mem_nhds (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : S.regular ∈ nhds x := by
   have hf : ContinuousAt (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    ContinuousAt.comp hcont (contDiffAt_two_radialCoord x).continuousAt
+    ContinuousAt.comp hcont (contDiffAt_coord (Sum.inr 0) 2 x).continuousAt
   show ∀ᶠ y in nhds x, y ∈ S.regular
   exact (hf.eventually_ne hx.1).and
     ((continuousAt_scale S x hx).eventually_ne hx.2.1 |>.and
