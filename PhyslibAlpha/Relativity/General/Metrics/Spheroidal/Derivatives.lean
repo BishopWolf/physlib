@@ -75,6 +75,8 @@ derivatives are the corresponding Kronecker symbols.
 
 -/
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_radius`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The spheroidal radial coordinate is differentiable: it is a coordinate projection. -/
 lemma differentiableAt_radialCoord (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x := by
@@ -82,6 +84,8 @@ lemma differentiableAt_radialCoord (x : SpaceTime 3) :
   rw [h]
   exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).differentiableAt
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_polar`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The spheroidal angular coordinate is differentiable: it is a coordinate projection. -/
 lemma differentiableAt_polarAngle (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x := by
@@ -102,6 +106,8 @@ lemma deriv_sinh_sq (μ : Fin 1 ⊕ Fin 3) :
   simpa [radialCoord] using
     SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2) _ (Sum.inr 0) x h μ
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.deriv_sin_sq`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The derivative of `sin²η` in the direction `μ` is `2 sin η cos η` along `η`. -/
 lemma deriv_sin_sq (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x =
@@ -558,6 +564,8 @@ Kretschmann scalar of the chart needs the metric components to be `C²`.
 
 -/
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_radius`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The spheroidal radial coordinate is `C²`: it is a coordinate projection. -/
 lemma contDiffAt_two_radialCoord (x : SpaceTime 3) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
@@ -565,6 +573,8 @@ lemma contDiffAt_two_radialCoord (x : SpaceTime 3) :
   rw [h]
   fun_prop
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_polar`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The spheroidal angular coordinate is `C²`: it is a coordinate projection. -/
 lemma contDiffAt_two_polarAngle (x : SpaceTime 3) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x := by

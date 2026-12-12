@@ -169,18 +169,24 @@ lemma ginvComp_phiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 2) (Sum.inr 2) = (S.axialScale x)⁻¹ := by
   simp [ginvComp, spatialDiagInv]
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.gComp_off`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- Off-diagonal metric components vanish, so the metric is diagonal. -/
 @[simp]
 lemma gComp_off (S : SpheroidalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
     (h : μ ≠ ν) : S.gComp x μ ν = 0 := by
   simp [gComp, h]
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.ginvComp_off`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
 @[simp]
 lemma ginvComp_off (S : SpheroidalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
     (h : μ ≠ ν) : S.ginvComp x μ ν = 0 := by
   simp [ginvComp, h]
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.gComp_symm`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The static spheroidal components are symmetric, `g_{μν} = g_{νμ}`. -/
 lemma gComp_symm (S : SpheroidalMetric) (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
     S.gComp x μ ν = S.gComp x ν μ := by
@@ -188,6 +194,8 @@ lemma gComp_symm (S : SpheroidalMetric) (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin
   · rw [h]
   · rw [gComp_off S x h, gComp_off S x (Ne.symm h)]
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.sum_gComp_mul_ginvComp`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- On the regular chart the metric and its inverse contract to the Kronecker delta,
 `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν`. -/
 lemma sum_gComp_mul_ginvComp (S : SpheroidalMetric) (x : SpaceTime 3)
@@ -232,22 +240,30 @@ together with the certified chart and inverse on it.
 
 -/
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.toCoordinateMetric`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The static spheroidal metric as a `CoordinateMetric 3` on its regular chart. -/
 noncomputable def toCoordinateMetric (S : SpheroidalMetric) : CoordinateMetric 3 :=
   CoordinateMetric.ofComponents S.gComp S.ginvComp S.regular
     (fun x μ ν => S.gComp_symm x μ ν) (fun x hx μ ν => S.sum_gComp_mul_ginvComp x hx μ ν)
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.toCoordinateMetric_domain`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The regular chart of the packaged coordinate metric is `S.regular`. -/
 @[simp]
 lemma toCoordinateMetric_domain (S : SpheroidalMetric) :
     S.toCoordinateMetric.domain = S.regular := rfl
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.toCoordinateMetric_gComp`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The covariant components of the packaged coordinate metric are `S.gComp`. -/
 @[simp]
 lemma toCoordinateMetric_gComp (S : SpheroidalMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : S.toCoordinateMetric.gComp x μ ν = S.gComp x μ ν :=
   CoordinateMetric.ofComponents_gComp x μ ν
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.toCoordinateMetric_ginvComp`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The contravariant components of the packaged coordinate metric are `S.ginvComp`. -/
 @[simp]
 lemma toCoordinateMetric_ginvComp (S : SpheroidalMetric) (x : SpaceTime 3)

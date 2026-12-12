@@ -36,6 +36,13 @@ The second are the profiles of the angular scales. `-r f(r)` is the `Γ^r_{θθ}
 polar scale is `r²`, and `-sin θ cos θ` and `cos θ / sin θ` are the `Γ^φ_{φθ}` of any chart whose
 azimuthal scale is `r² sin²θ`.
 
+The chart folders `Metrics/Spherical/` and `Metrics/Spheroidal/`, and on its own branch
+`Metrics/Toroidal/`, still carry identical copies of a few lemmas that differ only by the name of
+the metric structure: `gComp_off`, `ginvComp_off`, `gComp_symm`, `sum_gComp_mul_ginvComp`,
+`toCoordinateMetric` with its three component lemmas, `eventually_regular`, the coordinate
+differentiability lemmas, and `deriv_sin_sq`. Every copy is marked `TODO(dedup)`; they belong in
+this file once the chart branches are merged, which is when the copies can be compared directly.
+
 ## ii. Key results
 
 - `GeneralRelativity.Metrics.deriv_derivFn_div_two_mul` : the derivative of `f'/(2f)`, the profile

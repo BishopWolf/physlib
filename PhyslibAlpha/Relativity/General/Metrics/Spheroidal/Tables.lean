@@ -135,6 +135,8 @@ lemma sinh_sq_add_sin_sq_ne_zero (S : SpheroidalMetric) {x : SpaceTime 3}
   intro h
   exact hx.2.1 (by simp [scale, h])
 
+-- TODO(dedup): duplicate of `StaticSphericalMetric.eventually_regular`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The regular chart is open wherever the radial metric function is continuous. -/
 lemma eventually_regular (S : SpheroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : ∀ᶠ y in nhds x, y ∈ S.regular := by

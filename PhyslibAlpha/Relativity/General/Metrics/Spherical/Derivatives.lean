@@ -90,12 +90,16 @@ lemma polar_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   rw [h]
   exact deriv_apply_self (d := 3) (Sum.inr 1) μ x
 
+-- TODO(dedup): duplicate of `SpheroidalMetric.differentiableAt_radialCoord`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The radius is differentiable everywhere. -/
 lemma differentiable_radius (x : SpaceTime 3) : DifferentiableAt ℝ (fun y => radius y) x := by
   have h : (fun y : SpaceTime 3 => radius y) = fun y => y (Sum.inr 0) := rfl
   rw [h]
   exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).differentiableAt
 
+-- TODO(dedup): duplicate of `SpheroidalMetric.differentiableAt_polarAngle`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The polar angle is differentiable everywhere. -/
 lemma differentiable_polar (x : SpaceTime 3) : DifferentiableAt ℝ (fun y => polar y) x := by
   have h : (fun y : SpaceTime 3 => polar y) = fun y => y (Sum.inr 1) := rfl
@@ -117,6 +121,8 @@ lemma deriv_radius_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   rw [hfun]
   exact deriv_comp_coord (fun s : ℝ => s ^ 2) (2 * radius x) (Sum.inr 0) x hd μ
 
+-- TODO(dedup): duplicate of `SpheroidalMetric.deriv_sin_sq`;
+-- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The squared sine of the polar angle has polar derivative `2 sin θ cos θ`. -/
 lemma deriv_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => Real.sin (polar y) ^ 2) x =
