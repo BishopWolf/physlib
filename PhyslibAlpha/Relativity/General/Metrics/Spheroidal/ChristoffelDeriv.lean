@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -216,27 +217,27 @@ lemma differentiableAt_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
   simp only [scale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2).add
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2))
+    (((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).add
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
 
 lemma differentiableAt_axialScale (S : SpheroidalMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.axialScale y) x := by
   simp only [axialScale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2))
+    (((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
 
 lemma differentiableAt_sinh_cosh (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y)) x :=
-  (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).mul
-    (Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x))
+  (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).mul
+    (Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x))
 
 lemma differentiableAt_sin_cos (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y)) x :=
-  (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).mul
-    (Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x))
+  (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).mul
+    (Real.differentiableAt_cos.comp x (differentiableAt_coord (Sum.inr 1) x))
 
 /-- `∂_μ (sinh ξ cosh ξ) = (cosh²ξ + sinh²ξ) [μ = ξ]`. -/
 lemma deriv_sinh_cosh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -357,7 +358,7 @@ lemma deriv_christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
     simp [christoffel]
     ring
   have hf : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hd.self_of_nhds.comp x (differentiableAt_radialCoord x)
+    hd.self_of_nhds.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
@@ -408,7 +409,7 @@ lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx
       (fun y : SpaceTime 3 => -(S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 *
         (Real.sin (polarAngle y) * Real.cos (polarAngle y))))) x :=
     ((differentiableAt_const (S.a ^ 2)).mul
-      (((Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2).mul
+      (((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
         (differentiableAt_sin_cos x))).neg
   rw [hfun, SpaceTime.deriv_div_at μ hnum (differentiableAt_scale S x) hx.2.1,
     SpaceTime.deriv_neg_at,
@@ -416,13 +417,13 @@ lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx
       (g := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2 *
         (Real.sin (polarAngle y) * Real.cos (polarAngle y)))
       (hf := differentiableAt_const _)
-      (hg := ((Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2).mul
+      (hg := ((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
         (differentiableAt_sin_cos x)),
     SpaceTime.deriv_const_at,
     SpaceTime.deriv_mul_at (μ := μ) (f := fun y : SpaceTime 3 =>
       Real.sinh (radialCoord y) ^ 2)
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
-      (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2)
+      (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
     deriv_sinh_sq, deriv_sin_cos_any, deriv_scale_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> field_simp [hx.2.1] <;> ring
@@ -463,7 +464,7 @@ lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
         Real.sin (polarAngle y) ^ 2) x :=
     (differentiableAt_sinh_cosh x).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2)
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2)
   have hnum : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => S.a ^ 2 * (Real.sinh (radialCoord y) *
         Real.cosh (radialCoord y) * Real.sin (polarAngle y) ^ 2)) x :=
@@ -476,7 +477,7 @@ lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       Real.sinh (radialCoord y) * Real.cosh (radialCoord y))
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
-      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2),
+      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq, deriv_axialScale_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
     field_simp [hx.2.2] <;> ring_nf
@@ -510,12 +511,12 @@ lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
     simp [christoffel]
     ring
   have hf : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hd.self_of_nhds.comp x (differentiableAt_radialCoord x)
+    hd.self_of_nhds.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hinner : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
         Real.sin (polarAngle y) ^ 2) x :=
     (differentiableAt_sinh_cosh x).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2)
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2)
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
@@ -532,7 +533,7 @@ lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       Real.sinh (radialCoord y) * Real.cosh (radialCoord y))
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
-      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2),
+      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq, hf']
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> ring
 
@@ -572,7 +573,7 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
   have hinner : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2 *
         (Real.sin (polarAngle y) * Real.cos (polarAngle y))) x :=
-    ((Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2).mul
+    ((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
       (differentiableAt_sin_cos x)
   have hnum : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 *
@@ -585,7 +586,7 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
     SpaceTime.deriv_mul_at (μ := μ) (f := fun y : SpaceTime 3 =>
       Real.sinh (radialCoord y) ^ 2)
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
-      (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).pow 2)
+      (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
     deriv_sinh_sq, deriv_sin_cos_any, deriv_axialScale_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
