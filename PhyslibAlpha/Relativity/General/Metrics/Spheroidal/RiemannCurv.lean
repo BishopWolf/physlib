@@ -44,6 +44,8 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
 - `SpheroidalMetric.riemann_xietaxieta`, `riemann_phietaphieta`, `riemann_etaphietaphi` : the
   remaining spatial components `R^ξ_{ηξη}`, `R^φ_{ηφη}` and `R^η_{φηφ}`, which complete the Ricci
   trace in the `η` and `φ` directions.
+- `SpheroidalMetric.riemann_xiphietaphi` : the component `R^ξ_{φηφ}`, the only nonvanishing one
+  whose two index pairs differ.
 
 ## iii. Table of contents
 
@@ -51,6 +53,7 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
 - B. The components `R^t_{ηtη}` and `R^η_{tηt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
 - D. The spatial components
+- E. The component `R^ξ_{φηφ}`
 
 ## iv. References
 
@@ -470,6 +473,47 @@ lemma riemann_etaphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
   simp [christoffel]
+
+/-!
+
+## E. The component `R^ξ_{φηφ}`
+
+The last nonvanishing mixed component pairs the two angular directions. Its first derivative term is
+the angular derivative of `Γ^ξ_{φφ}`, which `deriv_christoffel_rphiphi` supplies, its second
+differentiates the vanishing symbol `Γ^ξ_{ηφ}`, and the two surviving products are
+`Γ^ξ_{ηη}Γ^η_{φφ}` and `Γ^ξ_{φφ}Γ^φ_{ηφ}`.
+
+-/
+
+/-- `R^ξ_{φηφ}` for the static spheroidal metric. -/
+lemma riemann_xiphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+      -(S.a ^ 2 * (S.metricFn (radialCoord x) *
+          (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+            (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))))) +
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x))) *
+        (-(S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x) / S.scale x)) -
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) *
+        (S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x)) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 1), h1]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  ring
 
 end SpheroidalMetric
 
