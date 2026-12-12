@@ -35,6 +35,8 @@ and the curvature components can be differentiated without case-splitting on the
   components, through `f'` and `-f'`/`f²`.
 - `SpheroidalMetric.deriv_gComp_thetatheta` : the derivative of `a²(sinh²ξ + sin²η)`.
 - `SpheroidalMetric.deriv_gComp_phiphi` : the derivative of `a² sinh²ξ sin²η`.
+- `SpheroidalMetric.contDiffAt_two_gComp` : the covariant components are `C²` at a regular point
+  whose profile is.
 
 ## iii. Table of contents
 
@@ -43,6 +45,7 @@ and the curvature components can be differentiated without case-splitting on the
 - C. Directional derivatives of the components
 - D. Derivatives of the unfolded components
 - E. Direction-generic derivatives of the scale factors
+- F. Twice continuously differentiable components
 
 ## iv. References
 
@@ -545,6 +548,81 @@ lemma deriv_axialScale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 
       simpa using deriv_axialScale_polar S x
     · rw [deriv_axialScale_ne S x μ hξ hη]
       simp [hξ, hη]
+
+/-!
+
+## F. Twice continuously differentiable components
+
+The covariant Riemann curvature of a `C²` metric obeys its algebraic symmetries, so the
+Kretschmann scalar of the chart needs the metric components to be `C²`.
+
+-/
+
+/-- The spheroidal radial coordinate is `C²`: it is a coordinate projection. -/
+lemma contDiffAt_two_radialCoord (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
+  have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
+  rw [h]
+  fun_prop
+
+/-- The spheroidal angular coordinate is `C²`: it is a coordinate projection. -/
+lemma contDiffAt_two_polarAngle (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x := by
+  have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
+  rw [h]
+  fun_prop
+
+/-- A `C²` profile read through the radial coordinate is `C²`. -/
+lemma contDiffAt_two_metricFn_radial (S : SpheroidalMetric) (x : SpaceTime 3)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+  hc2.comp x (contDiffAt_two_radialCoord x)
+
+/-- The common scale `a²(sinh²ξ + sin²η)` is `C²`. -/
+lemma contDiffAt_two_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by
+  have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
+  have hsin : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
+    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_two_polarAngle x)
+  have h : (fun y : SpaceTime 3 => S.scale y) =
+      fun y => S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) := rfl
+  rw [h]
+  exact ContDiffAt.mul contDiffAt_const ((hsinh.pow 2).add (hsin.pow 2))
+
+/-- The axial scale `a² sinh²ξ sin²η` is `C²`. -/
+lemma contDiffAt_two_axialScale (S : SpheroidalMetric) (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x := by
+  have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
+    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_two_radialCoord x)
+  have hsin : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
+    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_two_polarAngle x)
+  have h : (fun y : SpaceTime 3 => S.axialScale y) =
+      fun y => S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) := rfl
+  rw [h]
+  exact ContDiffAt.mul contDiffAt_const ((hsinh.pow 2).mul (hsin.pow 2))
+
+/-- The covariant metric components are `C²` at a regular point whose profile is. -/
+lemma contDiffAt_two_gComp (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
+    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
+  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
+    contDiffAt_two_metricFn_radial S x hc2
+  have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x :=
+    contDiffAt_two_scale S x
+  have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x :=
+    contDiffAt_two_axialScale S x
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [gComp, spatialDiag, Sum.elim_inl, Sum.elim_inr, reduceIte, Fin.reduceFinMk,
+      Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+    first
+      | exact contDiffAt_const
+      | exact hf.neg
+      | exact hf.inv hx.1
+      | exact hscale
+      | exact haxial
 
 end SpheroidalMetric
 
