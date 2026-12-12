@@ -23,8 +23,9 @@ covariant components `R_{ρσμν}`, and by `SpheroidalMetric.covariantRiemann_a
 the mixed component lowered with the diagonal metric entry `g_{ρρ}`.
 
 The components of the three pairs that contain `t` have the metric entry cancelled against the
-curvature expression, and the six spatial ones are recorded in the normal form of `ring_nf`; the
-Kretschmann scalar of the chart is read off them by substitution.
+curvature expression, the six spatial ones are recorded in the normal form of `ring_nf`, and the
+two angular pairs contribute the single further component `R_{ξφηφ}`; the Kretschmann scalar of the
+chart is read off them by substitution.
 
 The remaining components pair the time direction with two different spatial scales, and they
 vanish. Section B records the mixed components `R^t_{σμν}` with three spatial indices and section C
@@ -51,6 +52,7 @@ angular direction, and section M its covariant form.
   - A.4. The components of the pair `(ξ, η)`
   - A.5. The components of the pair `(ξ, φ)`
   - A.6. The components of the pair `(η, φ)`
+  - A.7. The components of the pairs `(ξ, φ)` and `(η, φ)`
 - B. The mixed components with a lower time index
 - C. The covariant components with a lower time index
 - D. The mixed components with two lower time indices
@@ -296,6 +298,30 @@ lemma covariantRiemann_phietaphieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
   ring_nf
 
 
+
+/-!
+
+### A.7. The components of the pairs `(ξ, φ)` and `(η, φ)`
+
+The last nonvanishing component pairs the two angular directions, so its two index pairs differ; it
+is the only component of the chart that does not repeat its pair.
+
+-/
+
+/-- The covariant component `R_{ξφηφ}`. -/
+lemma covariantRiemann_xiphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1)
+      (Sum.inr 2) =
+      -(S.a ^ 4 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) / S.scale x) := by
+  rw [covariantRiemann_apply S x, gComp_rr S x, riemann_xiphietaphi S x hx hcont hd hf]
+  simp only [axialScale]
+  field_simp [hx.1, hx.2.1]
+  simp only [scale]
+  ring
 
 /-!
 
