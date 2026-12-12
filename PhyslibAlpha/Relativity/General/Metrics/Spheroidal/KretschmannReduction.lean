@@ -41,7 +41,7 @@ Kretschmann scalar of the chart is read off them by substitution.
   - A.4. The components of the pair `(ξ, η)`
   - A.5. The components of the pair `(ξ, φ)`
   - A.6. The components of the pair `(η, φ)`
-- B. A vanishing component
+- B. The mixed components with a lower time index
 
 ## iv. References
 
@@ -275,18 +275,22 @@ lemma covariantRiemann_phietaphieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
   ring_nf
 
 
+
 /-!
 
-## B. A vanishing component
+## B. The mixed components with a lower time index
 
-The profile enters the curvature only through the `(t, ξ)` block, so a component whose index pairs
-mix that block with the spatial scales vanishes. The component `R^t_{ξηξ}` is the first of these:
-its two derivative terms are derivatives of Christoffel entries of the form `Γ^t` with two
-spatial indices, which are identically zero.
+The profile enters the curvature only through the `(t, ξ)` block, so a component that pairs an
+index of that block with an index pair spanning the two spatial scales vanishes. The six mixed
+components `R^t_{σμν}` with spatial `σ`, `μ` and `ν` have this shape. In three of them the two
+derivative terms are derivatives of Christoffel entries `Γ^t` with two spatial indices, which are
+identically zero, and the products cancel pairwise. In the other three the two derivative terms
+coincide and the products cancel by commutativity of multiplication.
 
 -/
 
-/-- The component `R^t_{ξηξ}` vanishes. -/
+/-- The component `R^t_{ξηξ}` vanishes: its derivative terms are derivatives of `Γ^t_{ξξ}` and
+`Γ^t_{ηξ}`, both identically zero. -/
 lemma riemannComp_txietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
@@ -305,3 +309,61 @@ lemma riemannComp_txietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
   simp [christoffel]
+
+/-- The component `R^t_{ξηη}` vanishes: its two derivative terms coincide and its products
+cancel. -/
+lemma riemannComp_txietaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp only [christoffel_eq S x hx hf]
+  ring
+
+/-- The component `R^t_{ξφξ}` vanishes: its two derivative terms coincide and its products
+cancel. -/
+lemma riemannComp_txiphixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _),
+    SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-- The component `R^t_{ξφφ}` vanishes: its two derivative terms coincide and its products
+cancel. -/
+lemma riemannComp_txiphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp only [christoffel_eq S x hx hf]
+  ring
+
+/-- The component `R^t_{ηφη}` vanishes: its two derivative terms coincide and its products
+cancel. -/
+lemma riemannComp_tetapheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _),
+    SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-- The component `R^t_{ηφφ}` vanishes: its two derivative terms coincide and its products
+cancel. -/
+lemma riemannComp_tetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp only [christoffel_eq S x hx hf]
+  ring
