@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -149,7 +150,7 @@ lemma eventual_christoffel_eq (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈
     (fun y => S.toCoordinateMetric.christoffel y k i j) =ᶠ[nhds x]
       fun y => S.christoffel y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiableAt_radialCoord x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff k i j
 
 end ToroidalMetric
