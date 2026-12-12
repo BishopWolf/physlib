@@ -151,8 +151,8 @@ private lemma self_last (S : HyperbolicMetric) (x : SpaceTime 3) (ρ σ μ : Fin
 ## B. Orientations of the covariant components
 
 Each nonvanishing covariant component enters the sum in several orientations of its four indices.
-The symmetries of the curvature move the indices around and at most change the sign, so the square of
-an oriented component agrees with the square of the component whose value is stated.
+The symmetries of the curvature move the indices around and at most change the sign, so the square
+of an oriented component agrees with the square of the component whose value is stated.
 
 -/
 
