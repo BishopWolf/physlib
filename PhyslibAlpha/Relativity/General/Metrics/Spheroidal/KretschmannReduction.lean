@@ -26,6 +26,11 @@ The components of the three pairs that contain `t` have the metric entry cancell
 curvature expression, and the six spatial ones are recorded in the normal form of `ring_nf`; the
 Kretschmann scalar of the chart is read off them by substitution.
 
+The remaining components pair the time direction with two different spatial scales, and they
+vanish. Section B records the mixed components `R^t_{σμν}` with three spatial indices and section C
+their covariant forms; section D records the mixed components with two lower time indices and
+section E their covariant forms.
+
 ## ii. Key results
 
 - `SpheroidalMetric.covariantRiemann_ttrtr` : the component `R_{tξtξ}` is `f f''`.
@@ -43,6 +48,8 @@ Kretschmann scalar of the chart is read off them by substitution.
   - A.6. The components of the pair `(η, φ)`
 - B. The mixed components with a lower time index
 - C. The covariant components with a lower time index
+- D. The mixed components with two lower time indices
+- E. The covariant components with two lower time indices
 
 ## iv. References
 
@@ -426,3 +433,123 @@ lemma covariantRiemann_tetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx :
     S.toCoordinateMetric.covariantRiemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 2)
       (Sum.inr 2) = 0 := by
   rw [covariantRiemann_apply, riemannComp_tetaphiphi S x hx hf, mul_zero]
+
+/-!
+
+## D. The mixed components with two lower time indices
+
+Two of the three lower indices are time indices and the first index is spatial, so the component
+pairs the time direction with the two spatial scales. The derivative of `Γ^ρ_{tt}` along an angular
+coordinate vanishes because the profile depends on `ξ` alone, the derivative of the symbol
+`Γ^ρ_{tσ}` along `t` vanishes because no symbol depends on `t`, and every connection product
+carries a symbol
+of the `(t, ξ)` block with two equal lower indices, which is zero.
+
+-/
+
+/-- The component `R^ξ_{tηt}` vanishes: the angular derivative of `Γ^ξ_{tt}` vanishes, `Γ^ξ_{ηt}` is
+identically zero, and the two products `Γ^ξ_{ηη}Γ^η_{tt}` and `Γ^ξ_{tt}Γ^t_{ηt}` carry a zero. -/
+lemma riemannComp_xitetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  have h1 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+    rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd) (Sum.inr 1)]
+    simp
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-- The component `R^ξ_{tφt}` vanishes: the angular derivative of `Γ^ξ_{tt}` vanishes, `Γ^ξ_{φt}` is
+identically zero, and the two products `Γ^ξ_{φφ}Γ^φ_{tt}` and `Γ^ξ_{tt}Γ^t_{φt}` carry a zero. -/
+lemma riemannComp_xitphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+    rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd) (Sum.inr 2)]
+    simp
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-- The component `R^η_{tφt}` vanishes: `Γ^η_{tt}` and `Γ^η_{φt}` are identically zero, and the two
+products `Γ^η_{φφ}Γ^φ_{tt}` and `Γ^η_{tη}Γ^η_{φt}` carry a zero. -/
+lemma riemannComp_etatphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  simp [christoffel]
+
+/-!
+
+## E. The covariant components with two lower time indices
+
+Lowering the first index of the three mixed components of section D multiplies by the diagonal entry
+`g_{ρρ}` of their spatial first index.
+
+-/
+
+/-- The covariant component `R_{ξtηt}` vanishes. -/
+lemma covariantRiemann_xitetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 1)
+      (Sum.inl 0) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_xitetat S x hx hcont hd hf hf', mul_zero]
+
+/-- The covariant component `R_{ξtφt}` vanishes. -/
+lemma covariantRiemann_xitphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 2)
+      (Sum.inl 0) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_xitphit S x hx hcont hd hf hf', mul_zero]
+
+/-- The covariant component `R_{ηtφt}` vanishes. -/
+lemma covariantRiemann_etatphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.covariantRiemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inr 2)
+      (Sum.inl 0) = 0 := by
+  rw [covariantRiemann_apply, riemannComp_etatphit S x hx hcont hd hf, mul_zero]
