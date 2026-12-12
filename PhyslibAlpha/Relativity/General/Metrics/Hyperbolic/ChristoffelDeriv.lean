@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -216,27 +217,27 @@ lemma differentiableAt_scale (S : HyperbolicMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
   simp only [scale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)).pow 2).sub
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2))
+    (((Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).sub
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
 
 lemma differentiableAt_axialScale (S : HyperbolicMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.axialScale y) x := by
   simp only [axialScale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x)).pow 2).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2))
+    (((Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
 
 lemma differentiableAt_sinh_cosh (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y)) x :=
-  (Real.differentiableAt_sinh.comp x (differentiableAt_radialCoord x)).mul
-    (Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x))
+  (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).mul
+    (Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x))
 
 lemma differentiableAt_sin_cos (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y)) x :=
-  (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).mul
-    (Real.differentiableAt_cos.comp x (differentiableAt_polarAngle x))
+  (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).mul
+    (Real.differentiableAt_cos.comp x (differentiableAt_coord (Sum.inr 1) x))
 
 /-- `∂_μ (sinh μ cosh μ) = (cosh²μ + sinh²μ)` along the radial coordinate, and zero otherwise. -/
 lemma deriv_sinh_cosh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -409,7 +410,7 @@ lemma deriv_christoffel_rthetatheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx
     simp [christoffel]
     ring
   have hf : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hd.self_of_nhds.comp x (differentiableAt_radialCoord x)
+    hd.self_of_nhds.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
@@ -455,12 +456,12 @@ lemma deriv_christoffel_rphiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x
     simp [christoffel]
     ring
   have hf : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hd.self_of_nhds.comp x (differentiableAt_radialCoord x)
+    hd.self_of_nhds.comp x (differentiableAt_coord (Sum.inr 0) x)
   have hinner : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
         Real.sin (polarAngle y) ^ 2) x :=
     (differentiableAt_sinh_cosh x).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2)
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2)
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
@@ -477,7 +478,7 @@ lemma deriv_christoffel_rphiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x
       Real.sinh (radialCoord y) * Real.cosh (radialCoord y))
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
-      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2),
+      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq_any, hf']
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> ring
 
@@ -518,7 +519,7 @@ lemma deriv_christoffel_phiphir (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
         Real.sin (polarAngle y) ^ 2) x :=
     (differentiableAt_sinh_cosh x).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2)
+      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2)
   have hnum : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => S.a ^ 2 * (Real.sinh (radialCoord y) *
         Real.cosh (radialCoord y) * Real.sin (polarAngle y) ^ 2)) x :=
@@ -531,7 +532,7 @@ lemma deriv_christoffel_phiphir (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x
       Real.sinh (radialCoord y) * Real.cosh (radialCoord y))
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
-      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x)).pow 2),
+      (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq_any, deriv_axialScale_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
     field_simp [hx.2.2] <;> ring_nf

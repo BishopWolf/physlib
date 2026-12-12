@@ -9,6 +9,7 @@ module
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Tables
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 
 /-!
 
@@ -80,7 +81,7 @@ lemma eventual_metricFn_diff (S : HyperbolicMetric) {x : SpaceTime 3}
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
     ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
-    (differentiableAt_radialCoord x).continuousAt
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt
   exact hR.tendsto.eventually hd
 
 /-- The profile is eventually nonzero around a regular point, as it is continuous and nonzero
@@ -88,7 +89,7 @@ there. -/
 lemma eventually_metricFn_ne (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
-  (hcont.comp (differentiableAt_radialCoord x).continuousAt).eventually_ne hx.1
+  (hcont.comp (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hx.1
 
 /-!
 
