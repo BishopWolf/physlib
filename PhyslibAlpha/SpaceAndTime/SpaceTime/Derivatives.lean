@@ -252,6 +252,17 @@ lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTi
   have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
     (differentiableAt_const c) hf
   simpa only [deriv_const_at, zero_mul, zero_add] using h
+/-- Pointwise cube rule for `SpaceTime.deriv`: the derivative of `φ³` is `3 φ² · ∂φ`. -/
+lemma deriv_cube_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hφD : DifferentiableAt ℝ φ x) :
+    ∂_ μ (fun y => φ y ^ 3) x = 3 * φ x ^ 2 * ∂_ μ φ x := by
+  have hsq : DifferentiableAt ℝ (fun y => φ y * φ y) x := hφD.mul hφD
+  have hfun : (fun y => φ y ^ 3) = fun y => φ y * (φ y * φ y) := by
+    funext y
+    ring
+  rw [hfun, deriv_mul_at μ hφD hsq, deriv_mul_at μ hφD hφD]
+  ring
+
 /-- Pointwise inverse rule for `SpaceTime.deriv`: the derivative of `φ⁻¹` is `-∂φ · (φ⁻¹)²`,
 obtained by differentiating the identity `φ · φ⁻¹ = 1`. -/
 lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
