@@ -5,7 +5,6 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
@@ -78,6 +77,7 @@ single coordinate. The work is therefore staged: the derivative of `D` in each d
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Toroidal

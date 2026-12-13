@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
-public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -72,6 +72,7 @@ every term it needs from one lemma per symbol.
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Toroidal

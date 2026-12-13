@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Coordinates
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.KretschmannReduction
@@ -61,6 +61,7 @@ sum of seven weighted squares. Section C substitutes the seven values.
 namespace GeneralRelativity
 
 open SpaceTime TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Toroidal
