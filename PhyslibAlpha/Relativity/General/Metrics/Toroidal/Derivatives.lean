@@ -371,6 +371,7 @@ lemma deriv_axialScale_polar (S : ToroidalMetric) (x : SpaceTime 3)
       rw [hmul, deriv_conformal_polar]
       ring
     rw [SpaceTime.deriv_inv_at (Sum.inr 1) hf hf0, hsq]
+    field_simp
   change ∂_ (Sum.inr 1) (fun y : SpaceTime 3 =>
       S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 *
         ((Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 2)⁻¹) x =
@@ -439,6 +440,7 @@ lemma deriv_axialScale_radial (S : ToroidalMetric) (x : SpaceTime 3)
       rw [hmul, deriv_conformal_radial]
       ring
     rw [SpaceTime.deriv_inv_at (Sum.inr 0) hf hf0, hsq]
+    field_simp
   change ∂_ (Sum.inr 0) (fun y : SpaceTime 3 =>
       S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 *
         ((Real.cosh (radialCoord y) - Real.cos (polarAngle y)) ^ 2)⁻¹) x =
