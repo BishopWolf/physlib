@@ -953,6 +953,10 @@ public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.GaugeTransform
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.KaluzaMiracle
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.TriangularFactorization
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
