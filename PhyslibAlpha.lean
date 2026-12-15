@@ -957,6 +957,9 @@ public import PhyslibAlpha.Relativity.Modified.EinsteinCartan.Basic
 public import PhyslibAlpha.Relativity.Modified.EinsteinCartan.Contorsion
 public import PhyslibAlpha.Relativity.Modified.EinsteinCartan.ModifiedTorsion
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
+public import PhyslibAlpha.Relativity.Modified.Teleparallel.Basic
+public import PhyslibAlpha.Relativity.Modified.Teleparallel.FLRWTorsion
+public import PhyslibAlpha.Relativity.Modified.Teleparallel.FTGravity
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
 public import PhyslibAlpha.Relativity.Poincare.Basic
