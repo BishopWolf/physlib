@@ -7,6 +7,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.ManifoldInterface
+public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
@@ -36,6 +37,8 @@ smoothness on the chart, not manifold Sobolev regularity.
   the induced spatial metric tensor.
 - `ChartSpacetime.Isometry.isSmooth_iff` : chart smoothness is an isometry
   invariant.
+- `extrinsicDerivativeOf` : the momentum-constraint derivative table
+  `dK_μij = ∂_μ K_ij` of a Lorentz-tensor extrinsic-curvature field on the chart.
 
 ## iii. Table of contents
 
@@ -56,7 +59,7 @@ open SpaceTime TensorSpecies Tensor realLorentzTensor
 
 namespace GeneralRelativity.InitialData
 
-open scoped ContDiff
+open scoped ContDiff SpaceTime
 
 /-! ## A. The chart slice and its induced metric -/
 
@@ -192,5 +195,27 @@ lemma isSmooth_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y) :
   simp only [ChartSpacetime.IsSmooth, hfun]
 
 end ChartSpacetime.Isometry
+
+/-- The momentum-constraint derivative table `dK_μij = ∂_μ K_ij` derived from
+an extrinsic-curvature tensor field on the chart. -/
+noncomputable def extrinsicDerivativeOf
+    (K : SpacetimeChart → ℝT[3, .down, .down]) (x : SpacetimeChart) :
+    Fin 1 ⊕ Fin 3 → ℝT[3, .down, .down] :=
+  fun μ => CoordinateMetric.covTensorOfComp fun i j =>
+    ∂_ μ (fun y => (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+      (K y) ![i, j]) x
+
+/-- A constant extrinsic curvature tensor has vanishing derived derivative table. -/
+lemma extrinsicDerivativeOf_const (K : ℝT[3, .down, .down]) (x : SpacetimeChart)
+    (μ : Fin 1 ⊕ Fin 3) :
+    extrinsicDerivativeOf (fun _ => K) x μ = 0 := by
+  apply (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr.injective
+  ext b
+  have hb : ![b 0, b 1] = b := by
+    ext i; fin_cases i <;> rfl
+  simp only [extrinsicDerivativeOf, CoordinateMetric.covTensorOfComp_basis_repr]
+  rw [hb]
+  rw [SpaceTime.deriv_const_at]
+  rfl
 
 end GeneralRelativity.InitialData
