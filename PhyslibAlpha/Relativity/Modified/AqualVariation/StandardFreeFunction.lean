@@ -34,11 +34,16 @@ derivative is `1 / (2 √y (1 + y)^{3/2})`, both on positive arguments. These id
   derivative proofs for `F` and `F'` on positive arguments.
 - `standardAqualFreeFunctionStructure` : the standard interpolant packaged as an
   `AqualFreeFunction`.
+- `standardAqualFreeFunctionDeriv_fieldArg` : the field-argument identity
+  `F'(φ'² / a₀²) = standardMu (|φ'| / a₀)`.
+- `standardAqualFreeFunction_stationary_iff` : stationarity of the one-dimensional AQUAL action
+  with this explicit free function is the AQUAL field equation.
 
 ## iii. Table of contents
 
 - A. The free function and its derivatives
 - B. Realizing the AQUAL free-function structure
+- C. The explicit standard field equation
 
 ## iv. References
 
@@ -165,5 +170,28 @@ noncomputable def standardAqualFreeFunctionStructure : AqualFreeFunction where
     exact hasDerivAt_standardAqualFreeFunction hy
   hasDeriv' := fun y hy => hasDerivAt_standardAqualFreeFunctionDeriv hy
   interpolating := fun y hy => standardAqualFreeFunctionDeriv_eq_standardMu hy
+
+/-! ## C. The explicit standard field equation -/
+
+/-- The field-argument identity `F'(φ'² / a₀²) = standardMu (|φ'| / a₀)` for positive `a₀`. -/
+lemma standardAqualFreeFunctionDeriv_fieldArg (a0 phi' : ℝ) (ha0 : 0 < a0) :
+    standardAqualFreeFunctionDeriv (phi' ^ 2 / a0 ^ 2) =
+      standardMu (|phi'| / a0) := by
+  have hsqrtdiv : Real.sqrt (phi' ^ 2 / a0 ^ 2) = |phi'| / a0 := by
+    rw [Real.sqrt_div (sq_nonneg phi'), Real.sqrt_sq_eq_abs, Real.sqrt_sq ha0.le]
+  have hsq : phi' ^ 2 / a0 ^ 2 = (|phi'| / a0) ^ 2 := by
+    rw [div_pow, sq_abs]
+  unfold standardAqualFreeFunctionDeriv standardMu
+  rw [hsqrtdiv, hsq]
+
+/-- Stationarity of the one-dimensional AQUAL action with the explicit standard free function is
+the AQUAL field equation. -/
+lemma standardAqualFreeFunction_stationary_iff (a0 G rho phi' phi'' : ℝ) (hG : G ≠ 0) :
+    aqualEulerLagrangeResidual a0 G rho phi' phi''
+        standardAqualFreeFunctionStructure.F' standardAqualFreeFunctionStructure.F'' = 0 ↔
+      IsAqualSolution G rho
+        (aqualDivergence1D a0 phi' phi''
+          standardAqualFreeFunctionStructure.F' standardAqualFreeFunctionStructure.F'') :=
+  aqualFreeFunction_stationary_iff standardAqualFreeFunctionStructure a0 G rho phi' phi'' hG
 
 end GeneralRelativity.Modified
