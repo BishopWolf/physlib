@@ -44,12 +44,14 @@ integration by parts and the fundamental lemma of the calculus of variations are
 proved.  The Poisson-limit action is differentiated under the integral, the
 nonlinear density has a pointwise chain rule for an arbitrary free function and
 an interval derivative under `C^1` regularity, and the discrete residual of a
-sampled profile is bridged to the continuum residual.  The symmetric second
-difference tends to the second derivative for `C^2` profiles, and the whole-line
+sampled profile is bridged to the continuum residual.  The
+symmetric second difference tends to the second derivative for `C^2` profiles, and the whole-line
 action follows from the interval one under compact support.  The free function carries
 its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.  Finally,
 the standard interpolating function gives an explicit field strength solving the AQUAL
-field equation, and this yields the spherical point-mass field and its enclosed flux.
+field equation, and this yields the spherical point-mass field and its enclosed flux. The
+spherical momentum flux is constant off the source, so the point-mass field satisfies the
+homogeneous spherical AQUAL field equation `(1/r²) d/dr (r² μ(g/a₀) g) = 0`.
 
 ## ii. Key results
 
@@ -93,6 +95,8 @@ field equation, and this yields the spherical point-mass field and its enclosed 
 - `aqualPointMassField`, `aqualPointMassField_relation`,
   `aqualPointMassField_flux` : the spherical point-mass field and its enclosed
   AQUAL flux `r² μ(g / a0) g = G M`.
+- `aqualSphericalFieldResidual`, `aqualSphericalFieldResidual_eq_zero` : the
+  radial AQUAL field residual and its vanishing off the point source.
 
 ## iii. Table of contents
 
@@ -107,6 +111,7 @@ field equation, and this yields the spherical point-mass field and its enclosed 
 - I. The full nonlinear free-function variation
 - J. From the discrete residual to the continuum residual
 - K. The spherical point-mass field
+- L. The spherical field equation off the source
 
 ## iv. References
 
@@ -1594,5 +1599,33 @@ lemma aqualPointMassField_deep_bound {G M a0 r : ℝ} (ha0 : 0 ≤ a0) (hGM : 0 
     a0 * (G * M / r ^ 2) ≤ aqualPointMassField G M a0 r ^ 2 := by
   unfold aqualPointMassField
   exact aqualStandardAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-! ## L. The spherical field equation off the source -/
+
+/-- The enclosed spherical AQUAL momentum `r² μ(g / a0) g` of the standard-interpolant
+point-mass field. -/
+noncomputable def aqualSphericalMomentum (G M a0 r : ℝ) : ℝ :=
+  r ^ 2 * (standardMu (aqualPointMassField G M a0 r / a0) *
+    aqualPointMassField G M a0 r)
+
+/-- Off the source the enclosed spherical AQUAL momentum is constant and equals `G M`. -/
+lemma aqualSphericalMomentum_eq {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
+    (hr : r ≠ 0) : aqualSphericalMomentum G M a0 r = G * M := by
+  exact aqualPointMassField_flux ha0 hGM hr
+
+/-- The spherical AQUAL field residual `(1/r²) d/dr (r² μ(g/a0) g)` of the point-mass field. -/
+noncomputable def aqualSphericalFieldResidual (G M a0 r : ℝ) : ℝ :=
+  deriv (fun s : ℝ => aqualSphericalMomentum G M a0 s) r / r ^ 2
+
+/-- Away from the point mass, the spherical AQUAL point-mass field satisfies the homogeneous
+spherical field equation `(1/r²) d/dr (r² μ(g/a0) g) = 0`. -/
+lemma aqualSphericalFieldResidual_eq_zero {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
+    (hr : r ≠ 0) : aqualSphericalFieldResidual G M a0 r = 0 := by
+  have heq : (fun s : ℝ => aqualSphericalMomentum G M a0 s) =ᶠ[nhds r] fun _ => G * M := by
+    filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
+    exact aqualSphericalMomentum_eq ha0 hGM hs
+  unfold aqualSphericalFieldResidual
+  rw [heq.deriv_eq]
+  simp
 
 end GeneralRelativity.Modified
