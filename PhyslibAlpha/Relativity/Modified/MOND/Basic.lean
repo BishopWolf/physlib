@@ -62,6 +62,10 @@ classical Newtonian acceleration.
 - `MONDTheory.standardMONDAcceleration`, `MONDTheory.standardMONDAcceleration_relation` : the
   explicit acceleration solving the MOND relation for the shared standard interpolating function,
   with its Newtonian and deep-MOND bounds and rotation-curve relation.
+- `MONDTheory.standardPointMassField`, `MONDTheory.standardPointMassField_flux` : the explicit
+  standard-MOND point-mass field and its enclosed flux `r² μ(g/a₀) g = G M`.
+- `MONDTheory.transitionRadius`, `MONDTheory.transition_circularSpeedSq_fourth` : the MOND
+  transition radius where `g_N = a₀` and the baryonic Tully–Fisher relation at that radius.
 - `norm_pairGravityAcceleration_eq_newtonianAcceleration` : agreement with Physlib's classical
   `pairGravityAcceleration`.
 
@@ -73,6 +77,7 @@ classical Newtonian acceleration.
 - D. Simple-MOND acceleration solution
 - E. Bridge to Physlib Newtonian gravity
 - F. Standard-MOND acceleration solution
+- G. Standard-MOND point mass and transition scale
 
 ## iv. References
 
@@ -598,6 +603,101 @@ lemma MONDTheory.standardMOND_rotation_curve (T : MONDTheory) (G : Gravitational
   · exact hr
   · simpa only [newtonianAcceleration] using
       T.standardMONDAcceleration_relation ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-!
+
+## G. Standard-MOND point mass and transition scale
+
+The standard-MOND point-mass field is `standardMONDAcceleration (G M / r²)`. At the transition
+radius `r_M = √(G M / a₀)`, where the Newtonian acceleration equals `a₀`, the Newtonian circular
+speed already obeys the baryonic Tully–Fisher relation `v⁴ = G M a₀`, matching the deep-MOND
+rotation speed.
+
+-/
+
+/-- The explicit standard-MOND point-mass field `standardMONDAcceleration (G M / r²)`. -/
+noncomputable def MONDTheory.standardPointMassField (T : MONDTheory) (G : GravitationalConstant)
+    (M r : ℝ) : ℝ :=
+  T.standardMONDAcceleration (newtonianAcceleration G M r)
+
+/-- The standard-MOND point-mass field satisfies the MOND relation with the shared standard
+interpolating function and Newtonian source `G M / r²`. -/
+lemma MONDTheory.standardPointMassField_relation (T : MONDTheory)
+    (G : GravitationalConstant) (M r : ℝ) (ha0 : 0 < T.a0) (hM : 0 ≤ M) (_hr : r ≠ 0) :
+    T.Relation standardMu (T.standardPointMassField G M r) (newtonianAcceleration G M r) := by
+  unfold MONDTheory.standardPointMassField
+  apply T.standardMONDAcceleration_relation ha0
+  exact div_nonneg (mul_nonneg (le_of_lt G.pos) hM) (sq_nonneg r)
+
+/-- The enclosed spherical flux of the standard-MOND point-mass field is constant and equals
+`G M`. -/
+lemma MONDTheory.standardPointMassField_flux (T : MONDTheory) (G : GravitationalConstant)
+    (M r : ℝ) (ha0 : 0 < T.a0) (hM : 0 ≤ M) (hr : r ≠ 0) :
+    r ^ 2 * (standardMu (T.standardPointMassField G M r / T.a0) *
+      T.standardPointMassField G M r) = (G : ℝ) * M := by
+  have hrel := T.standardPointMassField_relation G M r ha0 hM hr
+  have hfield : standardMu (T.standardPointMassField G M r / T.a0) *
+      T.standardPointMassField G M r = (G : ℝ) * M / r ^ 2 := by
+    simpa [MONDTheory.Relation, newtonianAcceleration] using hrel
+  rw [hfield]
+  have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
+  field_simp [hr2]
+
+/-- The MOND transition radius `r_M = √(G M / a₀)`, where the Newtonian acceleration `G M / r²`
+equals the MOND acceleration scale `a₀`. -/
+noncomputable def MONDTheory.transitionRadius (T : MONDTheory) (G : GravitationalConstant)
+    (M : ℝ) : ℝ :=
+  Real.sqrt ((G : ℝ) * M / T.a0)
+
+/-- For positive `M`, the transition radius is positive. -/
+lemma MONDTheory.transitionRadius_pos (T : MONDTheory) (G : GravitationalConstant) (M : ℝ)
+    (ha0 : 0 < T.a0) (hM : 0 < M) : 0 < T.transitionRadius G M := by
+  unfold MONDTheory.transitionRadius
+  exact Real.sqrt_pos.mpr (div_pos (mul_pos G.pos hM) ha0)
+
+/-- The square of the transition radius is `G M / a₀`. -/
+lemma MONDTheory.transitionRadius_sq (T : MONDTheory) (G : GravitationalConstant) (M : ℝ)
+    (ha0 : 0 < T.a0) (hM : 0 ≤ M) :
+    T.transitionRadius G M ^ 2 = (G : ℝ) * M / T.a0 := by
+  unfold MONDTheory.transitionRadius
+  exact Real.sq_sqrt (div_nonneg (mul_nonneg (le_of_lt G.pos) hM) (le_of_lt ha0))
+
+/-- At the transition radius the Newtonian acceleration equals the MOND acceleration scale `a₀`. -/
+lemma MONDTheory.newtonianAcceleration_transitionRadius (T : MONDTheory)
+    (G : GravitationalConstant) (M : ℝ) (ha0 : 0 < T.a0) (hM : 0 < M) :
+    newtonianAcceleration G M (T.transitionRadius G M) = T.a0 := by
+  unfold newtonianAcceleration
+  rw [T.transitionRadius_sq G M ha0 hM.le]
+  have hGM : (G : ℝ) * M ≠ 0 := mul_ne_zero G.pos.ne' hM.ne'
+  field_simp [ha0.ne', hGM]
+
+/-- The circular speed squared at the transition radius:
+`v² = a₀ r_M = √(G M a₀)`. -/
+lemma MONDTheory.transition_circularSpeedSq (T : MONDTheory) (G : GravitationalConstant)
+    (M : ℝ) (ha0 : 0 < T.a0) (hM : 0 < M) :
+    circularSpeedSq (newtonianAcceleration G M (T.transitionRadius G M))
+        (T.transitionRadius G M) =
+      Real.sqrt ((G : ℝ) * M * T.a0) := by
+  rw [T.newtonianAcceleration_transitionRadius G M ha0 hM]
+  unfold circularSpeedSq MONDTheory.transitionRadius
+  calc
+    T.a0 * Real.sqrt ((G : ℝ) * M / T.a0)
+        = Real.sqrt (T.a0 ^ 2) * Real.sqrt ((G : ℝ) * M / T.a0) := by
+            rw [Real.sqrt_sq ha0.le]
+    _ = Real.sqrt (T.a0 ^ 2 * ((G : ℝ) * M / T.a0)) := by
+            rw [← Real.sqrt_mul (sq_nonneg T.a0)]
+    _ = Real.sqrt ((G : ℝ) * M * T.a0) := by
+            congr 1
+            field_simp [ha0.ne']
+
+/-- At the transition radius the circular speed already obeys the baryonic Tully–Fisher
+relation `v⁴ = G M a₀`. -/
+lemma MONDTheory.transition_circularSpeedSq_fourth (T : MONDTheory)
+    (G : GravitationalConstant) (M : ℝ) (ha0 : 0 < T.a0) (hM : 0 < M) :
+    (circularSpeedSq (newtonianAcceleration G M (T.transitionRadius G M))
+        (T.transitionRadius G M)) ^ 2 = (G : ℝ) * M * T.a0 := by
+  rw [T.transition_circularSpeedSq G M ha0 hM]
+  exact Real.sq_sqrt (mul_nonneg (mul_nonneg (le_of_lt G.pos) hM.le) ha0.le)
 
 end MOND
 
