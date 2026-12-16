@@ -887,6 +887,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.GeodesicSystem
+public import PhyslibAlpha.Relativity.General.InitialData.MaximalDevelopment
 public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.SobolevInitialData
 public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
