@@ -28,7 +28,9 @@ number `n` along the circle has phase `e^{i q x^4}` with charge `q = n / R` and 
 mass `m_n = |n| / (|φ| R)`. Single-valuedness of the phase under the circle identification holds
 exactly when the charge is an integer multiple of `1 / R`, so the Kaluza–Klein `U(1)` charge is
 quantized. For positive dilaton the magnitude of the charge-to-mass ratio of every nonzero mode is
-`φ`, independent of `n` and `R`.
+`φ`, independent of `n` and `R`. A string-like mode wrapping the compact circle `w` times has
+winding mass `m_w = |w| |φ| R` in units where the Regge slope is `α' = 1`, and the product of a
+momentum-mode mass and a winding-mode mass is independent of `φ` and `R`.
 
 ## ii. Key results
 
@@ -43,11 +45,16 @@ quantized. For positive dilaton the magnitude of the charge-to-mass ratio of eve
   `KaluzaKleinCircle.modeMass_one` : the momentum-mode mass tower and its mass gap.
 - `KaluzaKleinCircle.abs_charge_eq_modeMass_mul_abs_dilaton`,
   `KaluzaKleinCircle.abs_charge_div_modeMass` : charge-to-mass ratio of the Kaluza–Klein tower.
+- `KaluzaKleinCircle.windingMass`, `KaluzaKleinCircle.windingMass_one` : winding-mode mass tower
+  and its mass gap.
+- `KaluzaKleinCircle.modeMass_mul_windingMass` : radius- and dilaton-independent product of
+  momentum and winding masses.
 
 ## iii. Table of contents
 
 - A. Compact circle geometry
 - B. Momentum modes and charge quantization
+- C. Winding modes
 
 ## iv. References
 
@@ -310,6 +317,62 @@ lemma abs_charge_div_modeMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : 0 < φ) 
   rw [C.abs_charge_eq_modeMass_mul_abs_dilaton hφ.ne' n, abs_of_pos hφ]
   have hm : C.modeMass φ n ≠ 0 := (C.modeMass_pos hφ.ne' hn).ne'
   field_simp [hm]
+
+/-!
+
+## C. Winding modes
+
+A string-like mode wrapping the compact circle `w` times has mass proportional to the proper
+circumference of the circle. In units where the Regge slope is `α' = 1` the winding mass is
+`m_w = |w| |φ| R`, and the product of a momentum-mode mass and a winding-mode mass is independent
+of the dilaton and the coordinate radius.
+
+-/
+
+/-- Winding-mode mass `m_w = |w| |φ| R` of a mode wrapping the compact circle `w` times, in units
+where the Regge slope is `α' = 1` (unit winding tension `1 / (2π)`). -/
+noncomputable def windingMass (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) : ℝ :=
+  |(w : ℝ)| * C.properRadius φ
+
+/-- The winding-mode mass is nonnegative. -/
+lemma windingMass_nonneg (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) :
+    0 ≤ C.windingMass φ w := by
+  unfold windingMass properRadius
+  exact mul_nonneg (abs_nonneg _) (mul_nonneg (abs_nonneg _) C.radius_pos.le)
+
+/-- The zero winding mode is massless. -/
+lemma windingMass_zero (C : KaluzaKleinCircle) (φ : ℝ) : C.windingMass φ 0 = 0 := by
+  simp [windingMass]
+
+/-- A nonzero winding mode has positive mass whenever the dilaton is nonzero. -/
+lemma windingMass_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) {w : ℤ} (hw : w ≠ 0) :
+    0 < C.windingMass φ w := by
+  unfold windingMass
+  exact mul_pos (abs_pos.mpr (by exact_mod_cast hw)) (C.properRadius_pos hφ)
+
+/-- The winding mass spectrum is symmetric under `w ↦ -w`. -/
+lemma windingMass_neg (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) :
+    C.windingMass φ (-w) = C.windingMass φ w := by
+  simp [windingMass]
+
+/-- The winding mass gap is the proper radius `m_1 = |φ| R`. -/
+lemma windingMass_one (C : KaluzaKleinCircle) (φ : ℝ) :
+    C.windingMass φ 1 = C.properRadius φ := by
+  simp [windingMass]
+
+/-- Winding mass divided by the proper radius equals the absolute winding number. -/
+lemma windingMass_div_properRadius (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (w : ℤ) :
+    C.windingMass φ w / C.properRadius φ = |(w : ℝ)| := by
+  unfold windingMass
+  exact mul_div_cancel_right₀ _ (C.properRadius_pos hφ).ne'
+
+/-- The product of a momentum-mode mass and a winding-mode mass is `|n w|`, independent of the
+compactification radius and the dilaton. -/
+lemma modeMass_mul_windingMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n w : ℤ) :
+    C.modeMass φ n * C.windingMass φ w = |(n : ℝ)| * |(w : ℝ)| := by
+  unfold modeMass windingMass
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  field_simp [hρ]
 
 end KaluzaKleinCircle
 

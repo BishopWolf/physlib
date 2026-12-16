@@ -6,6 +6,9 @@ Authors: Alex Vergara Gil
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.Calculus.Deriv.Abs
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Basic.Real.Basic
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.GaugeTransform
@@ -38,7 +41,9 @@ Maxwell invariant and stress-energy, and the trace of the 4D Einstein–Maxwell 
 4D Ricci scalar to vanish while the 5D scalar curvature equals `-R^{(5)}_{44}`. For general dilaton
 `φ` the reduced Einstein–Hilbert action density is `√(-G)(R^{(4)} - ¼ φ² F_{ab}F^{ab})`, which
 splits into a gravity term scaling with `|φ|` and a Maxwell term scaling with `|φ|³`; the
-unit-dilaton limit recovers the Kaluza miracle.
+unit-dilaton limit recovers the Kaluza miracle. Differentiating the reduced action density with
+respect to a nonvanishing dilaton gives the algebraic dilaton field equation
+`R^{(4)} = ¾ φ² F_{ab}F^{ab}`.
 
 ## ii. Key results
 
@@ -63,12 +68,22 @@ unit-dilaton limit recovers the Kaluza miracle.
   scalings of the reduced action terms.
 - `KaluzaKleinData.reducedActionDensity_unitDilaton` : agreement with the unit-dilaton
   Kaluza miracle.
+- `KaluzaKleinData.dilatonActionDensityAt`,
+  `KaluzaKleinData.reducedActionDensity_eq_dilatonActionDensityAt` : reduced action density as
+  a function of a variable dilaton.
+- `KaluzaKleinData.hasDerivAt_dilatonActionDensityAt_pos`,
+  `KaluzaKleinData.hasDerivAt_dilatonActionDensityAt_neg` : dilaton derivative of the reduced
+  action density.
+- `KaluzaKleinData.dilatonFieldEquation`,
+  `KaluzaKleinData.dilatonFieldEquation_iff_deriv_eq_zero` : algebraic dilaton field equation
+  and its equivalence to stationarity of the reduced action density.
 
 ## iii. Table of contents
 
 - A. Five-dimensional curvature reduction and Maxwell stress-energy
 - B. Gauge invariance and traced vacuum equations
 - C. Dilaton-dependent reduced action
+- D. Dilaton field equation
 
 ## iv. References
 
@@ -466,6 +481,102 @@ lemma KaluzaKleinData.reducedActionDensity_unitDilaton (D : KaluzaKleinData)
   unfold KaluzaKleinData.reducedActionDensity
   rw [D.dilatonScalar5D_unitDilaton R4 F hφ, kkVolumeDensity_eq_abs_mul_sqrt, hφ]
   norm_num
+
+/-!
+
+## D. Dilaton field equation
+
+Varying the reduced action density with respect to the dilaton at fixed base metric and Maxwell
+field gives the algebraic dilaton field equation `R^{(4)} = ¾ φ² F_{ab}F^{ab}`. This is the
+stationarity condition for the algebraic density above; derivative terms of a spacetime-varying
+dilaton are not included.
+
+-/
+
+/-- Reduced action density as a function of a varying dilaton `φ`,
+`|φ| √(-det g) (R^{(4)} - ¼ φ² F_{ab}F^{ab})`. -/
+noncomputable def KaluzaKleinData.dilatonActionDensityAt (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) (φ : ℝ) : ℝ :=
+  |φ| * Real.sqrt (-(D.M.gMatrix D.x).det) *
+    (D.scalar4D R4 - (1 / 4) * φ ^ 2 * maxwellFieldInvariant D F)
+
+/-- At the configuration dilaton the variable-dilaton action density equals
+`reducedActionDensity`. -/
+lemma KaluzaKleinData.reducedActionDensity_eq_dilatonActionDensityAt (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
+    D.reducedActionDensity R4 F = D.dilatonActionDensityAt R4 F D.φ := by
+  unfold KaluzaKleinData.reducedActionDensity KaluzaKleinData.dilatonScalar5D
+    KaluzaKleinData.dilatonActionDensityAt
+  rw [kkVolumeDensity_eq_abs_mul_sqrt]
+
+/-- Derivative of the dilaton quadratic factor `R^{(4)} - ¼ φ² F_{ab}F^{ab}`. -/
+private lemma hasDerivAt_dilaton_quadratic (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) (φ : ℝ) :
+    HasDerivAt
+      (fun x : ℝ => D.scalar4D R4 - (1 / 4) * x ^ 2 * maxwellFieldInvariant D F)
+      (-((1 / 4) * (2 * φ) * maxwellFieldInvariant D F)) φ := by
+  have hpow : HasDerivAt (fun x : ℝ => x ^ 2) (2 * φ) φ := by
+    simpa using hasDerivAt_pow 2 φ
+  have hmul : HasDerivAt
+      (fun x : ℝ => (1 / 4) * x ^ 2 * maxwellFieldInvariant D F)
+      ((1 / 4) * (2 * φ) * maxwellFieldInvariant D F) φ :=
+    (hpow.const_mul (1 / 4)).mul_const (maxwellFieldInvariant D F)
+  exact hmul.const_sub (D.scalar4D R4)
+
+/-- Derivative of the reduced action density with respect to a positive dilaton:
+`∂_φ (|φ| √(-det g)(R^{(4)} - ¼ φ² F²)) = √(-det g)(R^{(4)} - ¾ φ² F²)`. -/
+lemma KaluzaKleinData.hasDerivAt_dilatonActionDensityAt_pos (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) {φ : ℝ} (hφ : 0 < φ) :
+    HasDerivAt (D.dilatonActionDensityAt R4 F)
+      (Real.sqrt (-(D.M.gMatrix D.x).det) *
+        (D.scalar4D R4 - (3 / 4) * φ ^ 2 * maxwellFieldInvariant D F)) φ := by
+  have hderiv := ((hasDerivAt_abs_pos hφ).mul_const
+      (Real.sqrt (-(D.M.gMatrix D.x).det))).mul
+    (hasDerivAt_dilaton_quadratic D R4 F φ)
+  convert hderiv using 1
+  · funext x
+    simp [KaluzaKleinData.dilatonActionDensityAt, Pi.mul_apply]
+  · rw [abs_of_pos hφ]
+    ring
+
+/-- Derivative of the reduced action density with respect to a negative dilaton:
+`∂_φ (|φ| √(-det g)(R^{(4)} - ¼ φ² F²)) = -√(-det g)(R^{(4)} - ¾ φ² F²)`. -/
+lemma KaluzaKleinData.hasDerivAt_dilatonActionDensityAt_neg (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) {φ : ℝ} (hφ : φ < 0) :
+    HasDerivAt (D.dilatonActionDensityAt R4 F)
+      (-(Real.sqrt (-(D.M.gMatrix D.x).det) *
+        (D.scalar4D R4 - (3 / 4) * φ ^ 2 * maxwellFieldInvariant D F))) φ := by
+  have hderiv := ((hasDerivAt_abs_neg hφ).mul_const
+      (Real.sqrt (-(D.M.gMatrix D.x).det))).mul
+    (hasDerivAt_dilaton_quadratic D R4 F φ)
+  convert hderiv using 1
+  · funext x
+    simp [KaluzaKleinData.dilatonActionDensityAt, Pi.mul_apply]
+  · rw [abs_of_neg hφ]
+    ring
+
+/-- Algebraic dilaton field equation `R^{(4)} - ¾ φ² F_{ab}F^{ab} = 0` obtained from stationarity
+of the reduced action density with respect to a nonvanishing dilaton. -/
+def KaluzaKleinData.dilatonFieldEquation (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) : Prop :=
+  D.scalar4D R4 - (3 / 4) * D.φ ^ 2 * maxwellFieldInvariant D F = 0
+
+/-- The dilaton field equation is equivalent to stationarity of the reduced action density with
+respect to the configuration dilaton for a regular Lorentzian base metric. -/
+lemma KaluzaKleinData.dilatonFieldEquation_iff_deriv_eq_zero (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down])
+    (hφ : D.φ ≠ 0) (hdet : (D.M.gMatrix D.x).det < 0) :
+    D.dilatonFieldEquation R4 F ↔ deriv (D.dilatonActionDensityAt R4 F) D.φ = 0 := by
+  have hS : Real.sqrt (-(D.M.gMatrix D.x).det) ≠ 0 :=
+    (Real.sqrt_pos.mpr (by linarith)).ne'
+  unfold KaluzaKleinData.dilatonFieldEquation
+  rcases hφ.lt_or_gt with hneg | hpos
+  · rw [(D.hasDerivAt_dilatonActionDensityAt_neg R4 F hneg).deriv]
+    rw [neg_eq_zero, mul_eq_zero]
+    simp [hS]
+  · rw [(D.hasDerivAt_dilatonActionDensityAt_pos R4 F hpos).deriv]
+    rw [mul_eq_zero]
+    simp [hS]
 
 end KaluzaKlein
 
