@@ -47,7 +47,9 @@ an interval derivative under `C^1` regularity, and the discrete residual of a
 sampled profile is bridged to the continuum residual.  The symmetric second
 difference tends to the second derivative for `C^2` profiles, and the whole-line
 action follows from the interval one under compact support.  The free function carries
-its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
+its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.  Finally,
+the standard interpolating function gives an explicit field strength solving the AQUAL
+field equation, and this yields the spherical point-mass field and its enclosed flux.
 
 ## ii. Key results
 
@@ -85,6 +87,12 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 - `hasDerivAt_aqualAction1D_of_hasDerivAt`,
   `hasDerivAt_aqualActionLine_of_support` : the global-derivative and
   compact-support whole-line versions.
+- `aqualStandardAcceleration`, `aqualStandardAcceleration_relation` : the explicit
+  field strength solving `standardMu (g / a0) * g = g_N`, with its square-root form,
+  Newtonian lower bound and deep-MOND bound.
+- `aqualPointMassField`, `aqualPointMassField_relation`,
+  `aqualPointMassField_flux` : the spherical point-mass field and its enclosed
+  AQUAL flux `r² μ(g / a0) g = G M`.
 
 ## iii. Table of contents
 
@@ -98,6 +106,7 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 - H. Differentiation under the interval integral
 - I. The full nonlinear free-function variation
 - J. From the discrete residual to the continuum residual
+- K. The spherical point-mass field
 
 ## iv. References
 
@@ -1432,5 +1441,158 @@ lemma hasDerivAt_aqualActionLine_of_decay
     exact hterm1.add hterm2
   exact hasDerivAt_aqualActionLine_of_dominated a0 G F F' ρ φ φ' v v' bound
     hG ha0 hF hL0_int hmeas hmeas' hbound hbound_int
+
+/-! ## K. The spherical point-mass field -/
+
+/-- Explicit solution of `standardMu (g / a0) * g = g_N` for the field strength `g`:
+`g = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
+noncomputable def aqualStandardAcceleration (a0 gN : ℝ) : ℝ :=
+  Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2)
+
+/-- The explicit standard-interpolating-function field strength is nonnegative. -/
+lemma aqualStandardAcceleration_nonneg (a0 gN : ℝ) :
+    0 ≤ aqualStandardAcceleration a0 gN :=
+  Real.sqrt_nonneg _
+
+/-- The square of the explicit standard-interpolating-function field strength. -/
+lemma aqualStandardAcceleration_sq (a0 gN : ℝ) :
+    aqualStandardAcceleration a0 gN ^ 2 =
+      (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2 := by
+  unfold aqualStandardAcceleration
+  rw [Real.sq_sqrt]
+  positivity
+
+/-- The explicit field strength satisfies the quartic `g⁴ = g_N² (a₀² + g²)`
+associated with the standard interpolating function. -/
+lemma aqualStandardAcceleration_fourth (a0 gN : ℝ) :
+    aqualStandardAcceleration a0 gN ^ 4 =
+      gN ^ 2 * (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
+  have hsq := aqualStandardAcceleration_sq a0 gN
+  have hroot : Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2) ^ 2 =
+      gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2 := Real.sq_sqrt (by positivity)
+  rw [show aqualStandardAcceleration a0 gN ^ 4 =
+      (aqualStandardAcceleration a0 gN ^ 2) ^ 2 by ring, hsq]
+  nlinarith [hroot]
+
+/-- The squared field strength equals `g_N` times `√(a₀² + g²)`, the square-root
+form of the AQUAL field equation for the standard interpolating function. -/
+lemma aqualStandardAcceleration_sq_eq_mul_sqrt {a0 gN : ℝ} (hgN : 0 ≤ gN) :
+    aqualStandardAcceleration a0 gN ^ 2 =
+      gN * Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
+  have hfourth := aqualStandardAcceleration_fourth a0 gN
+  have htake : Real.sqrt ((aqualStandardAcceleration a0 gN ^ 2) ^ 2) =
+      Real.sqrt (gN ^ 2 * (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2)) := by
+    rw [show (aqualStandardAcceleration a0 gN ^ 2) ^ 2 =
+      aqualStandardAcceleration a0 gN ^ 4 by ring, hfourth]
+  rw [Real.sqrt_sq (sq_nonneg _), Real.sqrt_mul (sq_nonneg gN), Real.sqrt_sq hgN] at htake
+  exact htake
+
+/-- The explicit field strength solves the AQUAL field equation with the standard
+interpolating function: `standardMu (g / a0) * g = g_N`. -/
+lemma aqualStandardAcceleration_relation {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
+    standardMu (aqualStandardAcceleration a0 gN / a0) *
+      aqualStandardAcceleration a0 gN = gN := by
+  set g := aqualStandardAcceleration a0 gN
+  have hsq := aqualStandardAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN
+  have hsqrtpos : 0 < Real.sqrt (a0 ^ 2 + g ^ 2) := by
+    apply Real.sqrt_pos.mpr
+    have : 0 < a0 ^ 2 := by positivity
+    nlinarith [sq_nonneg g]
+  have hmu : standardMu (g / a0) * g =
+      g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := by
+    have hrewrite : (1 : ℝ) + (g / a0) ^ 2 = (a0 ^ 2 + g ^ 2) / a0 ^ 2 := by
+      field_simp [ha0.ne']
+    have hsqrt : Real.sqrt (1 + (g / a0) ^ 2) =
+        Real.sqrt (a0 ^ 2 + g ^ 2) / a0 := by
+      rw [hrewrite, Real.sqrt_div (by positivity : 0 ≤ a0 ^ 2 + g ^ 2),
+        Real.sqrt_sq ha0.le]
+    simp only [standardMu]
+    rw [hsqrt]
+    field_simp [ha0.ne', hsqrtpos.ne']
+  calc
+    standardMu (g / a0) * g = g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := hmu
+    _ = gN := by
+      rw [div_eq_iff hsqrtpos.ne']
+      exact hsq
+
+/-- For positive `a₀` and `g_N`, the explicit field strength is positive. -/
+lemma aqualStandardAcceleration_pos {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 < gN) :
+    0 < aqualStandardAcceleration a0 gN := by
+  rcases lt_or_eq_of_le (aqualStandardAcceleration_nonneg a0 gN) with h | h
+  · exact h
+  · exfalso
+    have hrel := aqualStandardAcceleration_relation ha0 hgN.le
+    rw [← h] at hrel
+    simp at hrel
+    linarith
+
+/-- The explicit field strength is at least the Newtonian field `g_N`. -/
+lemma aqualStandardAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
+    gN ≤ aqualStandardAcceleration a0 gN := by
+  rcases eq_or_lt_of_le hgN with h | h
+  · rw [← h]
+    simp [aqualStandardAcceleration]
+  · have hgpos := aqualStandardAcceleration_pos ha0 h
+    have hrel := aqualStandardAcceleration_relation ha0 hgN
+    have hmu := (standardMu_bounds (div_pos hgpos ha0)).2
+    calc
+      gN = standardMu (aqualStandardAcceleration a0 gN / a0) *
+          aqualStandardAcceleration a0 gN := hrel.symm
+      _ ≤ aqualStandardAcceleration a0 gN := by
+        simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
+
+/-- Deep-MOND lower bound for the explicit field strength: `a₀ g_N ≤ g²`. -/
+lemma aqualStandardAcceleration_deep_bound {a0 gN : ℝ} (ha0 : 0 ≤ a0) (hgN : 0 ≤ gN) :
+    a0 * gN ≤ aqualStandardAcceleration a0 gN ^ 2 := by
+  rw [aqualStandardAcceleration_sq_eq_mul_sqrt hgN]
+  have hle : a0 ≤ Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
+    rw [Real.le_sqrt ha0 (by positivity)]
+    nlinarith [sq_nonneg (aqualStandardAcceleration a0 gN)]
+  calc
+    a0 * gN = gN * a0 := by ring
+    _ ≤ gN * Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) :=
+        mul_le_mul_of_nonneg_left hle hgN
+
+/-- The spherical point-mass AQUAL field strength obtained from the standard
+interpolating function: `standardMu (g / a0) g = G M / r²`. -/
+noncomputable def aqualPointMassField (G M a0 r : ℝ) : ℝ :=
+  aqualStandardAcceleration a0 (G * M / r ^ 2)
+
+/-- The point-mass AQUAL field strength is nonnegative. -/
+lemma aqualPointMassField_nonneg (G M a0 r : ℝ) :
+    0 ≤ aqualPointMassField G M a0 r :=
+  aqualStandardAcceleration_nonneg _ _
+
+/-- The spherical point-mass field satisfies the AQUAL field equation with the
+standard interpolating function at every nonzero radius. -/
+lemma aqualPointMassField_relation {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
+    (hr : r ≠ 0) :
+    standardMu (aqualPointMassField G M a0 r / a0) * aqualPointMassField G M a0 r =
+      G * M / r ^ 2 := by
+  have hr2 : 0 < r ^ 2 := sq_pos_of_ne_zero hr
+  unfold aqualPointMassField
+  exact aqualStandardAcceleration_relation ha0 (div_nonneg hGM hr2.le)
+
+/-- The enclosed spherical AQUAL flux `r² μ(g / a0) g` of the point-mass field
+is constant and equals `G M`. -/
+lemma aqualPointMassField_flux {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
+    (hr : r ≠ 0) :
+    r ^ 2 * (standardMu (aqualPointMassField G M a0 r / a0) *
+      aqualPointMassField G M a0 r) = G * M := by
+  rw [aqualPointMassField_relation ha0 hGM hr]
+  have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
+  field_simp [hr2]
+
+/-- The point-mass AQUAL field is at least the Newtonian `G M / r²`. -/
+lemma aqualPointMassField_ge_newtonian {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M) :
+    G * M / r ^ 2 ≤ aqualPointMassField G M a0 r := by
+  unfold aqualPointMassField
+  exact aqualStandardAcceleration_ge_newtonian ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-- Deep-MOND lower bound for the point-mass field: `a₀ (G M / r²) ≤ g²`. -/
+lemma aqualPointMassField_deep_bound {G M a0 r : ℝ} (ha0 : 0 ≤ a0) (hGM : 0 ≤ G * M) :
+    a0 * (G * M / r ^ 2) ≤ aqualPointMassField G M a0 r ^ 2 := by
+  unfold aqualPointMassField
+  exact aqualStandardAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
 
 end GeneralRelativity.Modified
