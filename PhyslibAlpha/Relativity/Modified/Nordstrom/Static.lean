@@ -32,11 +32,16 @@ wherever `φ` does not vanish.
   metric components `g_tt = φ²` and `g_ii = -φ²`.
 - `pointMass_metric_tt_eq_newtonian` : the weak-field Newtonian expansion of `g_tt`.
 - `pointMass_metric_lorentzian` : preservation of Lorentzian signature where `φ ≠ 0`.
+- `NordstromSpacetime.staticFrequencyRatio`, `NordstromSpacetime.staticRedshift` : the
+  static-clock frequency ratio and gravitational redshift of a Nordström spacetime.
+- `pointMass_staticRedshift_pos` : positive gravitational redshift from a point-mass emitter
+  to a static observer at larger radius.
 
 ## iii. Table of contents
 
 - A. The static point-mass profile and its metric
 - B. Positivity, regularity and Newtonian limit
+- C. Static-clock redshift
 
 ## iv. References
 
@@ -155,6 +160,58 @@ lemma pointMass_metric_lorentzian (G : GravitationalConstant) (M : ℝ) (x : Spa
   · intro i
     rw [pointMass_metric_spatial]
     linarith
+
+/-!
+## C. Static-clock redshift
+
+For a static spacetime the proper time of a static clock at `x` scales with `φ(x)`, so the ratio of
+observed to emitted frequencies is `φ(emitter) / φ(observer)`. The gravitational redshift is
+`z = φ(observer) / φ(emitter) - 1`; for the point-mass profile it is positive for an emitter
+outside the horizon and an observer at larger radius.
+-/
+
+/-- Static-clock frequency ratio `ν_obs / ν_em = φ(emitter) / φ(observer)` between two spacetime
+points in a Nordström spacetime. -/
+noncomputable def NordstromSpacetime.staticFrequencyRatio (N : NordstromSpacetime)
+    (emitter observer : SpaceTime 3) : ℝ :=
+  N.φ emitter / N.φ observer
+
+/-- Gravitational redshift `z = ν_em / ν_obs - 1 = φ(observer) / φ(emitter) - 1` of a static
+emitter observed by a static observer in a Nordström spacetime. -/
+noncomputable def NordstromSpacetime.staticRedshift (N : NordstromSpacetime)
+    (emitter observer : SpaceTime 3) : ℝ :=
+  N.φ observer / N.φ emitter - 1
+
+/-- The redshift definition satisfies `1 + z = φ(observer) / φ(emitter)`. -/
+lemma NordstromSpacetime.one_add_staticRedshift (N : NordstromSpacetime)
+    (emitter observer : SpaceTime 3) :
+    1 + N.staticRedshift emitter observer = N.φ observer / N.φ emitter := by
+  unfold NordstromSpacetime.staticRedshift
+  ring
+
+/-- For a static point mass, an emitter outside the horizon and an observer at larger radius
+measure a positive gravitational redshift. -/
+lemma pointMass_staticRedshift_pos (G : GravitationalConstant) (M : ℝ)
+    (emitter observer : SpaceTime 3) (hGM : 0 < (G : ℝ) * M)
+    (hsurf : (G : ℝ) * M < radius emitter) (hro : radius emitter < radius observer) :
+    0 < (pointMassSpacetime G M).staticRedshift emitter observer := by
+  have hrem : 0 < radius emitter := lt_trans hGM hsurf
+  have hrobs : 0 < radius observer := lt_trans hrem hro
+  have hφem : 0 < pointMassScalar G M emitter :=
+    pointMassScalar_pos G M emitter hGM.le hsurf
+  have hdivlt : (G : ℝ) * M / radius observer < (G : ℝ) * M / radius emitter := by
+    rw [div_lt_div_iff₀ hrobs hrem]
+    exact mul_lt_mul_of_pos_left hro hGM
+  have hdiff : 0 < pointMassScalar G M observer - pointMassScalar G M emitter := by
+    unfold pointMassScalar
+    linarith
+  unfold NordstromSpacetime.staticRedshift pointMassSpacetime
+  have hred : pointMassScalar G M observer / pointMassScalar G M emitter - 1 =
+      (pointMassScalar G M observer - pointMassScalar G M emitter) /
+        pointMassScalar G M emitter := by
+    field_simp [hφem.ne']
+  rw [hred]
+  exact div_pos hdiff hφem
 
 end Nordstrom
 
