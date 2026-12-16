@@ -5,6 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -33,7 +36,8 @@ Milgrom's MOND relates the true acceleration `a` to the Newtonian gravitational 
 This module formalises `MONDTheory`, the Newtonian limit (`μ = 1`), the deep-MOND regime
 (`a = √(a₀ g_N)` yielding flat rotation curves with constant `v⁴ = G M a₀`), the contrast with
 Keplerian Newtonian velocities (circular speeds differ between radii `r₁ ≠ r₂`), the bounds and
-asymptotics of the standard simple (`x / (1 + x)`) and standard (`x / √(1 + x²)`) interpolating
+asymptotics of the simple (`x / (1 + x)`), exponential (`1 - exp(-x)`), and shared standard
+(`x / √(1 + x²)`) interpolating functions, rotation-curve relations for general interpolating
 functions, and the bridge to Physlib's classical Newtonian acceleration.
 
 ## ii. Key results
@@ -43,16 +47,24 @@ functions, and the bridge to Physlib's classical Newtonian acceleration.
   deep-MOND acceleration, and the MOND interpolating relation.
 - `MONDTheory.newtonian_limit`, `MONDTheory.flat_rotation`, `newtonian_velocity_ne` :
   Newtonian recovery, flat rotation curves `v⁴ = G M a₀`, and Keplerian decline.
-- `simpleMu`, `simpleMu_bounds`, `simpleMu_tendsto_atTop` : the simple interpolating function with
-  its bounds and high-acceleration Newtonian limit, alongside the shared `standardMu`.
+- `MONDTheory.acceleration_ge_newtonian`, `MONDTheory.deepMOND_le_acceleration`,
+  `MONDTheory.deepMOND_relation` : the interpolated acceleration is bounded by the Newtonian and
+  deep-MOND laws, and the deep-MOND law satisfies the MOND relation.
+- `circularSpeedSq`, `MONDTheory.rotation_curve_relation`, `newtonian_circularSpeedSq`,
+  `newtonian_circularSpeedSq_strictAnti`, `MONDTheory.flat_rotation_sq_eq` : the rotation-curve
+  relation for arbitrary interpolating functions, Newtonian circular speeds and their decline,
+  and radius independence of the deep-MOND speed.
+- `simpleMu`, `exponentialMu`, `standardMu` : the simple, exponential, and standard interpolating
+  functions with their bounds, deep-MOND limits, and high-acceleration Newtonian limits.
 - `norm_pairGravityAcceleration_eq_newtonianAcceleration` : agreement with Physlib's classical
   `pairGravityAcceleration`.
 
 ## iii. Table of contents
 
 - A. The MOND relation and flat rotation curves
-- B. Standard interpolating functions
-- C. Bridge to Physlib Newtonian gravity
+- B. Rotation curves
+- C. Interpolating functions
+- D. Bridge to Physlib Newtonian gravity
 
 ## iv. References
 
@@ -138,18 +150,128 @@ lemma newtonian_velocity_ne (G : GravitationalConstant) (M r₁ r₂ : ℝ) (hM 
   rw [div_eq_div_iff hr₁ hr₂] at heq
   exact h (mul_left_cancel₀ hGM heq).symm
 
+/-- If the interpolating function does not exceed `1`, a nonnegative acceleration satisfying the
+MOND relation is at least the Newtonian acceleration. -/
+lemma MONDTheory.acceleration_ge_newtonian (T : MONDTheory) (μ : ℝ → ℝ) {a gN : ℝ}
+    (ha : 0 ≤ a) (hμ : μ (a / T.a0) ≤ 1) (h : T.Relation μ a gN) : gN ≤ a := by
+  calc
+    gN = μ (a / T.a0) * a := h.symm
+    _ ≤ 1 * a := mul_le_mul_of_nonneg_right hμ ha
+    _ = a := one_mul a
+
+/-- If the interpolating function does not exceed the identity and `a` is nonnegative, the
+interpolated acceleration is at least the deep-MOND acceleration `√(a₀ g_N)`. -/
+lemma MONDTheory.deepMOND_le_acceleration (T : MONDTheory) (μ : ℝ → ℝ) {a gN : ℝ}
+    (ha : 0 ≤ a) (ha0 : 0 < T.a0) (hμ : μ (a / T.a0) ≤ a / T.a0)
+    (h : T.Relation μ a gN) :
+    T.deepMONDAcceleration gN ≤ a := by
+  have hstep : gN ≤ (a / T.a0) * a := by
+    rw [← h]
+    exact mul_le_mul_of_nonneg_right hμ ha
+  have hsq : T.a0 * gN ≤ a ^ 2 := by
+    calc
+      T.a0 * gN ≤ T.a0 * ((a / T.a0) * a) := mul_le_mul_of_nonneg_left hstep ha0.le
+      _ = a ^ 2 := by
+        field_simp [ha0.ne']
+  rw [MONDTheory.deepMONDAcceleration, Real.sqrt_le_left ha]
+  exact hsq
+
+/-- The deep-MOND acceleration satisfies the MOND relation with the identity interpolating
+function, for positive `a₀` and nonnegative Newtonian acceleration. -/
+lemma MONDTheory.deepMOND_relation (T : MONDTheory) (ha0 : 0 < T.a0) {gN : ℝ}
+    (hgN : 0 ≤ gN) :
+    T.Relation (fun x => x) (T.deepMONDAcceleration gN) gN := by
+  have hprod : 0 ≤ T.a0 * gN := mul_nonneg ha0.le hgN
+  simp only [MONDTheory.Relation, MONDTheory.deepMONDAcceleration]
+  rw [div_mul_eq_mul_div, Real.mul_self_sqrt hprod]
+  field_simp [ha0.ne']
+
 /-!
 
-## B. Standard interpolating functions
+## B. Rotation curves
 
-The simple interpolating function `simpleMu` and the shared standard interpolating function
-`standardMu` from `Modified.Common.StandardMu` interpolate between `μ(x) ~ x` at low
-accelerations and `μ(x) → 1` in the Newtonian regime `x → ∞`.
+Circular speeds follow from the centripetal acceleration via `v² = a r`. Substituting the MOND
+relation gives a rotation-curve relation for any interpolating function; in the Newtonian case
+it reduces to the Keplerian speed `v² = G M / r`, while in the deep-MOND regime the speed is
+independent of radius.
+
+-/
+
+/-- Squared circular orbital speed `v² = a r` at radius `r` for centripetal acceleration `a`. -/
+def circularSpeedSq (a r : ℝ) : ℝ := a * r
+
+/-- Rotation-curve relation for an arbitrary interpolating function: if the centripetal
+acceleration `a` satisfies `μ(a / a₀) a = g_N` at radius `r`, then
+`v² μ(a / a₀) = G M / r` with `v² = a r`. -/
+lemma MONDTheory.rotation_curve_relation (T : MONDTheory) (G : GravitationalConstant)
+    (M r a : ℝ) (μ : ℝ → ℝ) (hr : r ≠ 0)
+    (h : T.Relation μ a (newtonianAcceleration G M r)) :
+    circularSpeedSq a r * μ (a / T.a0) = G.val * M / r := by
+  calc
+    circularSpeedSq a r * μ (a / T.a0) = (μ (a / T.a0) * a) * r := by
+      simp only [circularSpeedSq]
+      ring
+    _ = newtonianAcceleration G M r * r := by rw [h]
+    _ = G.val * M / r := by
+      simp only [newtonianAcceleration]
+      field_simp [hr]
+
+/-- The Newtonian circular speed squared `v² = G M / r` at radius `r`. -/
+lemma newtonian_circularSpeedSq (G : GravitationalConstant) (M r : ℝ) (hr : r ≠ 0) :
+    circularSpeedSq (newtonianAcceleration G M r) r = G.val * M / r := by
+  simp only [circularSpeedSq, newtonianAcceleration]
+  field_simp [hr]
+
+/-- Keplerian decline: for a positive enclosed mass the Newtonian circular speed squared
+decreases strictly with radius. -/
+lemma newtonian_circularSpeedSq_strictAnti (G : GravitationalConstant) {M r₁ r₂ : ℝ}
+    (hM : 0 < M) (hr₁ : 0 < r₁) (hr₂ : r₁ < r₂) :
+    circularSpeedSq (newtonianAcceleration G M r₂) r₂ <
+      circularSpeedSq (newtonianAcceleration G M r₁) r₁ := by
+  have hr₂pos : 0 < r₂ := lt_trans hr₁ hr₂
+  rw [newtonian_circularSpeedSq G M r₂ hr₂pos.ne',
+    newtonian_circularSpeedSq G M r₁ hr₁.ne']
+  have hGM : 0 < G.val * M := mul_pos G.pos hM
+  rw [div_lt_div_iff₀ hr₂pos hr₁]
+  exact mul_lt_mul_of_pos_left hr₂ hGM
+
+/-- In the Newtonian limit the rotation curve satisfies `v² = G M / r` at every nonzero
+radius. -/
+lemma MONDTheory.newtonian_rotation_curve (T : MONDTheory) (G : GravitationalConstant)
+    (M r a : ℝ) (μ : ℝ → ℝ) (hr : r ≠ 0) (hμ : μ (a / T.a0) = 1)
+    (h : T.Relation μ a (newtonianAcceleration G M r)) :
+    circularSpeedSq a r = G.val * M / r := by
+  rw [circularSpeedSq, T.newtonian_limit μ hμ h]
+  exact newtonian_circularSpeedSq G M r hr
+
+/-- The deep-MOND rotation speed squared is independent of radius: two nonzero radii with
+nonnegative `a₀ g_N` give the same `v⁴`. -/
+lemma MONDTheory.flat_rotation_sq_eq (T : MONDTheory) (G : GravitationalConstant) (M r₁ r₂ : ℝ)
+    (hr₁ : r₁ ≠ 0) (hr₂ : r₂ ≠ 0)
+    (h₁ : 0 ≤ T.a0 * (newtonianAcceleration G M r₁))
+    (h₂ : 0 ≤ T.a0 * (newtonianAcceleration G M r₂)) :
+    (circularSpeedSq (T.deepMONDAcceleration (newtonianAcceleration G M r₁)) r₁) ^ 2 =
+      (circularSpeedSq (T.deepMONDAcceleration (newtonianAcceleration G M r₂)) r₂) ^ 2 := by
+  rw [circularSpeedSq, circularSpeedSq, T.flat_rotation G M r₁ hr₁ h₁,
+    T.flat_rotation G M r₂ hr₂ h₂]
+
+/-!
+
+## C. Interpolating functions
+
+The simple interpolating function `simpleMu`, the exponential interpolating function
+`exponentialMu`, and the shared standard interpolating function `standardMu` from
+`Modified.Common.StandardMu` interpolate between `μ(x) ~ x` at low accelerations and `μ(x) → 1`
+in the Newtonian regime `x → ∞`.
 
 -/
 
 /-- The simple MOND interpolating function `μ(x) = x / (1 + x)`. -/
 noncomputable def simpleMu (x : ℝ) : ℝ := x / (1 + x)
+
+/-- The simple interpolating function vanishes at zero. -/
+lemma simpleMu_zero : simpleMu 0 = 0 := by
+  simp [simpleMu]
 
 /-- For positive `x`, `0 < simpleMu x < 1`. -/
 lemma simpleMu_bounds {x : ℝ} (hx : 0 < x) : 0 < simpleMu x ∧ simpleMu x < 1 := by
@@ -157,6 +279,29 @@ lemma simpleMu_bounds {x : ℝ} (hx : 0 < x) : 0 < simpleMu x ∧ simpleMu x < 1
   refine ⟨div_pos hx h1, ?_⟩
   rw [simpleMu, div_lt_one h1]
   linarith
+
+/-- The simple interpolating function is bounded by the identity on the nonnegative axis. -/
+lemma simpleMu_le_self {x : ℝ} (hx : 0 ≤ x) : simpleMu x ≤ x := by
+  have h1 : 0 < 1 + x := by linarith
+  rw [simpleMu, div_le_iff₀ h1]
+  nlinarith [sq_nonneg x]
+
+/-- Weak-field (deep-MOND) limit of the simple interpolating function: `μ(x) / x → 1` as
+`x → 0` through nonzero values. -/
+lemma tendsto_simpleMu_div_self :
+    Filter.Tendsto (fun x => simpleMu x / x) (nhdsWithin 0 ({0}ᶜ : Set ℝ)) (nhds 1) := by
+  have h : (fun x => simpleMu x / x) =ᶠ[nhdsWithin 0 ({0}ᶜ : Set ℝ)]
+      (fun x => 1 / (1 + x)) := by
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    have hx0 : x ≠ 0 := by simpa using hx
+    simp only [simpleMu]
+    field_simp [hx0]
+  have h' : Filter.Tendsto (fun x : ℝ => 1 / (1 + x))
+      (nhdsWithin 0 ({0}ᶜ : Set ℝ)) (nhds 1) := by
+    have hc : ContinuousAt (fun x : ℝ => 1 / (1 + x)) 0 :=
+      continuousAt_const.div (continuousAt_const.add continuousAt_id) (by norm_num)
+    simpa using (hc.tendsto.mono_left (nhdsWithin_le_nhds (a := 0) (s := ({0}ᶜ : Set ℝ))))
+  exact h'.congr' h.symm
 
 /-- In the Newtonian regime `x → ∞`, the simple interpolating function approaches `1`. -/
 lemma simpleMu_tendsto_atTop :
@@ -174,9 +319,69 @@ lemma simpleMu_tendsto_atTop :
   field_simp
   ring
 
+/-- The exponential MOND interpolating function `μ(x) = 1 - exp(-x)`. -/
+noncomputable def exponentialMu (x : ℝ) : ℝ := 1 - Real.exp (-x)
+
+/-- The exponential interpolating function vanishes at zero. -/
+lemma exponentialMu_zero : exponentialMu 0 = 0 := by
+  simp [exponentialMu]
+
+/-- The exponential interpolating function is positive for positive acceleration. -/
+lemma exponentialMu_pos {x : ℝ} (hx : 0 < x) : 0 < exponentialMu x := by
+  simp only [exponentialMu]
+  have h : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  linarith
+
+/-- For positive acceleration, the exponential interpolating function lies strictly between `0`
+and `1`. -/
+lemma exponentialMu_bounds {x : ℝ} (hx : 0 < x) :
+    0 < exponentialMu x ∧ exponentialMu x < 1 := by
+  refine ⟨exponentialMu_pos hx, ?_⟩
+  simp only [exponentialMu]
+  have hpos : 0 < Real.exp (-x) := Real.exp_pos _
+  linarith
+
+/-- The exponential interpolating function is bounded by the identity everywhere. -/
+lemma exponentialMu_le_self (x : ℝ) : exponentialMu x ≤ x := by
+  have h := Real.add_one_le_exp (-x)
+  simp only [exponentialMu]
+  linarith
+
+/-- Weak-field (deep-MOND) limit of the exponential interpolating function: `μ(x) / x → 1` as
+`x → 0` through nonzero values. -/
+lemma tendsto_exponentialMu_div_self :
+    Filter.Tendsto (fun x => exponentialMu x / x) (nhdsWithin 0 ({0}ᶜ : Set ℝ)) (nhds 1) := by
+  have hlin : HasDerivAt (fun x : ℝ => -x) (-1) 0 := hasDerivAt_neg' (0 : ℝ)
+  have hexp : HasDerivAt (fun x : ℝ => Real.exp (-x)) (-1) 0 := by
+    have h := hlin.exp
+    simpa only [neg_zero, Real.exp_zero, one_mul] using h
+  have hderiv : HasDerivAt exponentialMu 1 0 := by
+    have h := hexp.const_sub (1 : ℝ)
+    change HasDerivAt (fun x : ℝ => 1 - Real.exp (-x)) 1 0
+    convert h using 1
+    norm_num
+  have hslope := hderiv.tendsto_slope_zero
+  refine hslope.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  have hx0 : x ≠ 0 := by simpa using hx
+  simp only [exponentialMu, smul_eq_mul]
+  field_simp [hx0]
+  simp only [neg_zero, zero_add, Real.exp_zero]
+  ring
+
+/-- In the Newtonian regime `x → ∞`, the exponential interpolating function approaches `1`. -/
+lemma exponentialMu_tendsto_atTop :
+    Filter.Tendsto exponentialMu Filter.atTop (nhds 1) := by
+  have hexp : Filter.Tendsto (fun x : ℝ => Real.exp (-x)) Filter.atTop (nhds 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero
+  have hsub : Filter.Tendsto (fun x : ℝ => 1 - Real.exp (-x)) Filter.atTop (nhds 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hexp
+  change Filter.Tendsto (fun x : ℝ => 1 - Real.exp (-x)) Filter.atTop (nhds 1)
+  exact hsub
+
 /-!
 
-## C. Bridge to Physlib Newtonian gravity
+## D. Bridge to Physlib Newtonian gravity
 
 Comparing `newtonianAcceleration` with the Euclidean norm of Physlib's pairwise classical gravity
 acceleration identifies the scalar input `g_N` of the MOND law with Physlib's reference-frame force.
