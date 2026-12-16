@@ -37,8 +37,9 @@ This module formalises `MONDTheory`, the Newtonian limit (`μ = 1`), the deep-MO
 (`a = √(a₀ g_N)` yielding flat rotation curves with constant `v⁴ = G M a₀`), the contrast with
 Keplerian Newtonian velocities (circular speeds differ between radii `r₁ ≠ r₂`), the bounds and
 asymptotics of the simple (`x / (1 + x)`), exponential (`1 - exp(-x)`), and shared standard
-(`x / √(1 + x²)`) interpolating functions, rotation-curve relations for general interpolating
-functions, and the bridge to Physlib's classical Newtonian acceleration.
+(`x / √(1 + x²)`) interpolating functions, the explicit simple-MOND acceleration solution,
+rotation-curve relations for general interpolating functions, and the bridge to Physlib's
+classical Newtonian acceleration.
 
 ## ii. Key results
 
@@ -56,6 +57,8 @@ functions, and the bridge to Physlib's classical Newtonian acceleration.
   and radius independence of the deep-MOND speed.
 - `simpleMu`, `exponentialMu`, `standardMu` : the simple, exponential, and standard interpolating
   functions with their bounds, deep-MOND limits, and high-acceleration Newtonian limits.
+- `MONDTheory.simpleMONDAcceleration`, `MONDTheory.simpleMONDAcceleration_relation` : the explicit
+  nonnegative acceleration solving the MOND relation for the simple interpolating function.
 - `norm_pairGravityAcceleration_eq_newtonianAcceleration` : agreement with Physlib's classical
   `pairGravityAcceleration`.
 
@@ -64,7 +67,8 @@ functions, and the bridge to Physlib's classical Newtonian acceleration.
 - A. The MOND relation and flat rotation curves
 - B. Rotation curves
 - C. Interpolating functions
-- D. Bridge to Physlib Newtonian gravity
+- D. Simple-MOND acceleration solution
+- E. Bridge to Physlib Newtonian gravity
 
 ## iv. References
 
@@ -381,7 +385,56 @@ lemma exponentialMu_tendsto_atTop :
 
 /-!
 
-## D. Bridge to Physlib Newtonian gravity
+## D. Simple-MOND acceleration solution
+
+For the simple interpolating function `simpleMu`, the MOND relation `μ(a / a₀) a = g_N` reduces
+to the quadratic `a² = g_N (a₀ + a)`, whose nonnegative root gives an explicit acceleration.
+
+-/
+
+/-- Explicit simple-MOND acceleration solving `simpleMu (a / T.a0) * a = g_N`: the nonnegative
+root `(g_N + √(g_N² + 4 a₀ g_N)) / 2` of `a² - g_N a - a₀ g_N = 0`. -/
+noncomputable def MONDTheory.simpleMONDAcceleration (T : MONDTheory) (gN : ℝ) : ℝ :=
+  (gN + Real.sqrt (gN ^ 2 + 4 * T.a0 * gN)) / 2
+
+/-- For nonnegative `a₀` and `g_N`, the simple-MOND acceleration is nonnegative. -/
+lemma MONDTheory.simpleMONDAcceleration_nonneg (T : MONDTheory) (ha0 : 0 ≤ T.a0) {gN : ℝ}
+    (hgN : 0 ≤ gN) : 0 ≤ T.simpleMONDAcceleration gN := by
+  have hsq : 0 ≤ gN ^ 2 + 4 * T.a0 * gN := by positivity
+  have hroot : 0 ≤ Real.sqrt (gN ^ 2 + 4 * T.a0 * gN) := Real.sqrt_nonneg _
+  unfold MONDTheory.simpleMONDAcceleration
+  linarith
+
+/-- The simple-MOND acceleration satisfies the quadratic `a² = g_N a + a₀ g_N`. -/
+lemma MONDTheory.simpleMONDAcceleration_sq (T : MONDTheory) (ha0 : 0 ≤ T.a0) {gN : ℝ}
+    (hgN : 0 ≤ gN) :
+    T.simpleMONDAcceleration gN ^ 2 =
+      gN * T.simpleMONDAcceleration gN + T.a0 * gN := by
+  have hsq : 0 ≤ gN ^ 2 + 4 * T.a0 * gN := by positivity
+  have hroot := Real.sq_sqrt hsq
+  unfold MONDTheory.simpleMONDAcceleration
+  nlinarith [hroot]
+
+/-- The simple-MOND acceleration satisfies the MOND relation with the simple interpolating
+function for positive `a₀` and nonnegative Newtonian acceleration. -/
+lemma MONDTheory.simpleMONDAcceleration_relation (T : MONDTheory) (ha0 : 0 < T.a0) {gN : ℝ}
+    (hgN : 0 ≤ gN) :
+    T.Relation simpleMu (T.simpleMONDAcceleration gN) gN := by
+  have hsq := T.simpleMONDAcceleration_sq ha0.le hgN
+  have hnonneg := T.simpleMONDAcceleration_nonneg ha0.le hgN
+  have ha0ne : T.a0 ≠ 0 := ha0.ne'
+  have hden : T.a0 + T.simpleMONDAcceleration gN ≠ 0 := by linarith
+  have hmu : simpleMu (T.simpleMONDAcceleration gN / T.a0) =
+      T.simpleMONDAcceleration gN / (T.a0 + T.simpleMONDAcceleration gN) := by
+    simp only [simpleMu]
+    field_simp [ha0ne, hden]
+  rw [MONDTheory.Relation, hmu]
+  field_simp [hden]
+  nlinarith [hsq]
+
+/-!
+
+## E. Bridge to Physlib Newtonian gravity
 
 Comparing `newtonianAcceleration` with the Euclidean norm of Physlib's pairwise classical gravity
 acceleration identifies the scalar input `g_N` of the MOND law with Physlib's reference-frame force.
