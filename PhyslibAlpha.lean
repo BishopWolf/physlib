@@ -865,6 +865,7 @@ public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Tensorial
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Unit
+public import PhyslibAlpha.Relativity.General.Cauchy.Basic
 public import PhyslibAlpha.Relativity.General.Cauchy.CovariantDerivTensor2
 public import PhyslibAlpha.Relativity.General.Cauchy.ManifoldSobolev
 public import PhyslibAlpha.Relativity.General.Cauchy.SpaceChart
