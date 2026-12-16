@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -34,7 +37,9 @@ winding mass `m_w = |w| |φ| R` in units where the Regge slope is `α' = 1`, and
 momentum-mode mass and a winding-mode mass is independent of `φ` and `R`. The winding charge
 `q_w = w φ² R` is quantized in integer multiples of `φ² R`, the combined momentum–winding mass is
 `m_{n,w} = √(m_n² + m_w²)`, and T-duality at fixed dilaton exchanges the momentum and winding
-towers.
+towers. The dimensionless mode generating function `G(q) = ∑_{n ∈ ℤ} q^{|n|}` has closed form
+`(1 + q)/(1 - q)` for `|q| < 1`; substituting `q = e^{-β / ρ}` or `q = e^{-β ρ}` gives the
+momentum and winding thermal partition functions, which are exchanged by T-duality.
 
 ## ii. Key results
 
@@ -61,6 +66,14 @@ towers.
   `KaluzaKleinCircle.dualCircle_dualCircle_radius` : T-dual compactification circle.
 - `KaluzaKleinCircle.dualCircle_modeMass`, `KaluzaKleinCircle.dualCircle_windingMass`,
   `KaluzaKleinCircle.dualCircle_charge` : T-duality exchange of momentum, winding, and charge.
+- `modeGeneratingFunction`, `modeGeneratingFunction_eq` : closed form and convergence of the
+  integer mode-level generating function.
+- `KaluzaKleinCircle.momentumPartitionFunction`,
+  `KaluzaKleinCircle.windingPartitionFunction` : thermal partition functions of the momentum
+  and winding towers, with summability and closed-form generating-function identities.
+- `KaluzaKleinCircle.dualCircle_momentumPartitionFunction`,
+  `KaluzaKleinCircle.dualCircle_windingGeneratingFunction` : T-duality exchange of momentum and
+  winding partition and generating functions.
 
 ## iii. Table of contents
 
@@ -69,6 +82,7 @@ towers.
 - C. Winding modes
 - D. Winding-charge quantization and combined mass spectrum
 - E. T-duality
+- F. Mode generating and partition functions
 
 ## iv. References
 
@@ -620,6 +634,219 @@ lemma dualCircle_combinedMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0
     (C.dualCircle φ hφ).combinedMass φ n w = C.combinedMass φ w n := by
   unfold combinedMass
   rw [C.dualCircle_combinedMassSquared hφ n w]
+
+/-!
+
+## F. Mode generating and partition functions
+
+The dimensionless mode generating function `G(q) = ∑_{n ∈ ℤ} q^{|n|}` converges for `|q| < 1`
+and has the closed form `G(q) = (1 + q)/(1 - q)`. Substituting `q = exp(-β / ρ)` for momentum
+modes and `q = exp(-β ρ)` for winding modes, where `ρ = |φ| R` is the proper radius, identifies
+`G` with the thermal partition functions of the two towers. T-duality reciprocates `ρ`, so the
+momentum and winding partition functions are exchanged.
+
+-/
+
+/-- Dimensionless mode-level generating function `G(q) = ∑' n : ℤ, q^{|n|}`. -/
+noncomputable def modeGeneratingFunction (q : ℝ) : ℝ :=
+  ∑' n : ℤ, q ^ n.natAbs
+
+private lemma natAbs_neg_nat_add_one (n : ℕ) :
+    (-((n : ℤ) + 1)).natAbs = n + 1 := by
+  have h : -((n : ℤ) + 1) = -((n + 1 : ℕ) : ℤ) := by push_cast; ring
+  rw [h, Int.natAbs_neg, Int.natAbs_natCast]
+
+
+/-- The mode generating function is summable for `|q| < 1`. -/
+lemma summable_modeGeneratingFunction {q : ℝ} (hq : ‖q‖ < 1) :
+    Summable (fun n : ℤ => q ^ n.natAbs) := by
+  apply Summable.of_nat_of_neg_add_one
+  · simpa using summable_geometric_of_norm_lt_one hq
+  · have hneg : (fun n : ℕ => q ^ (-(n + 1 : ℤ)).natAbs) = fun n : ℕ => q ^ (n + 1) := by
+      funext n
+      rw [natAbs_neg_nat_add_one n]
+    rw [hneg]
+    exact (summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr
+      (summable_geometric_of_norm_lt_one hq)
+
+/-- Closed form `G(q) = (1 + q) / (1 - q)` of the mode generating function for `|q| < 1`. -/
+lemma modeGeneratingFunction_eq {q : ℝ} (hq : ‖q‖ < 1) :
+    modeGeneratingFunction q = (1 + q) / (1 - q) := by
+  let f : ℤ → ℝ := fun n => q ^ n.natAbs
+  change (∑' n : ℤ, f n) = (1 + q) / (1 - q)
+  have hsumN : Summable (fun n : ℕ => f n) := by
+    have hfun : (fun n : ℕ => f n) = fun n : ℕ => q ^ n := by
+      funext n
+      simp [f]
+    rw [hfun]
+    exact summable_geometric_of_norm_lt_one hq
+  have hsumNeg : Summable (fun n : ℕ => f (-(n + 1))) := by
+    have hfun : (fun n : ℕ => f (-(n + 1))) = fun n : ℕ => q ^ (n + 1) := by
+      funext n
+      simp only [f]
+      rw [natAbs_neg_nat_add_one n]
+    rw [hfun]
+    exact (summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr
+      (summable_geometric_of_norm_lt_one hq)
+  rw [tsum_of_nat_of_neg_add_one (f := f) hsumN hsumNeg]
+  have hN : (∑' n : ℕ, f n) = (1 - q)⁻¹ := by
+    have hfun : (fun n : ℕ => f n) = fun n : ℕ => q ^ n := by
+      funext n
+      simp [f]
+    rw [hfun]
+    exact tsum_geometric_of_norm_lt_one hq
+  have hNq : (∑' n : ℕ, q ^ n) = (1 - q)⁻¹ := tsum_geometric_of_norm_lt_one hq
+  have hneg : (∑' n : ℕ, f (-(n + 1))) = q * (1 - q)⁻¹ := by
+    have hfun : (fun n : ℕ => f (-(n + 1))) = fun n : ℕ => q * q ^ n := by
+      funext n
+      simp only [f]
+      rw [natAbs_neg_nat_add_one n, pow_succ']
+    rw [hfun, tsum_mul_left, hNq]
+  rw [hN, hneg, div_eq_mul_inv]
+  ring
+
+/-- Thermal partition function `Z_m(β) = ∑' n : ℤ, exp(-β m_n)` of the momentum-mode tower. -/
+noncomputable def momentumPartitionFunction (C : KaluzaKleinCircle) (φ β : ℝ) : ℝ :=
+  ∑' n : ℤ, Real.exp (-β * C.modeMass φ n)
+
+/-- Thermal partition function `Z_w(β) = ∑' w : ℤ, exp(-β m_w)` of the winding-mode tower. -/
+noncomputable def windingPartitionFunction (C : KaluzaKleinCircle) (φ β : ℝ) : ℝ :=
+  ∑' w : ℤ, Real.exp (-β * C.windingMass φ w)
+
+/-- Generating function `G(exp(-β / ρ))` associated with the momentum tower at proper radius
+`ρ = |φ| R`. -/
+noncomputable def momentumGeneratingFunction (C : KaluzaKleinCircle) (φ β : ℝ) : ℝ :=
+  modeGeneratingFunction (Real.exp (-(β / C.properRadius φ)))
+
+/-- Generating function `G(exp(-β ρ))` associated with the winding tower at proper radius
+`ρ = |φ| R`. -/
+noncomputable def windingGeneratingFunction (C : KaluzaKleinCircle) (φ β : ℝ) : ℝ :=
+  modeGeneratingFunction (Real.exp (-(β * C.properRadius φ)))
+
+private lemma exp_neg_mul_modeMass_eq (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (β : ℝ) (n : ℤ) :
+    Real.exp (-β * C.modeMass φ n) =
+      Real.exp (-(β / C.properRadius φ)) ^ n.natAbs := by
+  rw [← Real.exp_nat_mul]
+  congr 1
+  unfold modeMass
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  have hcast : |(n : ℝ)| = (n.natAbs : ℝ) := by simp
+  rw [hcast]
+  field_simp [hρ]
+
+private lemma exp_neg_mul_windingMass_eq (C : KaluzaKleinCircle) {φ : ℝ} (β : ℝ) (w : ℤ) :
+    Real.exp (-β * C.windingMass φ w) =
+      Real.exp (-(β * C.properRadius φ)) ^ w.natAbs := by
+  rw [← Real.exp_nat_mul]
+  congr 1
+  unfold windingMass
+  have hcast : |(w : ℝ)| = (w.natAbs : ℝ) := by simp
+  rw [hcast]
+  ring
+
+/-- The momentum-tower partition function is summable for positive inverse temperature. -/
+lemma summable_momentumPartitionFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    {β : ℝ} (hβ : 0 < β) :
+    Summable (fun n : ℤ => Real.exp (-β * C.modeMass φ n)) := by
+  have hρ : 0 < C.properRadius φ := C.properRadius_pos hφ
+  have hq : ‖Real.exp (-(β / C.properRadius φ))‖ < 1 := by
+    have hqpos : 0 < Real.exp (-(β / C.properRadius φ)) := Real.exp_pos _
+    rw [Real.norm_eq_abs, abs_of_pos hqpos, Real.exp_lt_one_iff]
+    exact neg_lt_zero.mpr (div_pos hβ hρ)
+  exact (summable_modeGeneratingFunction hq).congr fun n =>
+    (C.exp_neg_mul_modeMass_eq hφ β n).symm
+
+/-- The winding-tower partition function is summable for positive inverse temperature. -/
+lemma summable_windingPartitionFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    {β : ℝ} (hβ : 0 < β) :
+    Summable (fun w : ℤ => Real.exp (-β * C.windingMass φ w)) := by
+  have hρ : 0 < C.properRadius φ := C.properRadius_pos hφ
+  have hq : ‖Real.exp (-(β * C.properRadius φ))‖ < 1 := by
+    have hqpos : 0 < Real.exp (-(β * C.properRadius φ)) := Real.exp_pos _
+    rw [Real.norm_eq_abs, abs_of_pos hqpos, Real.exp_lt_one_iff]
+    exact neg_lt_zero.mpr (mul_pos hβ hρ)
+  exact (summable_modeGeneratingFunction hq).congr fun w =>
+    (C.exp_neg_mul_windingMass_eq β w).symm
+
+/-- The momentum-tower partition function is the mode generating function at
+`q = exp(-β / ρ)`. -/
+lemma momentumPartitionFunction_eq_generatingFunction (C : KaluzaKleinCircle) {φ : ℝ}
+    (hφ : φ ≠ 0) (β : ℝ) :
+    C.momentumPartitionFunction φ β = C.momentumGeneratingFunction φ β := by
+  unfold momentumPartitionFunction momentumGeneratingFunction modeGeneratingFunction
+  exact tsum_congr fun n => C.exp_neg_mul_modeMass_eq hφ β n
+
+/-- The winding-tower partition function is the mode generating function at `q = exp(-β ρ)`. -/
+lemma windingPartitionFunction_eq_generatingFunction (C : KaluzaKleinCircle) (φ β : ℝ) :
+    C.windingPartitionFunction φ β = C.windingGeneratingFunction φ β := by
+  unfold windingPartitionFunction windingGeneratingFunction modeGeneratingFunction
+  exact tsum_congr fun w => C.exp_neg_mul_windingMass_eq β w
+
+/-- Closed form of the momentum-tower partition function in terms of
+`q = exp(-β / ρ)`. -/
+lemma momentumPartitionFunction_eq (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    {β : ℝ} (hβ : 0 < β) :
+    C.momentumPartitionFunction φ β =
+      (1 + Real.exp (-(β / C.properRadius φ))) /
+        (1 - Real.exp (-(β / C.properRadius φ))) := by
+  rw [C.momentumPartitionFunction_eq_generatingFunction hφ β]
+  have hρ : 0 < C.properRadius φ := C.properRadius_pos hφ
+  have hq : ‖Real.exp (-(β / C.properRadius φ))‖ < 1 := by
+    have hqpos : 0 < Real.exp (-(β / C.properRadius φ)) := Real.exp_pos _
+    rw [Real.norm_eq_abs, abs_of_pos hqpos, Real.exp_lt_one_iff]
+    exact neg_lt_zero.mpr (div_pos hβ hρ)
+  exact modeGeneratingFunction_eq hq
+
+/-- Closed form of the winding-tower partition function in terms of `q = exp(-β ρ)`. -/
+lemma windingPartitionFunction_eq (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    {β : ℝ} (hβ : 0 < β) :
+    C.windingPartitionFunction φ β =
+      (1 + Real.exp (-(β * C.properRadius φ))) /
+        (1 - Real.exp (-(β * C.properRadius φ))) := by
+  rw [C.windingPartitionFunction_eq_generatingFunction φ β]
+  have hρ : 0 < C.properRadius φ := C.properRadius_pos hφ
+  have hq : ‖Real.exp (-(β * C.properRadius φ))‖ < 1 := by
+    have hqpos : 0 < Real.exp (-(β * C.properRadius φ)) := Real.exp_pos _
+    rw [Real.norm_eq_abs, abs_of_pos hqpos, Real.exp_lt_one_iff]
+    exact neg_lt_zero.mpr (mul_pos hβ hρ)
+  exact modeGeneratingFunction_eq hq
+
+/-- T-duality exchanges the momentum and winding thermal partition functions. -/
+lemma dualCircle_momentumPartitionFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (β : ℝ) :
+    (C.dualCircle φ hφ).momentumPartitionFunction φ β = C.windingPartitionFunction φ β := by
+  unfold momentumPartitionFunction windingPartitionFunction
+  exact tsum_congr fun n => by rw [C.dualCircle_modeMass hφ n]
+
+/-- T-duality exchanges the winding and momentum thermal partition functions. -/
+lemma dualCircle_windingPartitionFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (β : ℝ) :
+    (C.dualCircle φ hφ).windingPartitionFunction φ β = C.momentumPartitionFunction φ β := by
+  unfold windingPartitionFunction momentumPartitionFunction
+  exact tsum_congr fun w => by rw [C.dualCircle_windingMass hφ w]
+
+/-- T-duality exchanges the momentum and winding generating functions. -/
+lemma dualCircle_momentumGeneratingFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (β : ℝ) :
+    (C.dualCircle φ hφ).momentumGeneratingFunction φ β = C.windingGeneratingFunction φ β := by
+  unfold momentumGeneratingFunction windingGeneratingFunction
+  rw [C.properRadius_dualCircle hφ]
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  have harg : -(β / (1 / C.properRadius φ)) = -(β * C.properRadius φ) := by
+    field_simp [hρ]
+  rw [harg]
+
+/-- T-duality exchanges the winding and momentum generating functions. -/
+lemma dualCircle_windingGeneratingFunction (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (β : ℝ) :
+    (C.dualCircle φ hφ).windingGeneratingFunction φ β = C.momentumGeneratingFunction φ β := by
+  unfold windingGeneratingFunction momentumGeneratingFunction
+  rw [C.properRadius_dualCircle hφ]
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  have harg : -(β * (1 / C.properRadius φ)) = -(β / C.properRadius φ) := by
+    field_simp [hρ]
+  rw [harg]
 
 end KaluzaKleinCircle
 
