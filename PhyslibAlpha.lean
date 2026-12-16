@@ -954,6 +954,7 @@ public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Compactification
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.GaugeTransform
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.KaluzaMiracle
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.TriangularFactorization

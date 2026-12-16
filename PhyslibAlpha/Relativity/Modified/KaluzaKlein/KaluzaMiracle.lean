@@ -9,16 +9,18 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.GaugeTransform
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.TriangularFactorization
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Five-dimensional curvature reduction and Maxwell stress-energy
+# Five-dimensional curvature reduction, Maxwell stress-energy, and dilaton action
 
 The Kaluza miracle `R^{(5)} = R^{(4)} - ¼ F_{ab} F^{ab}`, conformal tracelessness of
-4D Maxwell stress-energy, and equivalence between 5D vacuum and 4D Einstein–Maxwell equations,
-on the upstream `CoordinateMetric 3` and covariant real Lorentz tensors.
+4D Maxwell stress-energy, equivalence between 5D vacuum and 4D Einstein–Maxwell equations, and
+the dilaton-dependent reduced action density, on the upstream `CoordinateMetric 3` and covariant
+real Lorentz tensors.
 
 ## i. Overview
 
@@ -33,7 +35,10 @@ than derived from a five-dimensional coordinate curvature operator, so
 `KaluzaKleinData.kaluza_miracle` certifies the agreement of the postulated components with the 4D
 Einstein–Maxwell scalar. A potential-generated Maxwell field inherits gauge invariance in the
 Maxwell invariant and stress-energy, and the trace of the 4D Einstein–Maxwell equation forces the
-4D Ricci scalar to vanish while the 5D scalar curvature equals `-R^{(5)}_{44}`.
+4D Ricci scalar to vanish while the 5D scalar curvature equals `-R^{(5)}_{44}`. For general dilaton
+`φ` the reduced Einstein–Hilbert action density is `√(-G)(R^{(4)} - ¼ φ² F_{ab}F^{ab})`, which
+splits into a gravity term scaling with `|φ|` and a Maxwell term scaling with `|φ|³`; the
+unit-dilaton limit recovers the Kaluza miracle.
 
 ## ii. Key results
 
@@ -50,11 +55,20 @@ Maxwell invariant and stress-energy, and the trace of the 4D Einstein–Maxwell 
 - `KaluzaKleinData.scalar4D_eq_zero_of_einstein4D`,
   `KaluzaKleinData.scalar5D_eq_neg_ricci44_of_einstein4D` : vanishing 4D Ricci scalar and the 5D
   curvature identity `R^{(5)} = -R^{(5)}_{44}` from the 4D vacuum equations.
+- `KaluzaKleinData.dilatonScalar5D`, `KaluzaKleinData.reducedActionDensity`,
+  `KaluzaKleinData.reducedGravityTerm`, `KaluzaKleinData.reducedMaxwellTerm` : dilaton-dependent
+  reduced action density and its gravity and Maxwell parts.
+- `KaluzaKleinData.reducedGravityTerm_eq_abs_mul_sqrt`,
+  `KaluzaKleinData.reducedMaxwellTerm_eq_abs_cube_mul_sqrt` : the `|φ|` and `|φ|³` dilaton
+  scalings of the reduced action terms.
+- `KaluzaKleinData.reducedActionDensity_unitDilaton` : agreement with the unit-dilaton
+  Kaluza miracle.
 
 ## iii. Table of contents
 
 - A. Five-dimensional curvature reduction and Maxwell stress-energy
 - B. Gauge invariance and traced vacuum equations
+- C. Dilaton-dependent reduced action
 
 ## iv. References
 
@@ -356,6 +370,102 @@ lemma KaluzaKleinData.scalar5D_eq_neg_ricci44_of_einstein4D (D : KaluzaKleinData
   rw [D.kaluza_miracle, h0]
   simp only [KaluzaKleinData.ricci44]
   ring
+
+/-!
+
+## C. Dilaton-dependent reduced action
+
+For general dilaton `φ`, the five-dimensional volume density gives `√(-G) = |φ| √(-det g)` and the
+horizontal Maxwell kinetic term acquires a `φ²` factor, so the reduced Einstein–Hilbert action
+density is `|φ| √(-det g) (R^{(4)} - ¼ φ² F_{ab}F^{ab})`. The gravity term scales linearly with
+`|φ|` while the Maxwell term scales with `|φ|³`. This is the algebraic reduction at fixed
+base data, up to total derivatives of dilaton gradients in a general varying-dilaton background.
+
+-/
+
+/-- Dilaton-rescaled five-dimensional scalar curvature
+`R^{(5)} = R^{(4)} - ¼ φ² F_{ab}F^{ab}` entering the reduced Einstein–Hilbert action density. -/
+noncomputable def KaluzaKleinData.dilatonScalar5D (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) : ℝ :=
+  D.scalar4D R4 - (1 / 4) * D.φ ^ 2 * maxwellFieldInvariant D F
+
+/-- Dilaton-dependent gravity term `√(-G) R^{(4)}` of the reduced action density. -/
+noncomputable def KaluzaKleinData.reducedGravityTerm (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) : ℝ :=
+  kkVolumeDensity D * D.scalar4D R4
+
+/-- Dilaton-dependent Maxwell term `¼ φ² √(-G) F_{ab}F^{ab}` of the reduced action density. -/
+noncomputable def KaluzaKleinData.reducedMaxwellTerm (D : KaluzaKleinData)
+    (F : ℝT[3, .down, .down]) : ℝ :=
+  (1 / 4) * D.φ ^ 2 * kkVolumeDensity D * maxwellFieldInvariant D F
+
+/-- Dilaton-dependent reduced five-dimensional Einstein–Hilbert action density
+`√(-G) (R^{(4)} - ¼ φ² F_{ab}F^{ab})`. -/
+noncomputable def KaluzaKleinData.reducedActionDensity (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) : ℝ :=
+  kkVolumeDensity D * D.dilatonScalar5D R4 F
+
+/-- The gravity term of the reduced action density is
+`|φ| √(-det g) R^{(4)}`. -/
+lemma KaluzaKleinData.reducedGravityTerm_eq_abs_mul_sqrt (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) :
+    D.reducedGravityTerm R4 = |D.φ| * Real.sqrt (-(D.M.gMatrix D.x).det) * D.scalar4D R4 := by
+  unfold KaluzaKleinData.reducedGravityTerm
+  rw [kkVolumeDensity_eq_abs_mul_sqrt]
+
+/-- The Maxwell term of the reduced action density is
+`¼ |φ|³ √(-det g) F_{ab}F^{ab}`. -/
+lemma KaluzaKleinData.reducedMaxwellTerm_eq_abs_cube_mul_sqrt (D : KaluzaKleinData)
+    (F : ℝT[3, .down, .down]) :
+    D.reducedMaxwellTerm F =
+      (1 / 4) * |D.φ| ^ 3 * Real.sqrt (-(D.M.gMatrix D.x).det) * maxwellFieldInvariant D F := by
+  unfold KaluzaKleinData.reducedMaxwellTerm
+  rw [kkVolumeDensity_eq_abs_mul_sqrt]
+  have h3 : |D.φ| ^ 3 = D.φ ^ 2 * |D.φ| := by
+    rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, sq_abs]
+  calc (1 / 4) * D.φ ^ 2 * (|D.φ| * Real.sqrt (-(D.M.gMatrix D.x).det)) *
+        maxwellFieldInvariant D F
+      = (1 / 4) * (D.φ ^ 2 * |D.φ|) * Real.sqrt (-(D.M.gMatrix D.x).det) *
+          maxwellFieldInvariant D F := by ring
+    _ = (1 / 4) * |D.φ| ^ 3 * Real.sqrt (-(D.M.gMatrix D.x).det) *
+          maxwellFieldInvariant D F := by rw [← h3]
+
+/-- The reduced action density is the gravity term minus the Maxwell term. -/
+lemma KaluzaKleinData.reducedActionDensity_eq_gravity_sub_maxwell (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
+    D.reducedActionDensity R4 F = D.reducedGravityTerm R4 - D.reducedMaxwellTerm F := by
+  unfold KaluzaKleinData.reducedActionDensity KaluzaKleinData.reducedGravityTerm
+    KaluzaKleinData.reducedMaxwellTerm KaluzaKleinData.dilatonScalar5D
+  ring
+
+/-- The reduced action density in terms of the base determinant and dilaton:
+`|φ| √(-det g) (R^{(4)} - ¼ φ² F_{ab}F^{ab})`. -/
+lemma KaluzaKleinData.reducedActionDensity_eq_abs_mul_sqrt (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
+    D.reducedActionDensity R4 F = |D.φ| * Real.sqrt (-(D.M.gMatrix D.x).det) *
+      (D.scalar4D R4 - (1 / 4) * D.φ ^ 2 * maxwellFieldInvariant D F) := by
+  unfold KaluzaKleinData.reducedActionDensity KaluzaKleinData.dilatonScalar5D
+  rw [kkVolumeDensity_eq_abs_mul_sqrt]
+
+/-- At unit dilaton the dilaton-rescaled scalar curvature agrees with the Kaluza miracle scalar
+`D.scalar5D`. -/
+lemma KaluzaKleinData.dilatonScalar5D_unitDilaton (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) (hφ : D.φ = 1) :
+    D.dilatonScalar5D R4 F = D.scalar5D R4 F := by
+  rw [D.kaluza_miracle]
+  unfold KaluzaKleinData.dilatonScalar5D
+  rw [hφ]
+  norm_num
+
+/-- At unit dilaton the reduced action density is `√(-det g)` times the Kaluza miracle scalar
+curvature. -/
+lemma KaluzaKleinData.reducedActionDensity_unitDilaton (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) (hφ : D.φ = 1) :
+    D.reducedActionDensity R4 F =
+      Real.sqrt (-(D.M.gMatrix D.x).det) * D.scalar5D R4 F := by
+  unfold KaluzaKleinData.reducedActionDensity
+  rw [D.dilatonScalar5D_unitDilaton R4 F hφ, kkVolumeDensity_eq_abs_mul_sqrt, hφ]
+  norm_num
 
 end KaluzaKlein
 
