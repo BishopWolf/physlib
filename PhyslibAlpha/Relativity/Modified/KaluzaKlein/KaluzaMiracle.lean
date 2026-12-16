@@ -43,7 +43,10 @@ Maxwell invariant and stress-energy, and the trace of the 4D Einstein–Maxwell 
 splits into a gravity term scaling with `|φ|` and a Maxwell term scaling with `|φ|³`; the
 unit-dilaton limit recovers the Kaluza miracle. Differentiating the reduced action density with
 respect to a nonvanishing dilaton gives the algebraic dilaton field equation
-`R^{(4)} = ¾ φ² F_{ab}F^{ab}`.
+`R^{(4)} = ¾ φ² F_{ab}F^{ab}`. Including spacetime variation of the dilaton, the gradient squared
+`|∂φ|²` and the Einstein-frame dilaton kinetic term `(3/2) √(-det g) |∂φ|² / |φ|` are added to
+the field-level reduced action; their gradient terms vanish for a constant dilaton and recover
+the algebraic action density.
 
 ## ii. Key results
 
@@ -77,6 +80,13 @@ respect to a nonvanishing dilaton gives the algebraic dilaton field equation
 - `KaluzaKleinData.dilatonFieldEquation`,
   `KaluzaKleinData.dilatonFieldEquation_iff_deriv_eq_zero` : algebraic dilaton field equation
   and its equivalence to stationarity of the reduced action density.
+- `dilatonGradientSq`, `dilatonGradientSq_const` : squared gradient `|∂φ|²` of a varying
+  dilaton field and its vanishing for constant fields.
+- `einsteinFrameDilatonKineticTerm`, `einsteinFrameMaxwellTerm`,
+  `einsteinFrameGravityTerm` : Einstein-frame reduced action terms with dilaton gradients.
+- `einsteinFrameActionDensity`,
+  `KaluzaKleinData.einsteinFrameActionDensity_const` : full Einstein-frame action density and
+  its constant-dilaton limit.
 
 ## iii. Table of contents
 
@@ -84,6 +94,7 @@ respect to a nonvanishing dilaton gives the algebraic dilaton field equation
 - B. Gauge invariance and traced vacuum equations
 - C. Dilaton-dependent reduced action
 - D. Dilaton field equation
+- E. Dilaton kinetic and gradient terms
 
 ## iv. References
 
@@ -107,7 +118,7 @@ namespace Modified
 namespace KaluzaKlein
 
 open CoordinateMetric TensorSpecies Tensor
-open scoped realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 /-!
 
@@ -577,6 +588,112 @@ lemma KaluzaKleinData.dilatonFieldEquation_iff_deriv_eq_zero (D : KaluzaKleinDat
   · rw [(D.hasDerivAt_dilatonActionDensityAt_pos R4 F hpos).deriv]
     rw [mul_eq_zero]
     simp [hS]
+
+/-!
+
+## E. Dilaton kinetic and gradient terms
+
+For a varying dilaton field `φ` the gradient squared is
+`|∂φ|² = g^{μν} ∂_μ φ ∂_ν φ`. In the Einstein-frame conformal metric `g_E = |φ| g` the reduced
+action density acquires the dilaton kinetic term `-(3/2) √(-det g_E) |∂φ|²_E / φ²`, which in
+base-metric variables is `-(3/2) √(-det g) |∂φ|² / |φ|`. Together with the Einstein-frame gravity
+and Maxwell terms this gives the field-level action density
+`√(-det g)(|φ| R_E - (3/2) |∂φ|² / |φ| - ¼ |φ|³ F_{μν}F^{μν})`, where `R_E` is contracted with
+the base inverse metric. For a constant dilaton the gradient term vanishes and the algebraic
+`reducedActionDensity` is recovered.
+
+-/
+
+/-- Four-dimensional Ricci scalar `R = g^{ab} R_{ab}` with respect to an arbitrary coordinate
+metric `M` at `x`. -/
+noncomputable def scalar4DAt (M : CoordinateMetric 3) (x : SpaceTime 3)
+    (R4 : ℝT[3, .down, .down]) : ℝ :=
+  ∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+    M.ginvComp x a b * (Tensor.basis _).repr R4 ![a, b]
+
+/-- The base Ricci scalar of a `KaluzaKleinData` is the coordinate-metric contraction at its base
+point. -/
+@[simp] lemma KaluzaKleinData.scalar4D_eq_at (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) :
+    D.scalar4D R4 = scalar4DAt D.M D.x R4 := rfl
+
+/-- 4D Maxwell field invariant `F_{μν} F^{μν} = g^{μa} g^{νb} F_{μν} F_{ab}` with respect to an
+arbitrary coordinate metric `M` at `x`. -/
+noncomputable def maxwellFieldInvariantAt (M : CoordinateMetric 3) (x : SpaceTime 3)
+    (F : ℝT[3, .down, .down]) : ℝ :=
+  ∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+    ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
+      M.ginvComp x a b * M.ginvComp x c d *
+        (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d]
+
+/-- The Maxwell invariant of a `KaluzaKleinData` is the coordinate-metric contraction at its base
+point. -/
+@[simp] lemma maxwellFieldInvariant_eq_at (D : KaluzaKleinData)
+    (F : ℝT[3, .down, .down]) :
+    maxwellFieldInvariant D F = maxwellFieldInvariantAt D.M D.x F := rfl
+
+/-- Squared gradient `|∂φ|² = g^{μν} ∂_μ φ ∂_ν φ` of a scalar dilaton field with respect to a
+coordinate metric `M` at `x`. -/
+noncomputable def dilatonGradientSq (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+    M.ginvComp x μ ν * (∂_ μ φ x) * (∂_ ν φ x)
+
+/-- A constant dilaton field has zero squared gradient. -/
+@[simp] lemma dilatonGradientSq_const (M : CoordinateMetric 3) (φ₀ : ℝ) (x : SpaceTime 3) :
+    dilatonGradientSq M (fun _ => φ₀) x = 0 := by
+  simp [dilatonGradientSq, SpaceTime.deriv_const_at]
+
+/-- Einstein-frame gravity term `|φ| √(-det g) R_E` written with the base inverse metric, where
+`R_E` is the Einstein-frame Ricci tensor. -/
+noncomputable def einsteinFrameGravityTerm (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) (R4 : ℝT[3, .down, .down]) : ℝ :=
+  |φ x| * Real.sqrt (-(M.gMatrix x).det) * scalar4DAt M x R4
+
+/-- Einstein-frame dilaton kinetic term `(3/2) √(-det g) |∂φ|² / |φ|` in base-metric
+variables. -/
+noncomputable def einsteinFrameDilatonKineticTerm (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) : ℝ :=
+  (3 / 2) * Real.sqrt (-(M.gMatrix x).det) * dilatonGradientSq M φ x / |φ x|
+
+/-- Einstein-frame Maxwell term `¼ |φ|³ √(-det g) F_{μν}F^{μν}` in base-metric variables. -/
+noncomputable def einsteinFrameMaxwellTerm (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) (F : ℝT[3, .down, .down]) : ℝ :=
+  (1 / 4) * |φ x| ^ 3 * Real.sqrt (-(M.gMatrix x).det) * maxwellFieldInvariantAt M x F
+
+/-- Einstein-frame reduced action density including the dilaton kinetic and gradient terms:
+`√(-det g)(|φ| R_E - (3/2) |∂φ|² / |φ| - ¼ |φ|³ F_{μν}F^{μν})`. -/
+noncomputable def einsteinFrameActionDensity (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) : ℝ :=
+  einsteinFrameGravityTerm M φ x R4 - einsteinFrameDilatonKineticTerm M φ x
+    - einsteinFrameMaxwellTerm M φ x F
+
+/-- The Einstein-frame action density is the gravity term minus the kinetic and Maxwell terms. -/
+lemma einsteinFrameActionDensity_eq_gravity_sub_kinetic_sub_maxwell (M : CoordinateMetric 3)
+    (φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) (R4 : ℝT[3, .down, .down])
+    (F : ℝT[3, .down, .down]) :
+    einsteinFrameActionDensity M φ x R4 F =
+      einsteinFrameGravityTerm M φ x R4 - einsteinFrameDilatonKineticTerm M φ x
+        - einsteinFrameMaxwellTerm M φ x F := rfl
+
+/-- A constant dilaton has zero Einstein-frame dilaton kinetic term. -/
+@[simp] lemma einsteinFrameDilatonKineticTerm_const (M : CoordinateMetric 3) (φ₀ : ℝ)
+    (x : SpaceTime 3) :
+    einsteinFrameDilatonKineticTerm M (fun _ => φ₀) x = 0 := by
+  simp [einsteinFrameDilatonKineticTerm]
+
+/-- At constant dilaton the Einstein-frame action density reduces to the algebraic
+`reducedActionDensity`. -/
+lemma KaluzaKleinData.einsteinFrameActionDensity_const (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
+    einsteinFrameActionDensity D.M (fun _ => D.φ) D.x R4 F =
+      D.reducedActionDensity R4 F := by
+  rw [D.reducedActionDensity_eq_gravity_sub_maxwell, D.reducedGravityTerm_eq_abs_mul_sqrt,
+    D.reducedMaxwellTerm_eq_abs_cube_mul_sqrt]
+  simp only [einsteinFrameActionDensity, einsteinFrameGravityTerm,
+    einsteinFrameDilatonKineticTerm, einsteinFrameMaxwellTerm, dilatonGradientSq_const,
+    KaluzaKleinData.scalar4D_eq_at, maxwellFieldInvariant_eq_at]
+  ring
 
 end KaluzaKlein
 
