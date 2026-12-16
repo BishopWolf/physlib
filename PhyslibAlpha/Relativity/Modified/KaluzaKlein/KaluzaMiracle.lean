@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
+public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.GaugeTransform
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -30,20 +31,30 @@ The reduction is carried out algebraically: the horizontal and fifth-dimensional
 `D.ricci5DHorizontal` and `D.ricci44` are defined directly by the stated component formulas rather
 than derived from a five-dimensional coordinate curvature operator, so
 `KaluzaKleinData.kaluza_miracle` certifies the agreement of the postulated components with the 4D
-Einstein–Maxwell scalar.
+Einstein–Maxwell scalar. A potential-generated Maxwell field inherits gauge invariance in the
+Maxwell invariant and stress-energy, and the trace of the 4D Einstein–Maxwell equation forces the
+4D Ricci scalar to vanish while the 5D scalar curvature equals `-R^{(5)}_{44}`.
 
 ## ii. Key results
 
 - `maxwellFieldInvariant`, `maxwellStressEnergy`, `maxwellStressEnergy_trace_zero` : 4D Maxwell
   invariant, stress-energy tensor, and tracelessness on `CoordinateMetric 3`.
-- `KaluzaKleinData.ricci44`, `KaluzaKleinData.ricci5DHorizontal`, `KaluzaKleinData.scalar5D`,
-  `KaluzaKleinData.kaluza_miracle` : Kaluza miracle scalar reduction on `KaluzaKleinData`.
+- `KaluzaKleinData.ricci44`, `KaluzaKleinData.ricci5DHorizontal`,
+  `KaluzaKleinData.ricci5DHorizontal_contraction`, `KaluzaKleinData.scalar4D`,
+  `KaluzaKleinData.scalar5D`, `KaluzaKleinData.kaluza_miracle` : Kaluza miracle scalar
+  reduction on `KaluzaKleinData`.
 - `KaluzaKleinData.einstein4D_eq_zero_iff` : equivalence of 5D vacuum and 4D Einstein–Maxwell
   equations.
+- `maxwellFieldInvariant_gaugeShift`, `maxwellStressEnergy_gaugeShift` : gauge invariance of the
+  Maxwell invariant and stress-energy for a potential-generated field strength.
+- `KaluzaKleinData.scalar4D_eq_zero_of_einstein4D`,
+  `KaluzaKleinData.scalar5D_eq_neg_ricci44_of_einstein4D` : vanishing 4D Ricci scalar and the 5D
+  curvature identity `R^{(5)} = -R^{(5)}_{44}` from the 4D vacuum equations.
 
 ## iii. Table of contents
 
 - A. Five-dimensional curvature reduction and Maxwell stress-energy
+- B. Gauge invariance and traced vacuum equations
 
 ## iv. References
 
@@ -98,7 +109,8 @@ lemma maxwellQuadratic_trace (D : KaluzaKleinData) (F : ℝT[3, .down, .down]) :
     (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
       D.M.ginvComp D.x a b *
         (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d])) =
+          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+            (Tensor.basis _).repr F ![b, d])) =
       maxwellFieldInvariant D F := by
   simp only [maxwellFieldInvariant]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
@@ -107,6 +119,32 @@ lemma maxwellQuadratic_trace (D : KaluzaKleinData) (F : ℝT[3, .down, .down]) :
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun d _ => ?_
   ring
+
+/-- Contraction of the quadratic Maxwell field combination against the inverse metric gives half
+the Maxwell invariant. -/
+lemma maxwellFieldContraction_eq (D : KaluzaKleinData) (F : ℝT[3, .down, .down]) :
+    (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+      D.M.ginvComp D.x a b *
+        ((1 / 2) * ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
+          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+            (Tensor.basis _).repr F ![b, d])) =
+      (1 / 2) * maxwellFieldInvariant D F := by
+  calc (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+        D.M.ginvComp D.x a b *
+          ((1 / 2) * ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
+            D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+              (Tensor.basis _).repr F ![b, d]))
+      = (1 / 2) * (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+        D.M.ginvComp D.x a b *
+          (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
+            D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+              (Tensor.basis _).repr F ![b, d])) := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        ring
+    _ = (1 / 2) * maxwellFieldInvariant D F := by rw [maxwellQuadratic_trace]
 
 /-- The 4D Maxwell stress-energy tensor is traceless in four spacetime dimensions. -/
 lemma maxwellStressEnergy_trace_zero (D : KaluzaKleinData) (F : ℝT[3, .down, .down])
@@ -117,7 +155,8 @@ lemma maxwellStressEnergy_trace_zero (D : KaluzaKleinData) (F : ℝT[3, .down, .
   have h1 : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
       D.M.ginvComp D.x a b *
         (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d])) =
+          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+            (Tensor.basis _).repr F ![b, d])) =
       maxwellFieldInvariant D F :=
     maxwellQuadratic_trace D F
   have h2 : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
@@ -148,6 +187,12 @@ noncomputable def KaluzaKleinData.ricci44 (D : KaluzaKleinData)
     (F : ℝT[3, .down, .down]) : ℝ :=
   (1 / 4) * maxwellFieldInvariant D F
 
+/-- Four-dimensional Ricci scalar `R^{(4)} = g^{ab} R^{(4)}_{ab}` of the base metric. -/
+noncomputable def KaluzaKleinData.scalar4D (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) : ℝ :=
+  ∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+    D.M.ginvComp D.x a b * (Tensor.basis _).repr R4 ![a, b]
+
 /-- Horizontal four-dimensional Kaluza–Klein Ricci tensor
 `R^{(5)}_{ab} = R^{(4)}_{ab} - ½ g^{cd} F_{ac} F_{bd}` in the unit-dilaton (`φ = 1`)
 compactification. -/
@@ -158,8 +203,9 @@ noncomputable def KaluzaKleinData.ricci5DHorizontal (D : KaluzaKleinData)
     ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
       D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d]
 
-/-- Five-dimensional Kaluza–Klein scalar curvature `R^{(5)} = g^{ab} R^{(5)}_{ab} + R^{(5)}_{44}`
-in the unit-dilaton (`φ = 1`) compactification. -/
+/-- Five-dimensional Kaluza–Klein scalar curvature
+`R^{(5)} = g^{ab} R^{(5)}_{ab} + R^{(5)}_{44}` in the unit-dilaton (`φ = 1`)
+compactification. -/
 noncomputable def KaluzaKleinData.scalar5D (D : KaluzaKleinData)
     (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) : ℝ :=
   (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
@@ -170,32 +216,33 @@ the 4D Einstein–Maxwell Lagrangian `R^{(4)} - ¼ F_{ab} F^{ab}`. -/
 lemma KaluzaKleinData.kaluza_miracle (D : KaluzaKleinData)
     (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
     D.scalar5D R4 F =
-      (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
-        D.M.ginvComp D.x a b * (Tensor.basis _).repr R4 ![a, b]) -
-        (1 / 4) * maxwellFieldInvariant D F := by
-  simp only [KaluzaKleinData.scalar5D, KaluzaKleinData.ricci5DHorizontal,
-    KaluzaKleinData.ricci44, mul_sub, Finset.sum_sub_distrib]
-  have hF : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
-      D.M.ginvComp D.x a b *
-        ((1 / 2) * ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-          D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d])) =
-      (1 / 2) * maxwellFieldInvariant D F := by
-    calc (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
-          D.M.ginvComp D.x a b *
-            ((1 / 2) * ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-              D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d]))
-        = (1 / 2) * (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
-          D.M.ginvComp D.x a b *
-            (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-              D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d])) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun b _ => ?_
-          ring
-      _ = (1 / 2) * maxwellFieldInvariant D F := by rw [maxwellQuadratic_trace]
-  rw [hF]
+      D.scalar4D R4 - (1 / 4) * maxwellFieldInvariant D F := by
+  simp only [KaluzaKleinData.scalar5D, KaluzaKleinData.scalar4D,
+    KaluzaKleinData.ricci5DHorizontal, KaluzaKleinData.ricci44, mul_sub,
+    Finset.sum_sub_distrib]
+  rw [maxwellFieldContraction_eq]
   ring
+
+/-- Contracting the horizontal 5D Ricci tensor with the inverse base metric gives
+`R^{(4)} - ½ F_{ab} F^{ab}`. -/
+lemma KaluzaKleinData.ricci5DHorizontal_contraction (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down]) :
+    (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+      D.M.ginvComp D.x a b * D.ricci5DHorizontal R4 F a b) =
+      D.scalar4D R4 - (1 / 2) * maxwellFieldInvariant D F := by
+  calc (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+        D.M.ginvComp D.x a b * D.ricci5DHorizontal R4 F a b)
+      = (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+          D.M.ginvComp D.x a b * (Tensor.basis _).repr R4 ![a, b]) -
+          (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+            D.M.ginvComp D.x a b *
+              ((1 / 2) * ∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
+                D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] *
+                  (Tensor.basis _).repr F ![b, d])) := by
+        simp only [KaluzaKleinData.ricci5DHorizontal, mul_sub, Finset.sum_sub_distrib]
+    _ = D.scalar4D R4 - (1 / 2) * maxwellFieldInvariant D F := by
+        rw [maxwellFieldContraction_eq]
+        rfl
 
 /-- Vanishing of the 5D horizontal Kaluza–Klein Einstein tensor `G^{(5)}_{ab} = R^{(5)}_{ab} -
 ½ g_{ab} R^{(5)} = 0` is equivalent to the 4D Einstein–Maxwell equation
@@ -206,13 +253,109 @@ lemma KaluzaKleinData.einstein4D_eq_zero_iff (D : KaluzaKleinData)
     D.ricci5DHorizontal R4 F a b -
         (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F = 0 ↔
       (Tensor.basis _).repr R4 ![a, b] -
-          (1 / 2) * D.M.gComp D.x a b *
-            (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
-              D.M.ginvComp D.x c d * (Tensor.basis _).repr R4 ![c, d]) =
+          (1 / 2) * D.M.gComp D.x a b * D.scalar4D R4 =
         (1 / 2) * maxwellStressEnergy D F a b := by
   rw [D.kaluza_miracle]
-  simp only [KaluzaKleinData.ricci5DHorizontal, maxwellStressEnergy]
+  simp only [KaluzaKleinData.ricci5DHorizontal, KaluzaKleinData.scalar4D,
+    maxwellStressEnergy]
   constructor <;> intro h <;> linarith
+
+/-!
+
+## B. Gauge invariance and traced vacuum equations
+
+A potential-generated Maxwell field inherits the gauge invariance of its field strength in the
+Maxwell invariant and stress-energy, while the trace of the 4D Einstein–Maxwell equation forces
+the 4D Ricci scalar to vanish and identifies the 5D scalar curvature with `-R^{(5)}_{44}`.
+
+-/
+
+/-- Gauge invariance of the Maxwell invariant for a potential-generated field strength. -/
+lemma maxwellFieldInvariant_gaugeShift (D : KaluzaKleinData)
+    (A : SpaceTime 3 → Lorentz.Vector 3) (lam : SpaceTime 3 → ℝ) (x : SpaceTime 3)
+    (hA : ∀ a, DifferentiableAt ℝ (fun y => A y a) x)
+    (hlam : ContDiffAt ℝ 2 lam x) :
+    maxwellFieldInvariant D (maxwellFieldTensor (gaugePotentialShift A lam) x) =
+      maxwellFieldInvariant D (maxwellFieldTensor A x) := by
+  rw [maxwellFieldTensor_gaugeShift A lam x hA hlam]
+
+/-- Gauge invariance of the Maxwell stress-energy for a potential-generated field strength. -/
+lemma maxwellStressEnergy_gaugeShift (D : KaluzaKleinData)
+    (A : SpaceTime 3 → Lorentz.Vector 3) (lam : SpaceTime 3 → ℝ) (x : SpaceTime 3)
+    (hA : ∀ a, DifferentiableAt ℝ (fun y => A y a) x)
+    (hlam : ContDiffAt ℝ 2 lam x) (a b : Fin 1 ⊕ Fin 3) :
+    maxwellStressEnergy D (maxwellFieldTensor (gaugePotentialShift A lam) x) a b =
+      maxwellStressEnergy D (maxwellFieldTensor A x) a b := by
+  rw [maxwellFieldTensor_gaugeShift A lam x hA hlam]
+
+/-- The trace of the horizontal 5D vacuum Einstein equation forces the 4D Ricci scalar to vanish. -/
+lemma KaluzaKleinData.scalar4D_eq_zero_of_einstein4D (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down])
+    (hx : D.x ∈ D.M.domain)
+    (h : ∀ a b : Fin 1 ⊕ Fin 3,
+      D.ricci5DHorizontal R4 F a b -
+        (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F = 0) :
+    D.scalar4D R4 = 0 := by
+  have hcontr : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+      D.M.ginvComp D.x a b *
+        (D.ricci5DHorizontal R4 F a b -
+          (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F)) = 0 := by
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
+    rw [h a b, mul_zero]
+  have htrace : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+      D.M.ginvComp D.x a b *
+        ((1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F)) =
+      2 * D.scalar5D R4 F := by
+    calc (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+          D.M.ginvComp D.x a b *
+            ((1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F))
+        = (1 / 2 * D.scalar5D R4 F) *
+            (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+              D.M.ginvComp D.x a b * D.M.gComp D.x a b) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          ring
+      _ = 2 * D.scalar5D R4 F := by
+          rw [D.M.sum_ginvComp_mul_gComp hx]
+          ring
+  have hL : (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+      D.M.ginvComp D.x a b *
+        (D.ricci5DHorizontal R4 F a b -
+          (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F)) =
+      D.scalar4D R4 - (1 / 2) * maxwellFieldInvariant D F -
+        2 * D.scalar5D R4 F := by
+    calc (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+          D.M.ginvComp D.x a b *
+            (D.ricci5DHorizontal R4 F a b -
+              (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F))
+        = (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+            D.M.ginvComp D.x a b * D.ricci5DHorizontal R4 F a b) -
+            (∑ a : Fin 1 ⊕ Fin 3, ∑ b : Fin 1 ⊕ Fin 3,
+              D.M.ginvComp D.x a b *
+                ((1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F)) := by
+          simp only [mul_sub, Finset.sum_sub_distrib]
+      _ = (D.scalar4D R4 - (1 / 2) * maxwellFieldInvariant D F) -
+            2 * D.scalar5D R4 F := by
+          rw [D.ricci5DHorizontal_contraction, htrace]
+  rw [hL] at hcontr
+  rw [D.kaluza_miracle] at hcontr
+  linarith
+
+/-- Under the horizontal 5D vacuum Einstein equation the 5D scalar curvature equals minus the
+fifth-dimensional Ricci component, `R^{(5)} = -R^{(5)}_{44}`. -/
+lemma KaluzaKleinData.scalar5D_eq_neg_ricci44_of_einstein4D (D : KaluzaKleinData)
+    (R4 : ℝT[3, .down, .down]) (F : ℝT[3, .down, .down])
+    (hx : D.x ∈ D.M.domain)
+    (h : ∀ a b : Fin 1 ⊕ Fin 3,
+      D.ricci5DHorizontal R4 F a b -
+        (1 / 2) * D.M.gComp D.x a b * D.scalar5D R4 F = 0) :
+    D.scalar5D R4 F = -D.ricci44 F := by
+  have h0 := D.scalar4D_eq_zero_of_einstein4D R4 F hx h
+  rw [D.kaluza_miracle, h0]
+  simp only [KaluzaKleinData.ricci44]
+  ring
 
 end KaluzaKlein
 
