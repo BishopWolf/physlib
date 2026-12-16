@@ -888,6 +888,7 @@ public import PhyslibAlpha.Relativity.General.InitialData.SobolevInitialData
 public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy3D
+public import PhyslibAlpha.Relativity.General.ManifoldInterface
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
