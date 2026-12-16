@@ -46,12 +46,17 @@ respect to a nonvanishing dilaton gives the algebraic dilaton field equation
 `R^{(4)} = ¾ φ² F_{ab}F^{ab}`. Including spacetime variation of the dilaton, the gradient squared
 `|∂φ|²` and the Einstein-frame dilaton kinetic term `(3/2) √(-det g) |∂φ|² / |φ|` are added to
 the field-level reduced action; their gradient terms vanish for a constant dilaton and recover
-the algebraic action density.
+the algebraic action density. Because the field-level action density is independent of the
+compactification radius and even under negation of the dilaton field, it is invariant under the
+T-duality involution at fixed four-dimensional fields, up to the dilaton gradient sign.
 
 ## ii. Key results
 
 - `maxwellFieldInvariant`, `maxwellStressEnergy`, `maxwellStressEnergy_trace_zero` : 4D Maxwell
-  invariant, stress-energy tensor, and tracelessness on `CoordinateMetric 3`.
+  invariant, stress-energy components, and tracelessness on `CoordinateMetric 3`.
+- `maxwellStressEnergyTensor`, `maxwellStressEnergyTensor_basis_repr_apply`,
+  `maxwellStressEnergyTensor_gaugeShift` : the Maxwell stress-energy as a covariant real Lorentz
+  tensor and its gauge invariance.
 - `KaluzaKleinData.ricci44`, `KaluzaKleinData.ricci5DHorizontal`,
   `KaluzaKleinData.ricci5DHorizontal_contraction`, `KaluzaKleinData.scalar4D`,
   `KaluzaKleinData.scalar5D`, `KaluzaKleinData.kaluza_miracle` : Kaluza miracle scalar
@@ -87,6 +92,10 @@ the algebraic action density.
 - `einsteinFrameActionDensity`,
   `KaluzaKleinData.einsteinFrameActionDensity_const` : full Einstein-frame action density and
   its constant-dilaton limit.
+- `dilatonGradientSq_neg` : negating the dilaton flips each gradient component while leaving
+  the squared gradient unchanged.
+- `einsteinFrameActionDensity_negDilaton` : invariance of the field-level action density under
+  dilaton negation, the gradient-sign part of T-duality invariance.
 
 ## iii. Table of contents
 
@@ -95,6 +104,7 @@ the algebraic action density.
 - C. Dilaton-dependent reduced action
 - D. Dilaton field equation
 - E. Dilaton kinetic and gradient terms
+- F. T-duality invariance of the action density
 
 ## iv. References
 
@@ -143,6 +153,19 @@ noncomputable def maxwellStressEnergy (D : KaluzaKleinData)
   (∑ c : Fin 1 ⊕ Fin 3, ∑ d : Fin 1 ⊕ Fin 3,
       D.M.ginvComp D.x c d * (Tensor.basis _).repr F ![a, c] * (Tensor.basis _).repr F ![b, d])
     - (1 / 4) * D.M.gComp D.x a b * maxwellFieldInvariant D F
+
+/-- 4D Maxwell stress-energy as a covariant `(0, 2)` real Lorentz tensor. -/
+noncomputable def maxwellStressEnergyTensor (D : KaluzaKleinData)
+    (F : ℝT[3, .down, .down]) : ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp (maxwellStressEnergy D F)
+
+/-- Standard-basis components of `maxwellStressEnergyTensor` are `maxwellStressEnergy`. -/
+@[simp] lemma maxwellStressEnergyTensor_basis_repr_apply (D : KaluzaKleinData)
+    (F : ℝT[3, .down, .down])
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis _).repr (maxwellStressEnergyTensor D F) b =
+      maxwellStressEnergy D F (b 0) (b 1) := by
+  simp [maxwellStressEnergyTensor]
 
 /-- The metric contraction of the quadratic Maxwell form equals the Maxwell invariant. -/
 lemma maxwellQuadratic_trace (D : KaluzaKleinData) (F : ℝT[3, .down, .down]) :
@@ -326,6 +349,17 @@ lemma maxwellStressEnergy_gaugeShift (D : KaluzaKleinData)
     (hlam : ContDiffAt ℝ 2 lam x) (a b : Fin 1 ⊕ Fin 3) :
     maxwellStressEnergy D (maxwellFieldTensor (gaugePotentialShift A lam) x) a b =
       maxwellStressEnergy D (maxwellFieldTensor A x) a b := by
+  rw [maxwellFieldTensor_gaugeShift A lam x hA hlam]
+
+/-- Gauge invariance of the tensor-valued Maxwell stress-energy for a potential-generated field
+strength. -/
+lemma maxwellStressEnergyTensor_gaugeShift (D : KaluzaKleinData)
+    (A : SpaceTime 3 → Lorentz.Vector 3) (lam : SpaceTime 3 → ℝ) (x : SpaceTime 3)
+    (hA : ∀ a, DifferentiableAt ℝ (fun y => A y a) x)
+    (hlam : ContDiffAt ℝ 2 lam x) :
+    maxwellStressEnergyTensor D (maxwellFieldTensor (gaugePotentialShift A lam) x) =
+      maxwellStressEnergyTensor D (maxwellFieldTensor A x) := by
+  unfold maxwellStressEnergyTensor
   rw [maxwellFieldTensor_gaugeShift A lam x hA hlam]
 
 /-- The trace of the horizontal 5D vacuum Einstein equation forces the 4D Ricci scalar to vanish. -/
@@ -694,6 +728,40 @@ lemma KaluzaKleinData.einsteinFrameActionDensity_const (D : KaluzaKleinData)
     einsteinFrameDilatonKineticTerm, einsteinFrameMaxwellTerm, dilatonGradientSq_const,
     KaluzaKleinData.scalar4D_eq_at, maxwellFieldInvariant_eq_at]
   ring
+
+/-!
+
+## F. T-duality invariance of the action density
+
+T-duality of the compactification circle at fixed dilaton replaces the proper radius by its
+reciprocal while leaving the four-dimensional base metric, dilaton profile, and Maxwell field
+untransformed. The field-level Einstein-frame action density does not depend on the circle
+radius, so it is unchanged by T-duality. It is also even in the dilaton field: negating the
+dilaton reverses every component of its gradient, while the squared gradient and the absolute
+dilaton factors in the action density are unchanged.
+
+-/
+
+/-- Squared dilaton gradient is unchanged when the dilaton field is negated; each component of
+the gradient changes sign. -/
+lemma dilatonGradientSq_neg (M : CoordinateMetric 3) (φ : SpaceTime 3 → ℝ)
+    (x : SpaceTime 3) :
+    dilatonGradientSq M (fun y => -φ y) x = dilatonGradientSq M φ x := by
+  unfold dilatonGradientSq
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  rw [SpaceTime.deriv_neg_at, SpaceTime.deriv_neg_at]
+  ring
+
+/-- The field-level Einstein-frame action density is invariant under negation of the dilaton
+field. -/
+lemma einsteinFrameActionDensity_negDilaton (M : CoordinateMetric 3)
+    (φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) (R4 F : ℝT[3, .down, .down]) :
+    einsteinFrameActionDensity M (fun y => -φ y) x R4 F =
+      einsteinFrameActionDensity M φ x R4 F := by
+  unfold einsteinFrameActionDensity einsteinFrameGravityTerm
+    einsteinFrameDilatonKineticTerm einsteinFrameMaxwellTerm
+  rw [dilatonGradientSq_neg]
+  simp
 
 end KaluzaKlein
 
