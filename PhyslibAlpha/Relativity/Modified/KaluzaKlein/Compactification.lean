@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -30,7 +31,10 @@ exactly when the charge is an integer multiple of `1 / R`, so the Kaluza–Klein
 quantized. For positive dilaton the magnitude of the charge-to-mass ratio of every nonzero mode is
 `φ`, independent of `n` and `R`. A string-like mode wrapping the compact circle `w` times has
 winding mass `m_w = |w| |φ| R` in units where the Regge slope is `α' = 1`, and the product of a
-momentum-mode mass and a winding-mode mass is independent of `φ` and `R`.
+momentum-mode mass and a winding-mode mass is independent of `φ` and `R`. The winding charge
+`q_w = w φ² R` is quantized in integer multiples of `φ² R`, the combined momentum–winding mass is
+`m_{n,w} = √(m_n² + m_w²)`, and T-duality at fixed dilaton exchanges the momentum and winding
+towers.
 
 ## ii. Key results
 
@@ -49,12 +53,22 @@ momentum-mode mass and a winding-mode mass is independent of `φ` and `R`.
   and its mass gap.
 - `KaluzaKleinCircle.modeMass_mul_windingMass` : radius- and dilaton-independent product of
   momentum and winding masses.
+- `KaluzaKleinCircle.windingCharge`, `KaluzaKleinCircle.windingCharge_injective` : quantized
+  winding-charge lattice.
+- `KaluzaKleinCircle.combinedMassSquared`, `KaluzaKleinCircle.combinedMass` : combined
+  momentum–winding mass spectrum.
+- `KaluzaKleinCircle.dualRadius`, `KaluzaKleinCircle.dualCircle`,
+  `KaluzaKleinCircle.dualCircle_dualCircle_radius` : T-dual compactification circle.
+- `KaluzaKleinCircle.dualCircle_modeMass`, `KaluzaKleinCircle.dualCircle_windingMass`,
+  `KaluzaKleinCircle.dualCircle_charge` : T-duality exchange of momentum, winding, and charge.
 
 ## iii. Table of contents
 
 - A. Compact circle geometry
 - B. Momentum modes and charge quantization
 - C. Winding modes
+- D. Winding-charge quantization and combined mass spectrum
+- E. T-duality
 
 ## iv. References
 
@@ -284,6 +298,19 @@ lemma modeMass_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) {n : ℤ}
   · exact abs_pos.mpr (by exact_mod_cast hn)
   · exact C.properRadius_pos hφ
 
+/-- A momentum mode vanishes only for zero quantum number when the dilaton is nonzero. -/
+lemma modeMass_eq_zero_iff (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n : ℤ) :
+    C.modeMass φ n = 0 ↔ n = 0 := by
+  unfold modeMass
+  rw [div_eq_zero_iff]
+  constructor
+  · rintro (h | h)
+    · exact_mod_cast abs_eq_zero.mp h
+    · exact absurd h (C.properRadius_pos hφ).ne'
+  · intro h
+    left
+    simp [h]
+
 /-- The mass spectrum is symmetric under `n ↦ -n`. -/
 lemma modeMass_neg (C : KaluzaKleinCircle) (φ : ℝ) (n : ℤ) :
     C.modeMass φ (-n) = C.modeMass φ n := by
@@ -350,6 +377,19 @@ lemma windingMass_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) {w : �
   unfold windingMass
   exact mul_pos (abs_pos.mpr (by exact_mod_cast hw)) (C.properRadius_pos hφ)
 
+/-- A winding mode vanishes only for zero quantum number when the dilaton is nonzero. -/
+lemma windingMass_eq_zero_iff (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (w : ℤ) :
+    C.windingMass φ w = 0 ↔ w = 0 := by
+  unfold windingMass
+  rw [mul_eq_zero]
+  constructor
+  · rintro (h | h)
+    · exact_mod_cast abs_eq_zero.mp h
+    · exact absurd h (C.properRadius_pos hφ).ne'
+  · intro h
+    left
+    simp [h]
+
 /-- The winding mass spectrum is symmetric under `w ↦ -w`. -/
 lemma windingMass_neg (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) :
     C.windingMass φ (-w) = C.windingMass φ w := by
@@ -373,6 +413,213 @@ lemma modeMass_mul_windingMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 
   unfold modeMass windingMass
   have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
   field_simp [hρ]
+
+/-!
+
+## D. Winding-charge quantization and combined mass spectrum
+
+The winding charge `q_w = w φ² R = w |φ| ρ` is the momentum charge of the T-dual circle at
+fixed dilaton and is quantized in integer multiples of the unit winding charge `φ² R`. A state
+with momentum number `n` and winding number `w` has squared mass `m_{n,w}² = m_n² + m_w²`,
+with combined mass `m_{n,w} = √(m_n² + m_w²)`.
+
+-/
+
+/-- Unit Kaluza–Klein winding charge `φ² R = |φ| ρ`, the spacing of the winding-charge lattice at
+fixed dilaton. -/
+noncomputable def unitWindingCharge (C : KaluzaKleinCircle) (φ : ℝ) : ℝ :=
+  φ ^ 2 * C.radius
+
+/-- The unit winding charge is positive whenever the dilaton does not vanish. -/
+lemma unitWindingCharge_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) :
+    0 < C.unitWindingCharge φ := by
+  unfold unitWindingCharge
+  exact mul_pos (sq_pos_of_ne_zero hφ) C.radius_pos
+
+/-- Kaluza–Klein winding charge `q_w = w φ² R` of a mode with winding number `w` and fixed
+dilaton `φ`. -/
+noncomputable def windingCharge (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) : ℝ :=
+  (w : ℝ) * (φ ^ 2 * C.radius)
+
+/-- Every winding charge is an integer multiple of the unit winding charge. -/
+lemma windingCharge_eq_int_mul_unitWindingCharge (C : KaluzaKleinCircle) (φ : ℝ) (w : ℤ) :
+    C.windingCharge φ w = (w : ℝ) * C.unitWindingCharge φ := by
+  rfl
+
+/-- A winding charge vanishes only for zero winding number when the dilaton is nonzero. -/
+lemma windingCharge_eq_zero_iff (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (w : ℤ) :
+    C.windingCharge φ w = 0 ↔ w = 0 := by
+  unfold windingCharge
+  rw [mul_eq_zero]
+  constructor
+  · rintro (h | h)
+    · exact_mod_cast h
+    · exact absurd h (C.unitWindingCharge_pos hφ).ne'
+  · intro h
+    left
+    simp [h]
+
+/-- The winding-charge lattice is discrete: the winding-charge map is injective. -/
+lemma windingCharge_injective (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) :
+    Function.Injective (C.windingCharge φ) := by
+  intro m n h
+  unfold windingCharge at h
+  have hU : φ ^ 2 * C.radius ≠ 0 := (C.unitWindingCharge_pos hφ).ne'
+  exact_mod_cast mul_right_cancel₀ hU h
+
+/-- Squared four-dimensional mass `m_{n,w}² = m_n² + m_w²` of a Kaluza–Klein state with momentum
+number `n` and winding number `w` in units where the Regge slope is `α' = 1`. -/
+noncomputable def combinedMassSquared (C : KaluzaKleinCircle) (φ : ℝ) (n w : ℤ) : ℝ :=
+  C.modeMass φ n ^ 2 + C.windingMass φ w ^ 2
+
+/-- The squared combined mass is nonnegative. -/
+lemma combinedMassSquared_nonneg (C : KaluzaKleinCircle) (φ : ℝ) (n w : ℤ) :
+    0 ≤ C.combinedMassSquared φ n w :=
+  add_nonneg (sq_nonneg _) (sq_nonneg _)
+
+/-- The combined mass vanishes exactly for zero momentum and winding numbers when the dilaton is
+nonzero. -/
+lemma combinedMassSquared_zero_iff (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n w : ℤ) :
+    C.combinedMassSquared φ n w = 0 ↔ n = 0 ∧ w = 0 := by
+  unfold combinedMassSquared
+  constructor
+  · intro h
+    have hsq := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp h
+    have hmn : C.modeMass φ n = 0 := sq_eq_zero_iff.mp hsq.1
+    have hwn : C.windingMass φ w = 0 := sq_eq_zero_iff.mp hsq.2
+    exact ⟨(C.modeMass_eq_zero_iff hφ n).mp hmn, (C.windingMass_eq_zero_iff hφ w).mp hwn⟩
+  · rintro ⟨rfl, rfl⟩
+    simp [modeMass_zero, windingMass_zero]
+
+/-- Combined four-dimensional mass `m_{n,w} = √(m_n² + m_w²)` of a state with momentum number `n`
+and winding number `w`. -/
+noncomputable def combinedMass (C : KaluzaKleinCircle) (φ : ℝ) (n w : ℤ) : ℝ :=
+  Real.sqrt (C.combinedMassSquared φ n w)
+
+/-- The combined mass is nonnegative. -/
+lemma combinedMass_nonneg (C : KaluzaKleinCircle) (φ : ℝ) (n w : ℤ) :
+    0 ≤ C.combinedMass φ n w :=
+  Real.sqrt_nonneg _
+
+/-- The square of the combined mass is the sum of the squared momentum and winding masses. -/
+lemma combinedMass_sq (C : KaluzaKleinCircle) (φ : ℝ) (n w : ℤ) :
+    C.combinedMass φ n w ^ 2 = C.combinedMassSquared φ n w :=
+  Real.sq_sqrt (C.combinedMassSquared_nonneg φ n w)
+
+/-- The combined mass vanishes exactly for zero momentum and winding numbers when the dilaton is
+nonzero. -/
+lemma combinedMass_zero_iff (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n w : ℤ) :
+    C.combinedMass φ n w = 0 ↔ n = 0 ∧ w = 0 := by
+  rw [combinedMass, Real.sqrt_eq_zero']
+  constructor
+  · intro hle
+    exact (C.combinedMassSquared_zero_iff hφ n w).mp
+      (le_antisymm hle (C.combinedMassSquared_nonneg φ n w))
+  · intro h
+    rw [(C.combinedMassSquared_zero_iff hφ n w).mpr h]
+
+/-- The combined mass is positive whenever at least one of the momentum and winding numbers is
+nonzero and the dilaton is nonzero. -/
+lemma combinedMass_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) {n w : ℤ}
+    (h : n ≠ 0 ∨ w ≠ 0) : 0 < C.combinedMass φ n w := by
+  rw [combinedMass, Real.sqrt_pos]
+  have hne : C.combinedMassSquared φ n w ≠ 0 := by
+    intro h0
+    exact h.elim (fun hn => hn (C.combinedMassSquared_zero_iff hφ n w |>.mp h0).1)
+      (fun hw => hw (C.combinedMassSquared_zero_iff hφ n w |>.mp h0).2)
+  exact lt_of_le_of_ne (C.combinedMassSquared_nonneg φ n w) hne.symm
+
+/-!
+
+## E. T-duality
+
+At fixed nonzero dilaton `φ` the T-dual circle has coordinate radius `1 / (φ² R)` and proper
+radius `1 / ρ`, the reciprocal of the proper radius `ρ = |φ| R`. T-duality exchanges momentum and
+winding modes: the momentum modes of the dual circle are the winding modes of the original
+circle, and the winding charges are the momentum charges of the dual circle.
+
+-/
+
+/-- Coordinate radius `1 / (φ² R)` of the T-dual circle at fixed dilaton `φ`. -/
+noncomputable def dualRadius (C : KaluzaKleinCircle) (φ : ℝ) : ℝ :=
+  1 / (φ ^ 2 * C.radius)
+
+/-- The dual coordinate radius is positive whenever the dilaton is nonzero. -/
+lemma dualRadius_pos (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) :
+    0 < C.dualRadius φ := by
+  unfold dualRadius
+  exact div_pos zero_lt_one (C.unitWindingCharge_pos hφ)
+
+/-- The T-dual compactification circle at fixed dilaton `φ`. -/
+noncomputable def dualCircle (C : KaluzaKleinCircle) (φ : ℝ) (hφ : φ ≠ 0) :
+    KaluzaKleinCircle :=
+  ⟨C.dualRadius φ, C.dualRadius_pos hφ⟩
+
+/-- The radius of the dual circle is the dual radius. -/
+@[simp] lemma dualCircle_radius (C : KaluzaKleinCircle) (φ : ℝ) (hφ : φ ≠ 0) :
+    (C.dualCircle φ hφ).radius = C.dualRadius φ := rfl
+
+/-- The proper radius of the T-dual circle is the reciprocal of the original proper radius. -/
+lemma properRadius_dualCircle (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) :
+    (C.dualCircle φ hφ).properRadius φ = 1 / C.properRadius φ := by
+  rw [properRadius, dualCircle_radius]
+  unfold dualRadius properRadius
+  have hsq : φ ^ 2 = |φ| * |φ| := by
+    rw [← sq_abs]
+    ring
+  rw [hsq]
+  field_simp [abs_ne_zero.mpr hφ, C.radius_pos.ne']
+
+/-- T-duality is involutive on the coordinate radius. -/
+lemma dualCircle_dualCircle_radius (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) :
+    ((C.dualCircle φ hφ).dualCircle φ hφ).radius = C.radius := by
+  rw [dualCircle_radius (C.dualCircle φ hφ) φ hφ]
+  unfold dualRadius
+  rw [dualCircle_radius C φ hφ]
+  unfold dualRadius
+  have hφ2 : φ ^ 2 ≠ 0 := pow_ne_zero 2 hφ
+  have hR : C.radius ≠ 0 := C.radius_pos.ne'
+  field_simp [hφ2, hR]
+
+/-- Momentum modes of the T-dual circle are winding modes of the original circle. -/
+lemma dualCircle_modeMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n : ℤ) :
+    (C.dualCircle φ hφ).modeMass φ n = C.windingMass φ n := by
+  unfold modeMass windingMass
+  rw [C.properRadius_dualCircle hφ]
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  field_simp [hρ]
+
+/-- Winding modes of the T-dual circle are momentum modes of the original circle. -/
+lemma dualCircle_windingMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (w : ℤ) :
+    (C.dualCircle φ hφ).windingMass φ w = C.modeMass φ w := by
+  unfold windingMass modeMass
+  rw [C.properRadius_dualCircle hφ]
+  have hρ : C.properRadius φ ≠ 0 := (C.properRadius_pos hφ).ne'
+  field_simp [hρ]
+
+/-- Momentum charges of the T-dual circle are winding charges of the original circle. -/
+lemma dualCircle_charge (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n : ℤ) :
+    (C.dualCircle φ hφ).charge n = C.windingCharge φ n := by
+  unfold charge windingCharge
+  rw [dualCircle_radius]
+  unfold dualRadius
+  have hφ2 : φ ^ 2 ≠ 0 := pow_ne_zero 2 hφ
+  have hR : C.radius ≠ 0 := C.radius_pos.ne'
+  field_simp [hφ2, hR]
+
+/-- T-duality exchanges the momentum and winding numbers in the combined mass spectrum. -/
+lemma dualCircle_combinedMassSquared (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0)
+    (n w : ℤ) :
+    (C.dualCircle φ hφ).combinedMassSquared φ n w = C.combinedMassSquared φ w n := by
+  unfold combinedMassSquared
+  rw [C.dualCircle_modeMass hφ n, C.dualCircle_windingMass hφ w]
+  ring
+
+/-- T-duality exchanges the momentum and winding numbers in the combined mass. -/
+lemma dualCircle_combinedMass (C : KaluzaKleinCircle) {φ : ℝ} (hφ : φ ≠ 0) (n w : ℤ) :
+    (C.dualCircle φ hφ).combinedMass φ n w = C.combinedMass φ w n := by
+  unfold combinedMass
+  rw [C.dualCircle_combinedMassSquared hφ n w]
 
 end KaluzaKleinCircle
 
