@@ -37,7 +37,7 @@ This module formalises `MONDTheory`, the Newtonian limit (`μ = 1`), the deep-MO
 (`a = √(a₀ g_N)` yielding flat rotation curves with constant `v⁴ = G M a₀`), the contrast with
 Keplerian Newtonian velocities (circular speeds differ between radii `r₁ ≠ r₂`), the bounds and
 asymptotics of the simple (`x / (1 + x)`), exponential (`1 - exp(-x)`), and shared standard
-(`x / √(1 + x²)`) interpolating functions, the explicit simple-MOND acceleration solution,
+(`x / √(1 + x²)`) interpolating functions, the explicit simple-MOND and standard-MOND acceleration solutions,
 rotation-curve relations for general interpolating functions, and the bridge to Physlib's
 classical Newtonian acceleration.
 
@@ -59,6 +59,9 @@ classical Newtonian acceleration.
   functions with their bounds, deep-MOND limits, and high-acceleration Newtonian limits.
 - `MONDTheory.simpleMONDAcceleration`, `MONDTheory.simpleMONDAcceleration_relation` : the explicit
   nonnegative acceleration solving the MOND relation for the simple interpolating function.
+- `MONDTheory.standardMONDAcceleration`, `MONDTheory.standardMONDAcceleration_relation` : the
+  explicit acceleration solving the MOND relation for the shared standard interpolating function,
+  with its Newtonian and deep-MOND bounds and rotation-curve relation.
 - `norm_pairGravityAcceleration_eq_newtonianAcceleration` : agreement with Physlib's classical
   `pairGravityAcceleration`.
 
@@ -69,6 +72,7 @@ classical Newtonian acceleration.
 - C. Interpolating functions
 - D. Simple-MOND acceleration solution
 - E. Bridge to Physlib Newtonian gravity
+- F. Standard-MOND acceleration solution
 
 ## iv. References
 
@@ -462,6 +466,138 @@ lemma norm_pairGravityAcceleration_eq_newtonianAcceleration {d : ℕ}
   rw [abs_of_nonneg hnum]
   have hne0 : ‖source.1.pos t - target.1.pos t‖ ≠ 0 := hr.ne'
   field_simp [hne0]
+
+/-!
+
+## F. Standard-MOND acceleration solution
+
+For the shared standard interpolating function `standardMu (x) = x / √(1 + x²)`, the MOND relation
+`μ(a / a₀) a = g_N` reduces to the quartic `a⁴ = g_N² (a₀² + a²)`, whose nonnegative root is
+`a = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`.
+
+-/
+
+/-- Explicit standard-MOND acceleration solving `standardMu (a / T.a0) * a = g_N`: the
+nonnegative root `√((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
+noncomputable def MONDTheory.standardMONDAcceleration (T : MONDTheory) (gN : ℝ) : ℝ :=
+  Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * T.a0 ^ 2)) / 2)
+
+/-- For any `a₀` and `g_N`, the standard-MOND acceleration is nonnegative. -/
+lemma MONDTheory.standardMONDAcceleration_nonneg (T : MONDTheory) (gN : ℝ) :
+    0 ≤ T.standardMONDAcceleration gN :=
+  Real.sqrt_nonneg _
+
+/-- The square of the standard-MOND acceleration is
+`(g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2`. -/
+lemma MONDTheory.standardMONDAcceleration_sq (T : MONDTheory) (gN : ℝ) :
+    T.standardMONDAcceleration gN ^ 2 =
+      (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * T.a0 ^ 2)) / 2 := by
+  unfold MONDTheory.standardMONDAcceleration
+  rw [Real.sq_sqrt]
+  positivity
+
+/-- The standard-MOND acceleration satisfies the quartic
+`a⁴ = g_N² (a₀² + a²)`. -/
+lemma MONDTheory.standardMONDAcceleration_fourth (T : MONDTheory) (gN : ℝ) :
+    T.standardMONDAcceleration gN ^ 4 =
+      gN ^ 2 * (T.a0 ^ 2 + T.standardMONDAcceleration gN ^ 2) := by
+  have hsq := T.standardMONDAcceleration_sq gN
+  have hroot : Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * T.a0 ^ 2) ^ 2 =
+      gN ^ 4 + 4 * gN ^ 2 * T.a0 ^ 2 := Real.sq_sqrt (by positivity)
+  rw [show T.standardMONDAcceleration gN ^ 4 =
+      (T.standardMONDAcceleration gN ^ 2) ^ 2 by ring, hsq]
+  nlinarith [hroot]
+
+/-- The squared standard-MOND acceleration equals `g_N √(a₀² + a²)`. -/
+lemma MONDTheory.standardMONDAcceleration_sq_eq_mul_sqrt (T : MONDTheory) {gN : ℝ}
+    (hgN : 0 ≤ gN) :
+    T.standardMONDAcceleration gN ^ 2 =
+      gN * Real.sqrt (T.a0 ^ 2 + T.standardMONDAcceleration gN ^ 2) := by
+  have hfourth := T.standardMONDAcceleration_fourth gN
+  have htake : Real.sqrt ((T.standardMONDAcceleration gN ^ 2) ^ 2) =
+      Real.sqrt (gN ^ 2 * (T.a0 ^ 2 + T.standardMONDAcceleration gN ^ 2)) := by
+    rw [show (T.standardMONDAcceleration gN ^ 2) ^ 2 =
+      T.standardMONDAcceleration gN ^ 4 by ring, hfourth]
+  rw [Real.sqrt_sq (sq_nonneg _), Real.sqrt_mul (sq_nonneg gN), Real.sqrt_sq hgN] at htake
+  exact htake
+
+/-- The standard-MOND acceleration satisfies the MOND relation with the shared standard
+interpolating function for positive `a₀` and nonnegative Newtonian acceleration. -/
+lemma MONDTheory.standardMONDAcceleration_relation (T : MONDTheory) (ha0 : 0 < T.a0)
+    {gN : ℝ} (hgN : 0 ≤ gN) :
+    T.Relation standardMu (T.standardMONDAcceleration gN) gN := by
+  set g := T.standardMONDAcceleration gN
+  have hsq := T.standardMONDAcceleration_sq_eq_mul_sqrt (gN := gN) hgN
+  have hsqrtpos : 0 < Real.sqrt (T.a0 ^ 2 + g ^ 2) := by
+    apply Real.sqrt_pos.mpr
+    have : 0 < T.a0 ^ 2 := by positivity
+    nlinarith [sq_nonneg g]
+  have hmu : standardMu (g / T.a0) * g =
+      g ^ 2 / Real.sqrt (T.a0 ^ 2 + g ^ 2) := by
+    have hrewrite : (1 : ℝ) + (g / T.a0) ^ 2 = (T.a0 ^ 2 + g ^ 2) / T.a0 ^ 2 := by
+      field_simp [ha0.ne']
+    have hsqrt : Real.sqrt (1 + (g / T.a0) ^ 2) =
+        Real.sqrt (T.a0 ^ 2 + g ^ 2) / T.a0 := by
+      rw [hrewrite, Real.sqrt_div (by positivity : 0 ≤ T.a0 ^ 2 + g ^ 2),
+        Real.sqrt_sq ha0.le]
+    simp only [standardMu]
+    rw [hsqrt]
+    field_simp [ha0.ne', hsqrtpos.ne']
+  calc
+    standardMu (g / T.a0) * g = g ^ 2 / Real.sqrt (T.a0 ^ 2 + g ^ 2) := hmu
+    _ = gN := by
+      rw [div_eq_iff hsqrtpos.ne']
+      exact hsq
+
+/-- For positive `a₀` and `g_N`, the standard-MOND acceleration is positive. -/
+lemma MONDTheory.standardMONDAcceleration_pos (T : MONDTheory) (ha0 : 0 < T.a0) {gN : ℝ}
+    (hgN : 0 < gN) : 0 < T.standardMONDAcceleration gN := by
+  rcases lt_or_eq_of_le (T.standardMONDAcceleration_nonneg gN) with h | h
+  · exact h
+  · exfalso
+    have hrel := T.standardMONDAcceleration_relation ha0 hgN.le
+    rw [← h] at hrel
+    simp only [MONDTheory.Relation, zero_div, standardMu_zero, zero_mul] at hrel
+    linarith
+
+/-- The standard-MOND acceleration is at least the Newtonian acceleration. -/
+lemma MONDTheory.standardMONDAcceleration_ge_newtonian (T : MONDTheory) (ha0 : 0 < T.a0)
+    {gN : ℝ} (hgN : 0 ≤ gN) : gN ≤ T.standardMONDAcceleration gN := by
+  rcases eq_or_lt_of_le hgN with h | h
+  · rw [← h]
+    simp [MONDTheory.standardMONDAcceleration]
+  · have hgpos := T.standardMONDAcceleration_pos ha0 h
+    have hrel := T.standardMONDAcceleration_relation ha0 hgN
+    have hmu := (standardMu_bounds (div_pos hgpos ha0)).2
+    calc
+      gN = standardMu (T.standardMONDAcceleration gN / T.a0) *
+          T.standardMONDAcceleration gN := hrel.symm
+      _ ≤ T.standardMONDAcceleration gN := by
+        simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
+
+/-- Deep-MOND lower bound for the standard-MOND acceleration: `a₀ g_N ≤ a²`. -/
+lemma MONDTheory.standardMONDAcceleration_deep_bound (T : MONDTheory) (ha0 : 0 ≤ T.a0)
+    {gN : ℝ} (hgN : 0 ≤ gN) : T.a0 * gN ≤ T.standardMONDAcceleration gN ^ 2 := by
+  rw [T.standardMONDAcceleration_sq_eq_mul_sqrt hgN]
+  have hle : T.a0 ≤ Real.sqrt (T.a0 ^ 2 + T.standardMONDAcceleration gN ^ 2) := by
+    rw [Real.le_sqrt ha0 (by positivity)]
+    nlinarith [sq_nonneg (T.standardMONDAcceleration gN)]
+  calc
+    T.a0 * gN = gN * T.a0 := by ring
+    _ ≤ gN * Real.sqrt (T.a0 ^ 2 + T.standardMONDAcceleration gN ^ 2) :=
+        mul_le_mul_of_nonneg_left hle hgN
+
+/-- The standard-MOND circular-speed relation: `v² μ(a / a₀) = G M / r` with
+`a = standardMONDAcceleration (newtonianAcceleration G M r)`. -/
+lemma MONDTheory.standardMOND_rotation_curve (T : MONDTheory) (G : GravitationalConstant)
+    (M r : ℝ) (ha0 : 0 < T.a0) (hGM : 0 ≤ (G : ℝ) * M) (hr : r ≠ 0) :
+    circularSpeedSq (T.standardMONDAcceleration (newtonianAcceleration G M r)) r *
+        standardMu (T.standardMONDAcceleration (newtonianAcceleration G M r) / T.a0) =
+      (G : ℝ) * M / r := by
+  apply T.rotation_curve_relation G M r
+  · exact hr
+  · simpa only [newtonianAcceleration] using
+      T.standardMONDAcceleration_relation ha0 (div_nonneg hGM (sq_nonneg r))
 
 end MOND
 
