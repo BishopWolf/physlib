@@ -94,6 +94,10 @@ structure InitialData where
   /-- Symmetry of the extrinsic-curvature tensor. -/
   Ksymm : {K | μ ν = K | ν μ}ᵀ
 
+-- The generated injectivity and `sizeOf` lemmas simplify through the tensor-valued field, where
+-- `simp` exhausts its recursion budget; they are not useful rewrite rules in this form.
+attribute [nolint simpNF] InitialData.mk.injEq InitialData.mk.sizeOf_spec
+
 namespace InitialData
 
 /-- Spatial component `h^{ij}` of the inverse induced metric. -/

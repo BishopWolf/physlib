@@ -413,7 +413,7 @@ lemma spatialCoordinateMetric_deriv_gComp_inr
     simp [spatialCoordinateMetric, CoordinateMetric.ofComponents_ginvComp]
   · simp [spatialCoordinateMetric, CoordinateMetric.ofComponents_ginvComp]
 
-@[simp] lemma spatialCoordinateMetric_ginvComp_inl_right
+lemma spatialCoordinateMetric_ginvComp_inl_right
     (h : (Fin 3 → ℝ) → ℝT[3, .down, .down])
     (hinv : (Fin 3 → ℝ) → ℝT[3, .up, .up])
     (hgSymm : ∀ x : Fin 3 → ℝ, ∀ i j : Fin 3,
@@ -528,7 +528,7 @@ lemma spatialCoordinateMetric_gComp_contDiffAt
     have hc2 := (hgC2 a b).comp (spatialEmbed x) hproj.contDiffAt
     simpa [Function.comp_def, spatialProj_spatialEmbed] using hc2
 
-@[simp] lemma spatialCoordinateMetric_deriv_gComp_inl_left
+lemma spatialCoordinateMetric_deriv_gComp_inl_left
     (h : (Fin 3 → ℝ) → ℝT[3, .down, .down])
     (hinv : (Fin 3 → ℝ) → ℝT[3, .up, .up])
     (hgSymm : ∀ x : Fin 3 → ℝ, ∀ i j : Fin 3,
@@ -547,7 +547,7 @@ lemma spatialCoordinateMetric_gComp_contDiffAt
     funext y; simp
   rw [hfun, SpaceTime.deriv_const_at]
 
-@[simp] lemma spatialCoordinateMetric_deriv_gComp_inl_right
+lemma spatialCoordinateMetric_deriv_gComp_inl_right
     (h : (Fin 3 → ℝ) → ℝT[3, .down, .down])
     (hinv : (Fin 3 → ℝ) → ℝT[3, .up, .up])
     (hgSymm : ∀ x : Fin 3 → ℝ, ∀ i j : Fin 3,
@@ -566,7 +566,7 @@ lemma spatialCoordinateMetric_gComp_contDiffAt
     funext y; simp
   rw [hfun, SpaceTime.deriv_const_at]
 
-@[simp] lemma spatialCoordinateMetric_deriv_gComp_inl_time
+lemma spatialCoordinateMetric_deriv_gComp_inl_time
     (h : (Fin 3 → ℝ) → ℝT[3, .down, .down])
     (hinv : (Fin 3 → ℝ) → ℝT[3, .up, .up])
     (hgSymm : ∀ x : Fin 3 → ℝ, ∀ i j : Fin 3,
@@ -807,7 +807,7 @@ lemma spatialCoordinateMetric_christoffel_inr_differentiableAt
   have hf : DifferentiableAt ℝ (fun z : SpaceTime 3 =>
       C.christoffel z (Sum.inr a) (Sum.inr b) (Sum.inr c)) (spatialEmbed x) :=
     CoordinateMetric.christoffel_differentiableAt C
-      (by rw [show C.domain = Set.univ from spatialCoordinateMetric_domain h hinv hgSymm hInv]; exact Filter.univ_mem)
+      (by rw [spatialCoordinateMetric_domain h hinv hgSymm hInv]; exact Filter.univ_mem)
       (spatialCoordinateMetric_gComp_contDiffAt h hinv hgSymm hInv x hgC2)
       (Sum.inr a) (Sum.inr b) (Sum.inr c)
   have hcomp : DifferentiableAt ℝ (fun y : SpaceChart =>

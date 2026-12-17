@@ -251,7 +251,8 @@ private lemma pd_linearizedChristoffel_diag (P : MetricPerturbation 3) (x : Spac
   rw [SpaceTime.deriv_congr_nhds j (x := x) hcongr]
   have hdiff : DifferentiableAt ℝ
       (fun y => ∂_ i (fun z => perturbationTrace P.traceReversed z) y) x :=
-    SpaceTime.deriv_differentiableAt i (contDiffAt_perturbationTrace P.traceReversed hP.traceReversed)
+    SpaceTime.deriv_differentiableAt i
+      (contDiffAt_perturbationTrace P.traceReversed hP.traceReversed)
   rw [SpaceTime.deriv_const_mul_at j (-(1 / 2)) (x := x) hdiff]
 
 private lemma linearizedChristoffel_eventuallyEq_traceReversed (P : MetricPerturbation 3)
