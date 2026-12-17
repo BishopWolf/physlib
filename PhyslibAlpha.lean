@@ -870,6 +870,7 @@ public import PhyslibAlpha.Relativity.General.Cauchy.ChartInitialData
 public import PhyslibAlpha.Relativity.General.Cauchy.ChartSlice
 public import PhyslibAlpha.Relativity.General.Cauchy.CovariantDerivTensor2
 public import PhyslibAlpha.Relativity.General.Cauchy.ManifoldSobolev
+public import PhyslibAlpha.Relativity.General.Cauchy.ReducedCauchy
 public import PhyslibAlpha.Relativity.General.Cauchy.SpaceChart
 public import PhyslibAlpha.Relativity.General.Cauchy.SpatialCurvature
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
@@ -917,7 +918,9 @@ public import PhyslibAlpha.Relativity.General.Metrics.Linearized.NewtonianPertur
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.PlaneWave
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TTWave
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TraceReversed
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.WaveGauge
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel

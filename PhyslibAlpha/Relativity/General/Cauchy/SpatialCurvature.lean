@@ -38,6 +38,7 @@ package the curvature as a bundled `RiemannTensor` with all algebraic symmetries
 
 - A. Spatial Christoffel symbols and curvature components
 - B. Embedded spacetime metric and bundled Riemann tensor
+  - B.1. Projection and slice linear maps
 
 ## iv. References
 

@@ -56,6 +56,7 @@ embedding `H¹([0, L]) ↪ L^∞([0, L])`, and the 1D boundary trace estimate.
 - B. 3D-box Sobolev H¹ norm
 - C. Derived 3D spatial curvature and ADM constraint operators
 - D. Solving the nonlinear constraints
+- E. Tensorized Schwarzschild–de Sitter spatial curvature
 
 ## iv. References
 
