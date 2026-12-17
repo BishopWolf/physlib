@@ -871,6 +871,7 @@ public import PhyslibAlpha.Relativity.General.Cauchy.ChartSlice
 public import PhyslibAlpha.Relativity.General.Cauchy.CovariantDerivTensor2
 public import PhyslibAlpha.Relativity.General.Cauchy.ManifoldSobolev
 public import PhyslibAlpha.Relativity.General.Cauchy.SpaceChart
+public import PhyslibAlpha.Relativity.General.Cauchy.SpatialCurvature
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.CovariantRiemann
@@ -887,6 +888,9 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.GeodesicSystem
+public import PhyslibAlpha.Relativity.General.InitialData.AnisotropicSlice
+public import PhyslibAlpha.Relativity.General.InitialData.CauchyInterfaces
+public import PhyslibAlpha.Relativity.General.InitialData.FlatSlice
 public import PhyslibAlpha.Relativity.General.InitialData.MaximalDevelopment
 public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.SobolevInitialData
