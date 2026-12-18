@@ -893,6 +893,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.GeodesicSystem
 public import PhyslibAlpha.Relativity.General.InitialData.AnisotropicSlice
 public import PhyslibAlpha.Relativity.General.InitialData.CauchyInterfaces
+public import PhyslibAlpha.Relativity.General.InitialData.ExplicitDevelopments
 public import PhyslibAlpha.Relativity.General.InitialData.FlatSlice
 public import PhyslibAlpha.Relativity.General.InitialData.GaugeRecovery
 public import PhyslibAlpha.Relativity.General.InitialData.MaximalDevelopment
