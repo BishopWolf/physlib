@@ -894,6 +894,7 @@ public import PhyslibAlpha.Relativity.General.GeodesicSystem
 public import PhyslibAlpha.Relativity.General.InitialData.AnisotropicSlice
 public import PhyslibAlpha.Relativity.General.InitialData.CauchyInterfaces
 public import PhyslibAlpha.Relativity.General.InitialData.FlatSlice
+public import PhyslibAlpha.Relativity.General.InitialData.GaugeRecovery
 public import PhyslibAlpha.Relativity.General.InitialData.MaximalDevelopment
 public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.SobolevInitialData
