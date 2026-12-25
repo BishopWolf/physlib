@@ -969,6 +969,11 @@ public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.MOND.Basic
+public import PhyslibAlpha.Relativity.Modified.MOND.InterpolatingFunctions
+public import PhyslibAlpha.Relativity.Modified.MOND.PointMass
+public import PhyslibAlpha.Relativity.Modified.MOND.SimpleMOND
+public import PhyslibAlpha.Relativity.Modified.MOND.SphericalField
+public import PhyslibAlpha.Relativity.Modified.MOND.StandardMOND
 public import PhyslibAlpha.Relativity.Modified.MondFieldTheory.Basic
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 import Mathlib.Tactic.Linarith
@@ -56,6 +57,7 @@ separate data, related by an explicit hypothesis in the paper.
 
 namespace GeneralRelativity.Modified
 
+open Dimension
 open GeneralRelativity.Modified.Common
 
 /-!
@@ -86,8 +88,8 @@ structure IsAqualSolution (G rho divMuGrad : ℝ) : Prop where
   /-- The field equation residual vanishes. -/
   field_eq : aqualFieldResidual G rho divMuGrad = 0
 
-/-- At unit interpolating function the AQUAL equation is the Poisson equation of Newtonian
-gravity. -/
+/-- The AQUAL residual vanishes exactly when the divergence equals the Newtonian source
+`4 π G ρ`. -/
 lemma aqualFieldResidual_eq_zero_iff (G rho divGrad : ℝ) :
     aqualFieldResidual G rho divGrad = 0 ↔ divGrad = 4 * Real.pi * G * rho := by
   simp only [aqualFieldResidual]
@@ -106,8 +108,8 @@ and free functions of the action and field equation.
 the interpolating function of the field equation and the free function of the action. The two
 functions are kept as separate data, as the paper does. -/
 structure MondFieldTheory where
-  /-- The MOND acceleration scale `a0`. -/
-  a0 : ℝ
+  /-- The MOND acceleration scale `a0`, of dimension `L T⁻²`. -/
+  a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ
   /-- Newton's constant `G`. -/
   G : GravitationalConstant
   /-- The interpolating function of the field equation. -/
@@ -119,11 +121,11 @@ structure MondFieldTheory where
 `|grad φ|^2 / a0^2`. -/
 noncomputable def MondFieldTheory.actionDensity (T : MondFieldTheory) (rho phi : ℝ)
     (gradPhi : Fin 3 → ℝ) : ℝ :=
-  aqualActionDensity T.a0 T.G.val T.F rho phi gradPhi
+  aqualActionDensity T.a0.val T.G.val T.F rho phi gradPhi
 
 /-- The AQUAL field equation of a MOND field theory: `div (μ grad φ) = 4 π G ρ`, with the
-divergence supplied. The field equation uses `T.G`; `T.mu` is the interpolating function it is
-written with, and `T.a0` enters through the argument of `μ`. -/
+divergence supplied. The interpolating function and the acceleration scale are data of the
+theory, but the divergence is an input here. -/
 noncomputable def MondFieldTheory.fieldResidual (T : MondFieldTheory) (rho divMuGrad : ℝ) :
     ℝ :=
   aqualFieldResidual T.G.val rho divMuGrad
