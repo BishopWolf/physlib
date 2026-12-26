@@ -60,6 +60,7 @@ derivative is `1 / (2 √y (1 + y)^{3/2})`, both on positive arguments. These id
 
 namespace GeneralRelativity.Modified
 
+open Dimension
 open GeneralRelativity.Modified.Common
 
 /-! ## A. The free function and its derivatives -/
@@ -174,19 +175,21 @@ noncomputable def standardAqualFreeFunctionStructure : AqualFreeFunction where
 /-! ## C. The explicit standard field equation -/
 
 /-- The field-argument identity `F'(φ'² / a₀²) = standardMu (|φ'| / a₀)` for positive `a₀`. -/
-lemma standardAqualFreeFunctionDeriv_fieldArg (a0 phi' : ℝ) (ha0 : 0 < a0) :
-    standardAqualFreeFunctionDeriv (phi' ^ 2 / a0 ^ 2) =
-      standardMu (|phi'| / a0) := by
-  have hsqrtdiv : Real.sqrt (phi' ^ 2 / a0 ^ 2) = |phi'| / a0 := by
+lemma standardAqualFreeFunctionDeriv_fieldArg (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (phi' : ℝ) (ha0 :
+    0 < a0.val) :
+    standardAqualFreeFunctionDeriv (phi' ^ 2 / a0.val ^ 2) =
+      standardMu (|phi'| / a0.val) := by
+  have hsqrtdiv : Real.sqrt (phi' ^ 2 / a0.val ^ 2) = |phi'| / a0.val := by
     rw [Real.sqrt_div (sq_nonneg phi'), Real.sqrt_sq_eq_abs, Real.sqrt_sq ha0.le]
-  have hsq : phi' ^ 2 / a0 ^ 2 = (|phi'| / a0) ^ 2 := by
+  have hsq : phi' ^ 2 / a0.val ^ 2 = (|phi'| / a0.val) ^ 2 := by
     rw [div_pow, sq_abs]
   unfold standardAqualFreeFunctionDeriv standardMu
   rw [hsqrtdiv, hsq]
 
 /-- Stationarity of the one-dimensional AQUAL action with the explicit standard free function is
 the AQUAL field equation. -/
-lemma standardAqualFreeFunction_stationary_iff (a0 G rho phi' phi'' : ℝ) (hG : G ≠ 0) :
+lemma standardAqualFreeFunction_stationary_iff (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (rho phi' phi'' : ℝ) (hG : (G : ℝ) ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi''
         standardAqualFreeFunctionStructure.F' standardAqualFreeFunctionStructure.F'' = 0 ↔
       IsAqualSolution G rho

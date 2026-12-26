@@ -24,6 +24,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # The Euler-Lagrange residual of the AQUAL action
 
+The one-dimensional Euler-Lagrange residual of the AQUAL action and its variational derivation.
+
 ## i. Overview
 
 This module assembles the Euler-Lagrange residual of the AQUAL action in a
@@ -47,11 +49,7 @@ an interval derivative under `C^1` regularity, and the discrete residual of a
 sampled profile is bridged to the continuum residual.  The
 symmetric second difference tends to the second derivative for `C^2` profiles, and the whole-line
 action follows from the interval one under compact support.  The free function carries
-its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.  Finally,
-the standard interpolating function gives an explicit field strength solving the AQUAL
-field equation, and this yields the spherical point-mass field and its enclosed flux. The
-spherical momentum flux is constant off the source, so the point-mass field satisfies the
-homogeneous spherical AQUAL field equation `(1/r²) d/dr (r² μ(g/a₀) g) = 0`.
+its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 
 ## ii. Key results
 
@@ -89,14 +87,6 @@ homogeneous spherical AQUAL field equation `(1/r²) d/dr (r² μ(g/a₀) g) = 0`
 - `hasDerivAt_aqualAction1D_of_hasDerivAt`,
   `hasDerivAt_aqualActionLine_of_support` : the global-derivative and
   compact-support whole-line versions.
-- `aqualStandardAcceleration`, `aqualStandardAcceleration_relation` : the explicit
-  field strength solving `standardMu (g / a0) * g = g_N`, with its square-root form,
-  Newtonian lower bound and deep-MOND bound.
-- `aqualPointMassField`, `aqualPointMassField_relation`,
-  `aqualPointMassField_flux` : the spherical point-mass field and its enclosed
-  AQUAL flux `r² μ(g / a0) g = G M`.
-- `aqualSphericalFieldResidual`, `aqualSphericalFieldResidual_eq_zero` : the
-  radial AQUAL field residual and its vanishing off the point source.
 
 ## iii. Table of contents
 
@@ -110,21 +100,20 @@ homogeneous spherical AQUAL field equation `(1/r²) d/dr (r² μ(g/a₀) g) = 0`
 - H. Differentiation under the interval integral
 - I. The full nonlinear free-function variation
 - J. From the discrete residual to the continuum residual
-- K. The spherical point-mass field
-- L. The spherical field equation off the source
 
 ## iv. References
 
 * J. Bekenstein, M. Milgrom, *Does the missing mass problem signal the breakdown of
-  Newtonian gravity?*, ApJ 286 (1984) 7. [ref: BekensteinMilgrom1984]
+  Newtonian gravity?*, ApJ 286 (1984) 7, Sec. II. [ref: BekensteinMilgrom1984]
 * M. Milgrom, *A modification of the Newtonian dynamics as a possible alternative to
-  the hidden mass hypothesis*, ApJ 270 (1983) 365. [ref: Milgrom1983a]
+  the hidden mass hypothesis*, ApJ 270 (1983) 365, Sec. II. [ref: Milgrom1983a]
 -/
 
 @[expose] public section
 
 namespace GeneralRelativity.Modified
 
+open Dimension
 open GeneralRelativity.Modified.Common
 
 /-! ## A. The free function and the one-dimensional density -/
@@ -140,46 +129,51 @@ structure AqualFreeFunction where
   F' : ℝ → ℝ
   /-- Its second derivative. -/
   F'' : ℝ → ℝ
-  /-- The first derivative is `F'` away from zero. -/
+  /-- The first derivative is `F'` at positive arguments. -/
   hasDeriv : ∀ y : ℝ, 0 < y → HasDerivAt F (F' y) y
-  /-- The second derivative is `F''` away from zero. -/
+  /-- The second derivative is `F''` at positive arguments. -/
   hasDeriv' : ∀ y : ℝ, 0 < y → HasDerivAt F' (F'' y) y
   /-- The interpolating identification `F'(y) = mu (sqrt y)`. -/
   interpolating : ∀ y : ℝ, 0 < y → F' y = standardMu (Real.sqrt y)
 
 /-- The AQUAL action density in a one-dimensional model at a point:
 `-(a0^2 / (8 pi G)) F(phi'^2 / a0^2) - rho phi`. -/
-noncomputable def aqualLagrangianDensity1D (a0 G : ℝ) (F : ℝ → ℝ) (rho phi phi' : ℝ) : ℝ :=
-  -(a0 ^ 2 / (8 * Real.pi * G)) * F (phi' ^ 2 / a0 ^ 2) - rho * phi
+noncomputable def aqualLagrangianDensity1D (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F : ℝ → ℝ) (rho phi phi' : ℝ) : ℝ :=
+  -(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))) * F (phi' ^ 2 / a0.val ^ 2) - rho * phi
 
 /-- The conjugate momentum to the field in the one-dimensional model:
 `-(1 / (4 pi G)) F'(phi'^2 / a0^2) phi'`, which is `-(1 / (4 pi G)) mu (|phi'|/a0) phi'`. -/
-noncomputable def aqualMomentumDensity (a0 G : ℝ) (F' : ℝ → ℝ) (phi' : ℝ → ℝ) : ℝ → ℝ :=
-  fun x => -(1 / (4 * Real.pi * G)) * F' (phi' x ^ 2 / a0 ^ 2) * phi' x
+noncomputable def aqualMomentumDensity (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F' : ℝ → ℝ) (phi' : ℝ → ℝ) : ℝ → ℝ :=
+  fun x => -(1 / (4 * Real.pi * (G : ℝ))) * F' (phi' x ^ 2 / a0.val ^ 2) * phi' x
 
 /-! ## B. The residual and stationarity -/
 
 /-- The one-dimensional divergence `d/dx [mu (|phi'|/a0) phi']`, written through
 `F'` and `F''`. -/
-noncomputable def aqualDivergence1D (a0 : ℝ) (phi' phi'' : ℝ) (F' F'' : ℝ → ℝ) : ℝ :=
-  F' (phi' ^ 2 / a0 ^ 2) * phi'' +
-    F'' (phi' ^ 2 / a0 ^ 2) * (2 * phi' * phi'' / a0 ^ 2) * phi'
+noncomputable def aqualDivergence1D (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (phi' phi'' : ℝ) (F' F'' : ℝ
+    → ℝ) : ℝ :=
+  F' (phi' ^ 2 / a0.val ^ 2) * phi'' +
+    F'' (phi' ^ 2 / a0.val ^ 2) * (2 * phi' * phi'' / a0.val ^ 2) * phi'
 
 /-- The Euler-Lagrange residual `dL/dphi - d/dx (dL/dphi')` in the
 one-dimensional model, assembled from `dL/dphi = -rho` and the derivative of the
 conjugate momentum. -/
-noncomputable def aqualEulerLagrangeResidual (a0 G rho phi' phi'' : ℝ)
+noncomputable def aqualEulerLagrangeResidual (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (rho phi' phi'' : ℝ)
     (F' F'' : ℝ → ℝ) : ℝ :=
-  -rho + aqualDivergence1D a0 phi' phi'' F' F'' / (4 * Real.pi * G)
+  -rho + aqualDivergence1D a0 phi' phi'' F' F'' / (4 * Real.pi * (G : ℝ))
 
 /-- The Euler-Lagrange residual is the AQUAL residual divided by `4 pi G`. -/
-lemma aqualEulerLagrangeResidual_eq (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
-    (hG : G ≠ 0) :
+lemma aqualEulerLagrangeResidual_eq (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant)
+    (rho phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
+    (hG : (G : ℝ) ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi'' F' F'' =
-      (aqualDivergence1D a0 phi' phi'' F' F'' - 4 * Real.pi * G * rho) /
-        (4 * Real.pi * G) := by
+      (aqualDivergence1D a0 phi' phi'' F' F'' - 4 * Real.pi * (G : ℝ) * rho) /
+        (4 * Real.pi * (G : ℝ)) := by
   have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
-  have h4 : 4 * Real.pi * G ≠ 0 :=
+  have h4 : 4 * Real.pi * (G : ℝ) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by norm_num) hpi) hG
   unfold aqualEulerLagrangeResidual
   field_simp
@@ -187,94 +181,97 @@ lemma aqualEulerLagrangeResidual_eq (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ �
 
 /-- Stationarity of the one-dimensional AQUAL action is the MOND field equation,
 with the one-dimensional divergence playing the role of `div (mu grad phi)`. -/
-lemma aqual_euler_lagrange_iff (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
-    (hG : G ≠ 0) :
+lemma aqual_euler_lagrange_iff (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (rho
+    phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
+    (hG : (G : ℝ) ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi'' F' F'' = 0 ↔
       IsAqualSolution G rho (aqualDivergence1D a0 phi' phi'' F' F'') := by
   have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
-  have h4 : 4 * Real.pi * G ≠ 0 :=
+  have h4 : 4 * Real.pi * (G : ℝ) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by norm_num) hpi) hG
   constructor
   · intro h
-    refine IsAqualSolution.mk ?_
-    unfold aqualFieldResidual
-    unfold aqualEulerLagrangeResidual at h
-    have hd : aqualDivergence1D a0 phi' phi'' F' F'' / (4 * Real.pi * G) = rho := by
-      linarith
-    have hm : aqualDivergence1D a0 phi' phi'' F' F'' = rho * (4 * Real.pi * G) :=
-      (div_eq_iff h4).mp hd
-    rw [hm]
-    ring
+    have hd : aqualDivergence1D a0 phi' phi'' F' F'' = 4 * Real.pi * (G : ℝ) * rho := by
+      rw [aqualEulerLagrangeResidual_eq a0 G rho phi' phi'' F' F'' hG, div_eq_zero_iff] at h
+      rcases h with h | h
+      · linarith
+      · exact absurd h h4
+    exact IsAqualSolution.mk ((aqualFieldResidual_eq_zero_iff G rho _).mpr hd)
   · intro h
-    unfold aqualEulerLagrangeResidual
-    have hd : aqualDivergence1D a0 phi' phi'' F' F'' = 4 * Real.pi * G * rho := by
-      have := h.field_eq
-      unfold aqualFieldResidual at this
-      linarith
-    rw [hd]
-    field_simp
-    ring
+    have hd : aqualDivergence1D a0 phi' phi'' F' F'' = 4 * Real.pi * (G : ℝ) * rho :=
+      (aqualFieldResidual_eq_zero_iff G rho _).mp h.field_eq
+    rw [aqualEulerLagrangeResidual_eq a0 G rho phi' phi'' F' F'' hG, hd]
+    simp
 
 /-- With the free function's derivative data, stationarity of the
 one-dimensional AQUAL action is the MOND field equation. -/
-lemma aqualFreeFunction_stationary_iff (A : AqualFreeFunction) (a0 G rho phi' phi'' : ℝ)
-    (hG : G ≠ 0) :
+lemma aqualFreeFunction_stationary_iff (A : AqualFreeFunction) (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
+    (G : GravitationalConstant) (rho phi' phi'' : ℝ)
+    (hG : (G : ℝ) ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi'' A.F' A.F'' = 0 ↔
       IsAqualSolution G rho (aqualDivergence1D a0 phi' phi'' A.F' A.F'') :=
   aqual_euler_lagrange_iff a0 G rho phi' phi'' A.F' A.F'' hG
 
 /-- The partial derivative of the density with respect to the field is `-rho`. -/
-lemma aqualLagrangianDensity1D_deriv_phi (a0 G : ℝ) (F : ℝ → ℝ) (rho phi phi' : ℝ) :
+lemma aqualLagrangianDensity1D_deriv_phi (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F : ℝ → ℝ) (rho phi phi' : ℝ) :
     deriv (fun p : ℝ => aqualLagrangianDensity1D a0 G F rho p phi') phi = -rho := by
   simp [aqualLagrangianDensity1D]
 
 /-- The partial derivative of the density with respect to the field derivative is
 `-(a0^2 / (8 pi G)) F'(phi'^2/a0^2) (2 phi' / a0^2)`. -/
-lemma aqualLagrangianDensity1D_deriv_phi' (a0 G : ℝ) (F F' : ℝ → ℝ) (rho phi phi' : ℝ)
-    (hF : HasDerivAt F (F' (phi' ^ 2 / a0 ^ 2)) (phi' ^ 2 / a0 ^ 2)) :
+lemma aqualLagrangianDensity1D_deriv_phi'
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
+    (G : GravitationalConstant) (F F' : ℝ → ℝ) (rho phi phi' : ℝ)
+    (hF : HasDerivAt F (F' (phi' ^ 2 / a0.val ^ 2)) (phi' ^ 2 / a0.val ^ 2)) :
     deriv (fun q : ℝ => aqualLagrangianDensity1D a0 G F rho phi q) phi' =
-      -(a0 ^ 2 / (8 * Real.pi * G)) * F' (phi' ^ 2 / a0 ^ 2) * (2 * phi' / a0 ^ 2) := by
+      -(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))) * F' (phi' ^ 2 / a0.val ^ 2) *
+        (2 * phi' / a0.val ^ 2) := by
   have hd : deriv (fun q : ℝ => aqualLagrangianDensity1D a0 G F rho phi q) phi'
-      = -(a0 ^ 2 / (8 * Real.pi * G)) * deriv (fun q : ℝ => F (q ^ 2 / a0 ^ 2)) phi' := by
+      = -(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))) *
+          deriv (fun q : ℝ => F (q ^ 2 / a0.val ^ 2)) phi' := by
     simp [aqualLagrangianDensity1D]
-  have hg : DifferentiableAt ℝ (fun q : ℝ => q ^ 2 / a0 ^ 2) phi' := by fun_prop
-  have hcomp : deriv (fun q : ℝ => F (q ^ 2 / a0 ^ 2)) phi'
-      = deriv F (phi' ^ 2 / a0 ^ 2) * deriv (fun q : ℝ => q ^ 2 / a0 ^ 2) phi' := by
+  have hg : DifferentiableAt ℝ (fun q : ℝ => q ^ 2 / a0.val ^ 2) phi' := by fun_prop
+  have hcomp : deriv (fun q : ℝ => F (q ^ 2 / a0.val ^ 2)) phi'
+      = deriv F (phi' ^ 2 / a0.val ^ 2) * deriv (fun q : ℝ => q ^ 2 / a0.val ^ 2) phi' := by
     simpa [Function.comp_def] using deriv_comp phi' hF.differentiableAt hg
-  have hdg : deriv (fun q : ℝ => q ^ 2 / a0 ^ 2) phi' = 2 * phi' / a0 ^ 2 := by simp
+  have hdg : deriv (fun q : ℝ => q ^ 2 / a0.val ^ 2) phi' = 2 * phi' / a0.val ^ 2 := by simp
   rw [hd, hcomp, hF.deriv, hdg]
   ring
 
 /-- The derivative along the slice of the conjugate momentum, in terms of `F'`
 and `F''`. -/
-lemma aqualMomentumDensity_deriv (a0 G : ℝ) (F' F'' : ℝ → ℝ) (φ ψ : ℝ → ℝ) (x : ℝ)
+lemma aqualMomentumDensity_deriv (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F'
+    F'' : ℝ → ℝ) (φ ψ : ℝ → ℝ) (x : ℝ)
     (hφ : HasDerivAt φ (ψ x) x)
-    (hF : HasDerivAt F' (F'' (φ x ^ 2 / a0 ^ 2)) (φ x ^ 2 / a0 ^ 2)) :
+    (hF : HasDerivAt F' (F'' (φ x ^ 2 / a0.val ^ 2)) (φ x ^ 2 / a0.val ^ 2)) :
     deriv (fun y => aqualMomentumDensity a0 G F' φ y) x =
-      -(1 / (4 * Real.pi * G)) *
-        (F'' (φ x ^ 2 / a0 ^ 2) * (2 * φ x * ψ x / a0 ^ 2) * φ x +
-          F' (φ x ^ 2 / a0 ^ 2) * ψ x) := by
+      -(1 / (4 * Real.pi * (G : ℝ))) *
+        (F'' (φ x ^ 2 / a0.val ^ 2) * (2 * φ x * ψ x / a0.val ^ 2) * φ x +
+          F' (φ x ^ 2 / a0.val ^ 2) * ψ x) := by
   have hφdiff : DifferentiableAt ℝ φ x := hφ.differentiableAt
-  have hgdiff : DifferentiableAt ℝ (fun y => φ y ^ 2 / a0 ^ 2) x := by
+  have hgdiff : DifferentiableAt ℝ (fun y => φ y ^ 2 / a0.val ^ 2) x := by
     have h1 : DifferentiableAt ℝ (fun y => φ y ^ 2) x := hφdiff.pow 2
-    exact h1.div_const (a0 ^ 2)
-  have hcomp : deriv (fun y => F' (φ y ^ 2 / a0 ^ 2)) x
-      = F'' (φ x ^ 2 / a0 ^ 2) * deriv (fun y => φ y ^ 2 / a0 ^ 2) x := by
+    exact h1.div_const (a0.val ^ 2)
+  have hcomp : deriv (fun y => F' (φ y ^ 2 / a0.val ^ 2)) x
+      = F'' (φ x ^ 2 / a0.val ^ 2) * deriv (fun y => φ y ^ 2 / a0.val ^ 2) x := by
     have h := deriv_comp x hF.differentiableAt hgdiff
-    simpa [Function.comp_def, hF.deriv] using h
-  have hdg : deriv (fun y => φ y ^ 2 / a0 ^ 2) x = 2 * φ x * ψ x / a0 ^ 2 := by
+    rw [Function.comp_def] at h
+    rw [hF.deriv] at h
+    exact h
+  have hdg : deriv (fun y => φ y ^ 2 / a0.val ^ 2) x = 2 * φ x * ψ x / a0.val ^ 2 := by
     have h2 : deriv (fun y => φ y ^ 2) x = 2 * φ x * ψ x := by
       have h := deriv_comp x (by fun_prop : DifferentiableAt ℝ (fun z : ℝ => z ^ 2) (φ x))
         hφdiff
       simpa [Function.comp_def, hφ.deriv] using h
-    have h := deriv_div_const (c := fun y => φ y ^ 2) (d := a0 ^ 2) (x := x)
+    have h := deriv_div_const (c := fun y => φ y ^ 2) (d := a0.val ^ 2) (x := x)
     rw [h, h2]
   have hf : DifferentiableAt ℝ
-      (fun y => -(1 / (4 * Real.pi * G)) * F' (φ y ^ 2 / a0 ^ 2)) x := by
+      (fun y => -(1 / (4 * Real.pi * (G : ℝ))) * F' (φ y ^ 2 / a0.val ^ 2)) x := by
     have h := hF.differentiableAt.comp x hgdiff
     exact h.const_mul _
   have hfun : (fun y => aqualMomentumDensity a0 G F' φ y)
-      = (fun y => -(1 / (4 * Real.pi * G)) * F' (φ y ^ 2 / a0 ^ 2)) * φ := rfl
+      = (fun y => -(1 / (4 * Real.pi * (G : ℝ))) * F' (φ y ^ 2 / a0.val ^ 2)) * φ := rfl
   rw [hfun, deriv_mul hf hφdiff, deriv_const_mul_field, hcomp, hdg, hφ.deriv]
   ring
 
@@ -288,8 +285,9 @@ open GraphDivergence
 `h`, for the free function `F(s) = s`, whose Euler-Lagrange equation is the
 Poisson equation.  The measure `h` multiplies both the gradient and the source
 term. -/
-noncomputable def discreteAction (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ) : ℝ :=
-  -(1 / (8 * Real.pi * G)) * (∑ e : E, (φ (b e) - φ (a e)) ^ 2 / h)
+noncomputable def discreteAction (a b : E → V) (G : GravitationalConstant) (h : ℝ)
+    (ρ φ : V → ℝ) : ℝ :=
+  -(1 / (8 * Real.pi * (G : ℝ))) * (∑ e : E, (φ (b e) - φ (a e)) ^ 2 / h)
     - h * ∑ x : V, ρ x * φ x
 
 /-- The divergence of a link field: the sum of the incoming links minus the sum
@@ -299,30 +297,34 @@ noncomputable def discreteDivergence (a b : E → V) (d : E → ℝ) (x : V) : �
 
 /-- The link momentum of the discrete model,
 `(phi (b e) - phi (a e)) / (4 pi G h)`. -/
-noncomputable def discreteMomentum (a b : E → V) (G h : ℝ) (φ : V → ℝ) : E → ℝ :=
-  fun e => (φ (b e) - φ (a e)) / (4 * Real.pi * G * h)
+noncomputable def discreteMomentum (a b : E → V) (G : GravitationalConstant) (h : ℝ) (φ : V → ℝ) : E
+    → ℝ :=
+  fun e => (φ (b e) - φ (a e)) / (4 * Real.pi * (G : ℝ) * h)
 
 /-- The discrete Euler-Lagrange residual at a site. -/
-noncomputable def discreteResidual (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ) (x : V) : ℝ :=
+noncomputable def discreteResidual (a b : E → V) (G : GravitationalConstant) (h : ℝ) (ρ φ : V → ℝ)
+    (x : V) : ℝ :=
   discreteDivergence a b (discreteMomentum a b G h φ) x + h * ρ x
 
 /-- The first variation of the discrete action in the direction `v`. -/
-noncomputable def discreteFirstVariation (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ) : ℝ :=
-  -∑ e : E, (1 / (4 * Real.pi * G)) * (φ (b e) - φ (a e)) * (v (b e) - v (a e)) / h
+noncomputable def discreteFirstVariation (a b : E → V) (G : GravitationalConstant) (h : ℝ) (ρ φ v :
+    V → ℝ) : ℝ :=
+  -∑ e : E, (1 / (4 * Real.pi * (G : ℝ))) * (φ (b e) - φ (a e)) * (v (b e) - v (a e)) / h
     - h * ∑ x : V, ρ x * v x
 
 /-- The first variation is minus the site sum of the variation against the
 discrete residual; this is summation by parts followed by collecting terms. -/
-lemma discreteFirstVariation_eq_neg_sum (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ) :
+lemma discreteFirstVariation_eq_neg_sum (a b : E → V) (G : GravitationalConstant) (h : ℝ) (ρ φ v : V
+    → ℝ) :
     discreteFirstVariation a b G h ρ φ v
       = -∑ x : V, v x * discreteResidual a b G h ρ φ x := by
-  have hgrad : (∑ e : E, (1 / (4 * Real.pi * G)) *
+  have hgrad : (∑ e : E, (1 / (4 * Real.pi * (G : ℝ))) *
         (φ (b e) - φ (a e)) * (v (b e) - v (a e)) / h)
-      = (1 / (4 * Real.pi * G)) *
+      = (1 / (4 * Real.pi * (G : ℝ))) *
         (∑ e : E, (φ (b e) - φ (a e)) * (v (b e) - v (a e)) / h) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun e _ => by ring_nf)
-  have hcoef : (1 / (4 * Real.pi * G)) *
+  have hcoef : (1 / (4 * Real.pi * (G : ℝ))) *
         (∑ e : E, (φ (b e) - φ (a e)) * (v (b e) - v (a e)) / h)
       = ∑ e : E, discreteMomentum a b G h φ e * (v (b e) - v (a e)) := by
     rw [Finset.mul_sum]
@@ -342,7 +344,7 @@ lemma discreteFirstVariation_eq_neg_sum (a b : E → V) (G h : ℝ) (ρ φ v : V
 omit [DecidableEq V] in
 /-- The derivative of the discrete action at `phi` in the direction `v` is the
 first variation. -/
-lemma hasDerivAt_discreteAction (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ) :
+lemma hasDerivAt_discreteAction (a b : E → V) (G : GravitationalConstant) (h : ℝ) (ρ φ v : V → ℝ) :
     HasDerivAt (fun ε : ℝ => discreteAction a b G h ρ (φ + ε • v))
       (discreteFirstVariation a b G h ρ φ v) 0 := by
   have hquad : HasDerivAt
@@ -386,7 +388,7 @@ lemma hasDerivAt_discreteAction (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ
     funext ε
     rw [Finset.sum_apply]
   have hfun : (fun ε : ℝ => discreteAction a b G h ρ (φ + ε • v))
-      = fun ε : ℝ => -(1 / (8 * Real.pi * G)) *
+      = fun ε : ℝ => -(1 / (8 * Real.pi * (G : ℝ))) *
           (∑ e : E, ((φ (b e) - φ (a e)) + ε * (v (b e) - v (a e))) ^ 2 / h)
           - h * ∑ x : V, ρ x * (φ x + ε * v x) := by
     funext ε
@@ -399,7 +401,7 @@ lemma hasDerivAt_discreteAction (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ
         ((φ (b e) + ε * v (b e)) - (φ (a e) + ε * v (a e))) ^ 2 / h)
         = ∑ e : E, ((φ (b e) - φ (a e)) + ε * (v (b e) - v (a e))) ^ 2 / h from
       Finset.sum_congr rfl (fun e _ => by rw [hdiff e])]
-  have hmoment := (hquad.const_mul (-(1 / (8 * Real.pi * G)))).sub (hlin.const_mul h)
+  have hmoment := (hquad.const_mul (-(1 / (8 * Real.pi * (G : ℝ))))).sub (hlin.const_mul h)
   rw [hfun]
   convert hmoment using 1
   rw [discreteFirstVariation]
@@ -410,7 +412,8 @@ lemma hasDerivAt_discreteAction (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ
 /-- Stationarity of the discrete action under every variation that vanishes on
 a chosen set `S` of sites (the Dirichlet boundary) is the discrete
 Euler-Lagrange equation at every site outside `S`. -/
-lemma discrete_stationary_iff (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ) (S : Set V) :
+lemma discrete_stationary_iff (a b : E → V) (G : GravitationalConstant) (h : ℝ) (ρ φ : V → ℝ) (S :
+    Set V) :
     (∀ v : V → ℝ, (∀ x ∈ S, v x = 0) →
         discreteFirstVariation a b G h ρ φ v = 0) ↔
       ∀ x : V, x ∉ S → discreteResidual a b G h ρ φ x = 0 := by
@@ -464,15 +467,15 @@ lemma path_divergence_mid (d : Fin 2 → ℝ) :
   simp [discreteDivergence, pathA, pathB, Fin.sum_univ_two]
 
 /-- The first link momentum of the quadratic profile. -/
-lemma path_momentum_zero (G h C : ℝ) :
+lemma path_momentum_zero (G : GravitationalConstant) (h C : ℝ) :
     discreteMomentum pathA pathB G h (quadraticProfile C) 0
-      = C / (4 * Real.pi * G * h) := by
+      = C / (4 * Real.pi * (G : ℝ) * h) := by
   simp [discreteMomentum, pathA, pathB, quadraticProfile]
 
 /-- The second link momentum of the quadratic profile. -/
-lemma path_momentum_one (G h C : ℝ) :
+lemma path_momentum_one (G : GravitationalConstant) (h C : ℝ) :
     discreteMomentum pathA pathB G h (quadraticProfile C) 1
-      = 3 * C / (4 * Real.pi * G * h) := by
+      = 3 * C / (4 * Real.pi * (G : ℝ) * h) := by
   simp [discreteMomentum, pathA, pathB, quadraticProfile]
   ring
 
@@ -480,19 +483,19 @@ lemma path_momentum_one (G h C : ℝ) :
 Euler-Lagrange equation at the middle site for every link length: its grid
 values are exactly the continuum Poisson solution `2 pi G rho x^2` sampled at
 `x = i h`. -/
-lemma quadraticProfile_residual_mid (G h ρ : ℝ) (hG : G ≠ 0) :
+lemma quadraticProfile_residual_mid (G : GravitationalConstant) (h ρ : ℝ) (hG : (G : ℝ) ≠ 0) :
     discreteResidual pathA pathB G h (fun _ : Fin 3 => ρ)
-      (quadraticProfile (2 * Real.pi * G * h ^ 2 * ρ)) 1 = 0 := by
+      (quadraticProfile (2 * Real.pi * (G : ℝ) * h ^ 2 * ρ)) 1 = 0 := by
   simp [discreteResidual, path_divergence_mid, path_momentum_zero, path_momentum_one]
   field_simp
   ring
 
 /-- Consequently the quadratic profile is stationary under every variation that
 vanishes at the two endpoints of the path. -/
-lemma quadraticProfile_stationary (G h ρ : ℝ) (hG : G ≠ 0) :
+lemma quadraticProfile_stationary (G : GravitationalConstant) (h ρ : ℝ) (hG : (G : ℝ) ≠ 0) :
     ∀ v : Fin 3 → ℝ, (∀ x ∈ ({0, 2} : Set (Fin 3)), v x = 0) →
       discreteFirstVariation pathA pathB G h (fun _ : Fin 3 => ρ)
-        (quadraticProfile (2 * Real.pi * G * h ^ 2 * ρ)) v = 0 := by
+        (quadraticProfile (2 * Real.pi * (G : ℝ) * h ^ 2 * ρ)) v = 0 := by
   intro v hv
   rw [discreteFirstVariation_eq_neg_sum]
   have hres := quadraticProfile_residual_mid G h ρ hG
@@ -503,11 +506,11 @@ lemma quadraticProfile_stationary (G h ρ : ℝ) (hG : G ≠ 0) :
 
 /-- The continuum profile has second derivative `4 pi G rho`, the Poisson
 equation sourced by the same density. -/
-lemma quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
-    deriv (deriv (fun y : ℝ => 2 * Real.pi * G * ρ * y ^ 2)) x
-      = 4 * Real.pi * G * ρ := by
-  have h1 : deriv (fun z : ℝ => 2 * Real.pi * G * ρ * z ^ 2)
-      = fun y : ℝ => 4 * Real.pi * G * ρ * y := by
+lemma quadraticProfile_second_deriv (G : GravitationalConstant) (ρ : ℝ) (x : ℝ) :
+    deriv (deriv (fun y : ℝ => 2 * Real.pi * (G : ℝ) * ρ * y ^ 2)) x
+      = 4 * Real.pi * (G : ℝ) * ρ := by
+  have h1 : deriv (fun z : ℝ => 2 * Real.pi * (G : ℝ) * ρ * z ^ 2)
+      = fun y : ℝ => 4 * Real.pi * (G : ℝ) * ρ * y := by
     funext y
     simp; ring
   rw [h1]
@@ -515,25 +518,10 @@ lemma quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
 
 /-! ## E. The continuum integration-by-parts step -/
 
-/-- Integration by parts on an interval when the test function vanishes at both
-endpoints. -/
-lemma aqual_integral_mul_deriv_eq_neg_integral_deriv_mul
-    {u v u' v' : ℝ → ℝ} {a b : ℝ}
-    (hu : ContinuousOn u (Set.uIcc a b)) (hv : ContinuousOn v (Set.uIcc a b))
-    (hu' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt u (u' x) x)
-    (hv' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt v (v' x) x)
-    (hiu : IntervalIntegrable u' MeasureTheory.volume a b) (hiv : IntervalIntegrable v'
-      MeasureTheory.volume a b)
-    (hva : v a = 0) (hvb : v b = 0) :
-    (∫ x in a..b, u x * v' x ∂MeasureTheory.volume) = -∫ x in a..b, u' x
-      * v x ∂MeasureTheory.volume := by
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hu hv hu' hv' hiu hiv,
-    hva, hvb]
-  ring
-
 /-- The first variation of the AQUAL action on an interval, before integration by
 parts: the integral of `-rho v + momentum v'`. -/
-noncomputable def aqualFirstVariationIntegral (a0 G : ℝ) (F' : ℝ → ℝ)
+noncomputable def aqualFirstVariationIntegral (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F' : ℝ → ℝ)
     (ρ φ' v : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ∫ x in a..b, (-ρ x) * v x + aqualMomentumDensity a0 G F' φ' x * deriv v x ∂MeasureTheory.volume
 
@@ -541,7 +529,7 @@ noncomputable def aqualFirstVariationIntegral (a0 G : ℝ) (F' : ℝ → ℝ)
 first variation is the integral of the AQUAL Euler-Lagrange residual against the
 test function. -/
 lemma aqual_first_variation_eq_integral_residual
-    (a0 G : ℝ) (F' ρ φ' v : ℝ → ℝ) (a b : ℝ)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F' ρ φ' v : ℝ → ℝ) (a b : ℝ)
     (hu : ContinuousOn (aqualMomentumDensity a0 G F' φ') (Set.uIcc a b))
     (hv : ContinuousOn v (Set.uIcc a b))
     (hu' : ∀ x ∈ Set.Ioo (min a b) (max a b),
@@ -559,7 +547,9 @@ lemma aqual_first_variation_eq_integral_residual
         (-ρ x - deriv (aqualMomentumDensity a0 G F' φ') x) * v x ∂MeasureTheory.volume := by
   unfold aqualFirstVariationIntegral
   rw [intervalIntegral.integral_add hρv huv]
-  rw [aqual_integral_mul_deriv_eq_neg_integral_deriv_mul hu hv hu' hv' hiu hiv hva hvb]
+  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hu hv hu' hv' hiu hiv,
+    hva, hvb]
+  simp only [mul_zero, zero_sub, neg_zero]
   have hiu_v : IntervalIntegrable
       (fun x => deriv (aqualMomentumDensity a0 G F' φ') x * v x) MeasureTheory.volume a b :=
     hiu.mul_continuousOn hv
@@ -674,20 +664,20 @@ lemma pathN_divergence {n : ℕ} (d : Fin n → ℝ) (i : Fin (n + 1))
   rw [hb, ha]
 
 /-- The link momentum of the quadratic profile on a general path. -/
-lemma pathN_momentum {n : ℕ} (G h C : ℝ) (e : Fin n) :
+lemma pathN_momentum {n : ℕ} (G : GravitationalConstant) (h C : ℝ) (e : Fin n) :
     discreteMomentum (pathNA n) (pathNB n) G h (quadraticProfileN n C) e
-      = C * (2 * (e : ℕ) + 1) / (4 * Real.pi * G * h) := by
+      = C * (2 * (e : ℕ) + 1) / (4 * Real.pi * (G : ℝ) * h) := by
   simp [discreteMomentum, pathNA, pathNB, quadraticProfileN]
   ring
 
 /-- The quadratic profile with `C = 2 pi G h^2 rho` satisfies the discrete
 Euler-Lagrange equation at every interior site of the general path. -/
-lemma quadraticProfileN_residual {n : ℕ} (G h ρ : ℝ) (hG : G ≠ 0)
+lemma quadraticProfileN_residual {n : ℕ} (G : GravitationalConstant) (h ρ : ℝ) (hG : (G : ℝ) ≠ 0)
     (i : Fin (n + 1)) (h0 : i ≠ 0) (hi : i.val < n) :
     discreteResidual (pathNA n) (pathNB n) G h (fun _ => ρ)
-      (quadraticProfileN n (2 * Real.pi * G * h ^ 2 * ρ)) i = 0 := by
+      (quadraticProfileN n (2 * Real.pi * (G : ℝ) * h ^ 2 * ρ)) i = 0 := by
   rw [discreteResidual, pathN_divergence (d := discreteMomentum (pathNA n) (pathNB n) G h
-    (quadraticProfileN n (2 * Real.pi * G * h ^ 2 * ρ))) i h0 hi]
+    (quadraticProfileN n (2 * Real.pi * (G : ℝ) * h ^ 2 * ρ))) i h0 hi]
   simp [pathN_momentum]
   have hi0 : 0 < i.val := Nat.pos_of_ne_zero (fun h => h0 (Fin.ext h))
   have hcast : ((i.val - 1 : ℕ) : ℝ) = (i.val : ℝ) - 1 := by
@@ -699,13 +689,13 @@ lemma quadraticProfileN_residual {n : ℕ} (G h ρ : ℝ) (hG : G ≠ 0)
 
 /-- Along any grid refinement with `i h -> x`, the quadratic grid values tend to
 the continuum Poisson solution `2 pi G rho x^2`. -/
-lemma quadraticProfileN_tendsto (G ρ x : ℝ) {ι : Type*} {l : Filter ι}
+lemma quadraticProfileN_tendsto (G : GravitationalConstant) (ρ x : ℝ) {ι : Type*} {l : Filter ι}
     (h : ι → ℝ) (i : ι → ℕ)
     (hx : Filter.Tendsto (fun k => (i k : ℝ) * h k) l (nhds x)) :
     Filter.Tendsto
-      (fun k => 2 * Real.pi * G * ρ * ((i k : ℝ) * h k) ^ 2)
-      l (nhds (2 * Real.pi * G * ρ * x ^ 2)) := by
-  simpa [mul_assoc] using (hx.pow 2).const_mul (2 * Real.pi * G * ρ)
+      (fun k => 2 * Real.pi * (G : ℝ) * ρ * ((i k : ℝ) * h k) ^ 2)
+      l (nhds (2 * Real.pi * (G : ℝ) * ρ * x ^ 2)) := by
+  simpa [mul_assoc] using (hx.pow 2).const_mul (2 * Real.pi * (G : ℝ) * ρ)
 
 /-! ## H. Differentiation under the interval integral -/
 
@@ -749,34 +739,34 @@ lemma hasDerivAt_integral_quadratic {f0 f1 f2 : ℝ → ℝ} {l u : ℝ}
   exact hpoly
 
 /-- The Poisson-limit AQUAL action on an interval. -/
-noncomputable def aqualPoissonAction (G : ℝ) (ρ φ φ' : ℝ → ℝ) (a b : ℝ) : ℝ :=
-  ∫ x in a..b, -(φ' x) ^ 2 / (8 * Real.pi * G) - ρ x * φ x ∂MeasureTheory.volume
+noncomputable def aqualPoissonAction (G : GravitationalConstant) (ρ φ φ' : ℝ → ℝ) (a b : ℝ) : ℝ :=
+  ∫ x in a..b, -(φ' x) ^ 2 / (8 * Real.pi * (G : ℝ)) - ρ x * φ x ∂MeasureTheory.volume
 
 /-- Its first variation at zero along `phi + epsilon v` and `phi' + epsilon v'`. -/
-noncomputable def aqualPoissonActionVariation (G : ℝ) (ρ _φ φ' v v' : ℝ → ℝ)
+noncomputable def aqualPoissonActionVariation (G : GravitationalConstant) (ρ _φ φ' v v' : ℝ → ℝ)
     (a b : ℝ) : ℝ :=
-  ∫ x in a..b, -(φ' x * v' x) / (4 * Real.pi * G) - ρ x * v x ∂MeasureTheory.volume
+  ∫ x in a..b, -(φ' x * v' x) / (4 * Real.pi * (G : ℝ)) - ρ x * v x ∂MeasureTheory.volume
 
 /-- Differentiation under the integral for the Poisson-limit AQUAL action. -/
 lemma hasDerivAt_aqualPoissonAction
-    (G : ℝ) (ρ φ φ' v v' : ℝ → ℝ) (a b : ℝ)
+    (G : GravitationalConstant) (ρ φ φ' v v' : ℝ → ℝ) (a b : ℝ)
     (h0 : IntervalIntegrable
-      (fun x => -(φ' x) ^ 2 / (8 * Real.pi * G) - ρ x * φ x) MeasureTheory.volume a b)
+      (fun x => -(φ' x) ^ 2 / (8 * Real.pi * (G : ℝ)) - ρ x * φ x) MeasureTheory.volume a b)
     (h1 : IntervalIntegrable
-      (fun x => -(φ' x * v' x) / (4 * Real.pi * G) - ρ x * v x) MeasureTheory.volume a b)
+      (fun x => -(φ' x * v' x) / (4 * Real.pi * (G : ℝ)) - ρ x * v x) MeasureTheory.volume a b)
     (h2 : IntervalIntegrable
-      (fun x => -(v' x) ^ 2 / (8 * Real.pi * G)) MeasureTheory.volume a b) :
+      (fun x => -(v' x) ^ 2 / (8 * Real.pi * (G : ℝ))) MeasureTheory.volume a b) :
     HasDerivAt (fun ε : ℝ => aqualPoissonAction G ρ (φ + ε • v) (φ' + ε • v') a b)
       (aqualPoissonActionVariation G ρ φ φ' v v' a b) 0 := by
   have hquad := hasDerivAt_integral_quadratic
-    (f0 := fun x => -(φ' x) ^ 2 / (8 * Real.pi * G) - ρ x * φ x)
-    (f1 := fun x => -(φ' x * v' x) / (4 * Real.pi * G) - ρ x * v x)
-    (f2 := fun x => -(v' x) ^ 2 / (8 * Real.pi * G)) h0 h1 h2
+    (f0 := fun x => -(φ' x) ^ 2 / (8 * Real.pi * (G : ℝ)) - ρ x * φ x)
+    (f1 := fun x => -(φ' x * v' x) / (4 * Real.pi * (G : ℝ)) - ρ x * v x)
+    (f2 := fun x => -(v' x) ^ 2 / (8 * Real.pi * (G : ℝ))) h0 h1 h2
   rw [show (fun ε : ℝ => aqualPoissonAction G ρ (φ + ε • v) (φ' + ε • v') a b)
       = fun ε : ℝ => ∫ x in a..b,
-          (-(φ' x) ^ 2 / (8 * Real.pi * G) - ρ x * φ x)
-          + ε * (-(φ' x * v' x) / (4 * Real.pi * G) - ρ x * v x)
-          + ε ^ 2 * (-(v' x) ^ 2 / (8 * Real.pi * G)) from by
+          (-(φ' x) ^ 2 / (8 * Real.pi * (G : ℝ)) - ρ x * φ x)
+          + ε * (-(φ' x * v' x) / (4 * Real.pi * (G : ℝ)) - ρ x * v x)
+          + ε ^ 2 * (-(v' x) ^ 2 / (8 * Real.pi * (G : ℝ))) from by
         funext ε
         simp only [aqualPoissonAction, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         exact intervalIntegral.integral_congr (fun x _ => by ring)]
@@ -786,7 +776,8 @@ lemma hasDerivAt_aqualPoissonAction
 
 /-- The one-dimensional AQUAL action on an interval for an arbitrary free
 function, `∫ (-(a0^2/8 pi G) F(phi'^2/a0^2) - rho phi)`. -/
-noncomputable def aqualAction1D (a0 G : ℝ) (F ρ φ φ' : ℝ → ℝ) (a b : ℝ) : ℝ :=
+noncomputable def aqualAction1D (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F ρ
+    φ φ' : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ∫ x in a..b,
     aqualLagrangianDensity1D a0 G F (ρ x) (φ x) (φ' x) ∂MeasureTheory.volume
 
@@ -794,15 +785,16 @@ noncomputable def aqualAction1D (a0 G : ℝ) (F ρ φ φ' : ℝ → ℝ) (a b : 
 density.  The derivative is the source term plus the AQUAL momentum contracted
 with the variation of the field derivative. -/
 lemma aqualLagrangianDensity1D_hasDerivAt_variation
-    (a0 G : ℝ) (F F' : ℝ → ℝ) (ρ φ φ' v v' : ℝ → ℝ) (x : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
-    (hF : HasDerivAt F (F' (φ' x ^ 2 / a0 ^ 2)) (φ' x ^ 2 / a0 ^ 2)) :
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' : ℝ → ℝ) (ρ φ φ' v v' : ℝ
+        → ℝ) (x : ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
+    (hF : HasDerivAt F (F' (φ' x ^ 2 / a0.val ^ 2)) (φ' x ^ 2 / a0.val ^ 2)) :
     HasDerivAt
       (fun ε : ℝ =>
         aqualLagrangianDensity1D a0 G F (ρ x) (φ x + ε * v x) (φ' x + ε * v' x))
       (-ρ x * v x + aqualMomentumDensity a0 G F' φ' x * v' x) 0 := by
-  have harg : HasDerivAt (fun ε : ℝ => (φ' x + ε * v' x) ^ 2 / a0 ^ 2)
-      (2 * φ' x * v' x / a0 ^ 2) 0 := by
+  have harg : HasDerivAt (fun ε : ℝ => (φ' x + ε * v' x) ^ 2 / a0.val ^ 2)
+      (2 * φ' x * v' x / a0.val ^ 2) 0 := by
     have h1 : HasDerivAt (fun ε : ℝ => φ' x + ε * v' x) (v' x) 0 := by
       have h := (hasDerivAt_const (c := φ' x) (x := (0 : ℝ))).add
         ((hasDerivAt_id (𝕜 := ℝ) 0).mul_const (v' x))
@@ -810,10 +802,10 @@ lemma aqualLagrangianDensity1D_hasDerivAt_variation
       · funext ε
         simp
       · ring
-    have h2 := (h1.pow 2).div_const (a0 ^ 2)
+    have h2 := (h1.pow 2).div_const (a0.val ^ 2)
     convert h2 using 1
     ring
-  have hpoint : (φ' x + 0 * v' x) ^ 2 / a0 ^ 2 = (φ' x) ^ 2 / a0 ^ 2 := by ring
+  have hpoint : (φ' x + 0 * v' x) ^ 2 / a0.val ^ 2 = (φ' x) ^ 2 / a0.val ^ 2 := by ring
   have hF0 := hF
   rw [← hpoint] at hF0
   have hFarg := hF0.comp 0 harg
@@ -829,10 +821,10 @@ lemma aqualLagrangianDensity1D_hasDerivAt_variation
   have hdensity : HasDerivAt
       (fun ε : ℝ =>
         aqualLagrangianDensity1D a0 G F (ρ x) (φ x + ε * v x) (φ' x + ε * v' x))
-      (-(a0 ^ 2 / (8 * Real.pi * G)) *
-          (F' (φ' x ^ 2 / a0 ^ 2) * (2 * φ' x * v' x / a0 ^ 2))
+      (-(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))) *
+          (F' (φ' x ^ 2 / a0.val ^ 2) * (2 * φ' x * v' x / a0.val ^ 2))
         - ρ x * v x) 0 := by
-    have hconst := hFarg.const_mul (-(a0 ^ 2 / (8 * Real.pi * G)))
+    have hconst := hFarg.const_mul (-(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))))
     have hsub := hconst.sub hsource
     convert hsub using 1
     · funext ε
@@ -848,17 +840,18 @@ lemma aqualLagrangianDensity1D_hasDerivAt_variation
 needed for differentiating under a whole-line integral, where the derivative is
 required on a neighbourhood of the base parameter. -/
 lemma aqualLagrangianDensity1D_hasDerivAt_variation_at
-    (a0 G : ℝ) (F F' : ℝ → ℝ) (ρ φ φ' v v' : ℝ → ℝ) (x ε₀ : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
-    (hF : HasDerivAt F (F' ((φ' x + ε₀ * v' x) ^ 2 / a0 ^ 2))
-      ((φ' x + ε₀ * v' x) ^ 2 / a0 ^ 2)) :
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' : ℝ → ℝ) (ρ φ φ' v v' : ℝ
+        → ℝ) (x ε₀ : ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
+    (hF : HasDerivAt F (F' ((φ' x + ε₀ * v' x) ^ 2 / a0.val ^ 2))
+      ((φ' x + ε₀ * v' x) ^ 2 / a0.val ^ 2)) :
     HasDerivAt
       (fun ε : ℝ =>
         aqualLagrangianDensity1D a0 G F (ρ x) (φ x + ε * v x) (φ' x + ε * v' x))
       (-ρ x * v x +
         aqualMomentumDensity a0 G F' (fun t => φ' t + ε₀ * v' t) x * v' x) ε₀ := by
-  have harg : HasDerivAt (fun ε : ℝ => (φ' x + ε * v' x) ^ 2 / a0 ^ 2)
-      (2 * (φ' x + ε₀ * v' x) * v' x / a0 ^ 2) ε₀ := by
+  have harg : HasDerivAt (fun ε : ℝ => (φ' x + ε * v' x) ^ 2 / a0.val ^ 2)
+      (2 * (φ' x + ε₀ * v' x) * v' x / a0.val ^ 2) ε₀ := by
     have h1 : HasDerivAt (fun ε : ℝ => φ' x + ε * v' x) (v' x) ε₀ := by
       have h := (hasDerivAt_const (c := φ' x) (x := ε₀)).add
         ((hasDerivAt_id (𝕜 := ℝ) ε₀).mul_const (v' x))
@@ -866,7 +859,7 @@ lemma aqualLagrangianDensity1D_hasDerivAt_variation_at
       · funext ε
         simp
       · ring
-    have h2 := (h1.pow 2).div_const (a0 ^ 2)
+    have h2 := (h1.pow 2).div_const (a0.val ^ 2)
     convert h2 using 1
     ring
   have hFarg := hF.comp ε₀ harg
@@ -882,11 +875,11 @@ lemma aqualLagrangianDensity1D_hasDerivAt_variation_at
   have hdensity : HasDerivAt
       (fun ε : ℝ =>
         aqualLagrangianDensity1D a0 G F (ρ x) (φ x + ε * v x) (φ' x + ε * v' x))
-      (-(a0 ^ 2 / (8 * Real.pi * G)) *
-          (F' ((φ' x + ε₀ * v' x) ^ 2 / a0 ^ 2) *
-            (2 * (φ' x + ε₀ * v' x) * v' x / a0 ^ 2))
+      (-(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))) *
+          (F' ((φ' x + ε₀ * v' x) ^ 2 / a0.val ^ 2) *
+            (2 * (φ' x + ε₀ * v' x) * v' x / a0.val ^ 2))
         - ρ x * v x) ε₀ := by
-    have hconst := hFarg.const_mul (-(a0 ^ 2 / (8 * Real.pi * G)))
+    have hconst := hFarg.const_mul (-(a0.val ^ 2 / (8 * Real.pi * (G : ℝ))))
     have hsub := hconst.sub hsource
     convert hsub using 1
     · funext ε
@@ -903,7 +896,8 @@ uncurried density is `C^1` on a neighbourhood of the parameter times the
 interval, its parameter derivative is continuous, and the pointwise chain rule
 holds on the interval. -/
 lemma hasDerivAt_aqualAction1D
-    (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' ρ φ φ' v : ℝ → ℝ) (a b :
+        ℝ)
     (hcont : ContDiffOn ℝ 1
       (Function.uncurry (fun (ε : ℝ) (t : ℝ) =>
         aqualLagrangianDensity1D a0 G F (ρ t)
@@ -946,8 +940,9 @@ lemma hasDerivAt_aqualAction1D
 /-- The nonlinear interval variation with the free function's derivative data
 discharged, away from zeros of the field derivative. -/
 lemma hasDerivAt_aqualAction1D_freeFunction
-    (A : AqualFreeFunction) (a0 G : ℝ) (ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (A : AqualFreeFunction) (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (ρ φ φ'
+        v : ℝ → ℝ) (a b : ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hne : ∀ t ∈ Set.uIcc a b, φ' t ≠ 0)
     (hcont : ContDiffOn ℝ 1
       (Function.uncurry (fun (ε : ℝ) (t : ℝ) =>
@@ -963,7 +958,7 @@ lemma hasDerivAt_aqualAction1D_freeFunction
       (aqualFirstVariationIntegral a0 G A.F' ρ φ' v a b) 0 := by
   refine hasDerivAt_aqualAction1D a0 G A.F A.F' ρ φ φ' v a b hcont hcont' ?_
   intro t ht
-  have hy : 0 < φ' t ^ 2 / a0 ^ 2 := by
+  have hy : 0 < φ' t ^ 2 / a0.val ^ 2 := by
     apply div_pos
     · simpa [pow_two] using mul_self_pos.mpr (hne t ht)
     · simpa [pow_two] using mul_self_pos.mpr ha0
@@ -973,8 +968,9 @@ lemma hasDerivAt_aqualAction1D_freeFunction
 /-- The nonlinear interval variation with a global derivative for the free
 function, so the field derivative need not be nonzero. -/
 lemma hasDerivAt_aqualAction1D_of_hasDerivAt
-    (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' ρ φ φ' v : ℝ → ℝ) (a b :
+        ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
     (hcont : ContDiffOn ℝ 1
       (Function.uncurry (fun (ε : ℝ) (t : ℝ) =>
@@ -997,7 +993,8 @@ lemma hasDerivAt_aqualAction1D_of_hasDerivAt
 vanishes outside `[a, b]`, the integral over the line is the interval integral,
 so the nonlinear interval theorem applies. -/
 lemma hasDerivAt_aqualActionLine_of_support
-    (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' ρ φ φ' v : ℝ → ℝ) (a b :
+        ℝ)
     (hab : a ≤ b)
     (hsupp : ∀ ε x, x ∉ Set.Icc a b →
       aqualLagrangianDensity1D a0 G F (ρ x)
@@ -1034,12 +1031,14 @@ lemma hasDerivAt_aqualActionLine_of_support
 
 /-- The AQUAL density along a straight-line whole-line variation, with the field
 derivative varied by `v'`. -/
-noncomputable def aqualVariationDensity (a0 G : ℝ) (F ρ φ φ' v v' : ℝ → ℝ)
+noncomputable def aqualVariationDensity (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F ρ φ φ' v v' : ℝ → ℝ)
     (ε x : ℝ) : ℝ :=
   aqualLagrangianDensity1D a0 G F (ρ x) (φ x + ε * v x) (φ' x + ε * v' x)
 
 /-- The parameter derivative of `aqualVariationDensity` at `ε`. -/
-noncomputable def aqualVariationDerivative (a0 G : ℝ) (F' ρ v v' : ℝ → ℝ)
+noncomputable def aqualVariationDerivative (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G :
+    GravitationalConstant) (F' ρ v v' : ℝ → ℝ)
     (φ' : ℝ → ℝ) (ε x : ℝ) : ℝ :=
   -ρ x * v x + aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x * v' x
 
@@ -1048,8 +1047,9 @@ discharged from concrete smoothness of the data.  The density is `C^1` on
 `univ × uIcc a b` because `F`, `ρ`, `φ`, `φ'`, `v` and `deriv v` are, and the
 parameter derivative is continuous because `F'` is. -/
 lemma hasDerivAt_aqualAction1D_of_contDiff
-    (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' ρ φ φ' v : ℝ → ℝ) (a b :
+        ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hF : ContDiff ℝ 2 F)
     (hFderiv : ∀ y : ℝ, HasDerivAt F (F' y) y)
     (hρ : ContDiffOn ℝ 1 ρ (Set.uIcc a b))
@@ -1084,29 +1084,29 @@ lemma hasDerivAt_aqualAction1D_of_contDiff
     have hfst : ContDiffOn ℝ 1 (fun p : ℝ × ℝ => p.1) (Set.univ ×ˢ Set.uIcc a b) :=
       contDiffOn_fst
     have hy : ContDiffOn ℝ 1
-        (fun p : ℝ × ℝ => (φ' p.2 + p.1 * deriv v p.2) ^ 2 / a0 ^ 2)
+        (fun p : ℝ × ℝ => (φ' p.2 + p.1 * deriv v p.2) ^ 2 / a0.val ^ 2)
         (Set.univ ×ˢ Set.uIcc a b) :=
-      ((hφ's.add (hfst.mul hdv)).pow 2).div_const (a0 ^ 2)
+      ((hφ's.add (hfst.mul hdv)).pow 2).div_const (a0.val ^ 2)
     have hFy : ContDiffOn ℝ 1
-        (fun p : ℝ × ℝ => F ((φ' p.2 + p.1 * deriv v p.2) ^ 2 / a0 ^ 2))
+        (fun p : ℝ × ℝ => F ((φ' p.2 + p.1 * deriv v p.2) ^ 2 / a0.val ^ 2))
         (Set.univ ×ˢ Set.uIcc a b) :=
       (hF.contDiffOn.of_le (by norm_num)).comp hy (fun p _ => Set.mem_univ _)
     have hsrc : ContDiffOn ℝ 1
         (fun p : ℝ × ℝ => ρ p.2 * (φ p.2 + p.1 * v p.2)) (Set.univ ×ˢ Set.uIcc a b) :=
       hρs.mul (hφs.add (hfst.mul hvs))
-    exact ((contDiffOn_const (c := (-(a0 ^ 2 / (8 * Real.pi * G))))).mul hFy).sub hsrc
+    exact ((contDiffOn_const (c := (-(a0.val ^ 2 / (8 * Real.pi * (G : ℝ)))))).mul hFy).sub hsrc
   have hcontD : ContinuousOn (aqualVariationDerivative a0 G F' ρ v (deriv v) φ' 0)
       (Set.uIcc a b) := by
     have hφ's : ContDiffOn ℝ 1 (fun t : ℝ => φ' t) (Set.uIcc a b) := hφ'
     have hdv : ContDiffOn ℝ 1 (fun t : ℝ => deriv v t) (Set.uIcc a b) := hv'
-    have hy : ContDiffOn ℝ 1 (fun t : ℝ => φ' t ^ 2 / a0 ^ 2) (Set.uIcc a b) :=
-      (hφ's.pow 2).div_const (a0 ^ 2)
-    have hF'y : ContDiffOn ℝ 1 (fun t : ℝ => F' (φ' t ^ 2 / a0 ^ 2)) (Set.uIcc a b) :=
+    have hy : ContDiffOn ℝ 1 (fun t : ℝ => φ' t ^ 2 / a0.val ^ 2) (Set.uIcc a b) :=
+      (hφ's.pow 2).div_const (a0.val ^ 2)
+    have hF'y : ContDiffOn ℝ 1 (fun t : ℝ => F' (φ' t ^ 2 / a0.val ^ 2)) (Set.uIcc a b) :=
       hF'.contDiffOn.comp hy (fun t _ => Set.mem_univ _)
     have hmom : ContDiffOn ℝ 1 (fun t : ℝ => aqualMomentumDensity a0 G F' φ' t)
         (Set.uIcc a b) := by
       unfold aqualMomentumDensity
-      exact ((contDiffOn_const (c := (-(1 / (4 * Real.pi * G))))).mul hF'y).mul hφ's
+      exact ((contDiffOn_const (c := (-(1 / (4 * Real.pi * (G : ℝ)))))).mul hF'y).mul hφ's
     have hmain : ContinuousOn
         (fun t : ℝ => -ρ t * v t + aqualMomentumDensity a0 G F' φ' t * deriv v t)
         (Set.uIcc a b) :=
@@ -1143,8 +1143,8 @@ an integral over the line: integrability at the base parameter, measurability,
 and an integrable bound for the parameter derivative on a neighbourhood of zero.
 No restriction on the support of the field or the variation is imposed. -/
 lemma hasDerivAt_aqualActionLine_of_dominated
-    (a0 G : ℝ) (F F' ρ φ φ' v v' bound : ℝ → ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F F' ρ φ φ' v v' bound : ℝ → ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
     (hL0_int : MeasureTheory.Integrable
       (aqualVariationDensity a0 G F ρ φ φ' v v' 0) MeasureTheory.volume)
@@ -1178,11 +1178,11 @@ noncomputable def sampledPath (φ : ℝ → ℝ) (h : ℝ) (n : ℕ) : Fin (n + 
 
 /-- The discrete residual of a sampled profile is the negative second difference
 over `4 pi G`, plus the source term. -/
-lemma sampledPath_residual_eq (G h ρ : ℝ) (φ : ℝ → ℝ) {n : ℕ}
+lemma sampledPath_residual_eq (G : GravitationalConstant) (h ρ : ℝ) (φ : ℝ → ℝ) {n : ℕ}
     (i : Fin (n + 1)) (h0 : i ≠ 0) (hi : i.val < n)
-    (hh : h ≠ 0) (hG : G ≠ 0) :
+    (hh : h ≠ 0) (hG : (G : ℝ) ≠ 0) :
     discreteResidual (pathNA n) (pathNB n) G h (fun _ => ρ) (sampledPath φ h n) i
-      = -h * secondDifference φ ((i : ℝ) * h) h / (4 * Real.pi * G) + h * ρ := by
+      = -h * secondDifference φ ((i : ℝ) * h) h / (4 * Real.pi * (G : ℝ)) + h * ρ := by
   rw [discreteResidual, pathN_divergence
     (d := discreteMomentum (pathNA n) (pathNB n) G h (sampledPath φ h n)) i h0 hi]
   have hi0 : 0 < i.val := Nat.pos_of_ne_zero (fun hc => h0 (Fin.ext hc))
@@ -1205,7 +1205,7 @@ lemma sampledPath_residual_eq (G h ρ : ℝ) (φ : ℝ → ℝ) {n : ℕ}
 residual of a sampled profile tends to the negative continuum Poisson residual,
 provided the symmetric second difference tends to the second derivative. -/
 lemma sampledPath_residual_tendsto
-    (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0)
+    (G : GravitationalConstant) (ρ x : ℝ) (φ : ℝ → ℝ) (hG : (G : ℝ) ≠ 0)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
     (hsecond : Filter.Tendsto
@@ -1215,12 +1215,12 @@ lemma sampledPath_residual_tendsto
       (fun k => discreteResidual (pathNA (i k + 1)) (pathNB (i k + 1)) G (h k)
         (fun _ => ρ) (sampledPath φ (h k) (i k + 1))
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k)
-      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * G))) := by
+      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * (G : ℝ)))) := by
   have hform : ∀ k : ι,
       discreteResidual (pathNA (i k + 1)) (pathNB (i k + 1)) G (h k)
         (fun _ => ρ) (sampledPath φ (h k) (i k + 1))
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k
-      = ρ - secondDifference φ ((i k : ℝ) * h k) (h k) / (4 * Real.pi * G) := by
+      = ρ - secondDifference φ ((i k : ℝ) * h k) (h k) / (4 * Real.pi * (G : ℝ)) := by
     intro k
     have hi0 : (⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ : Fin (i k + 1 + 1)) ≠ 0 := by
       intro hc
@@ -1235,8 +1235,8 @@ lemma sampledPath_residual_tendsto
     ring
   simp_rw [hform]
   have hdiv : Filter.Tendsto
-      (fun k => secondDifference φ ((i k : ℝ) * h k) (h k) / (4 * Real.pi * G))
-      l (nhds (deriv (deriv φ) x / (4 * Real.pi * G))) :=
+      (fun k => secondDifference φ ((i k : ℝ) * h k) (h k) / (4 * Real.pi * (G : ℝ)))
+      l (nhds (deriv (deriv φ) x / (4 * Real.pi * (G : ℝ)))) :=
     hsecond.div_const _
   simpa using (tendsto_const_nhds (x := ρ)).sub hdiv
 
@@ -1244,7 +1244,7 @@ lemma sampledPath_residual_tendsto
 the fixed point `x` and the spacing tends to zero, the `C^2` Taylor limit
 discharges the second-difference hypothesis. -/
 lemma sampledPath_residual_tendsto_of_contDiff
-    (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0) (hφ : ContDiff ℝ 2 φ)
+    (G : GravitationalConstant) (ρ x : ℝ) (φ : ℝ → ℝ) (hG : (G : ℝ) ≠ 0) (hφ : ContDiff ℝ 2 φ)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
     (hh0 : Filter.Tendsto h l (nhdsWithin (0 : ℝ) ({0}ᶜ)))
@@ -1253,7 +1253,7 @@ lemma sampledPath_residual_tendsto_of_contDiff
       (fun k => discreteResidual (pathNA (i k + 1)) (pathNB (i k + 1)) G (h k)
         (fun _ => ρ) (sampledPath φ (h k) (i k + 1))
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k)
-      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * G))) := by
+      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * (G : ℝ)))) := by
   apply sampledPath_residual_tendsto G ρ x φ hG h i hpos hh
   have hsd := (secondDifference_tendsto φ hφ x).comp hh0
   simpa [Function.comp_def, hsite] using hsd
@@ -1263,7 +1263,7 @@ hypothesis on the refinement is that the interior site tends to `x` and the
 spacing tends to zero, so the second-difference limit is unconditional for
 `C^2` profiles. -/
 lemma sampledPath_residual_tendsto_of_contDiff_site
-    (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0) (hφ : ContDiff ℝ 2 φ)
+    (G : GravitationalConstant) (ρ x : ℝ) (φ : ℝ → ℝ) (hG : (G : ℝ) ≠ 0) (hφ : ContDiff ℝ 2 φ)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
     (hh0 : Filter.Tendsto h l (nhdsWithin (0 : ℝ) ({0}ᶜ)))
@@ -1272,14 +1272,15 @@ lemma sampledPath_residual_tendsto_of_contDiff_site
       (fun k => discreteResidual (pathNA (i k + 1)) (pathNB (i k + 1)) G (h k)
         (fun _ => ρ) (sampledPath φ (h k) (i k + 1))
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k)
-      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * G))) := by
+      l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * (G : ℝ)))) := by
   apply sampledPath_residual_tendsto G ρ x φ hG h i hpos hh
   exact secondDifference_tendsto_of_tendsto_site φ hφ (fun k => (i k : ℝ) * h k) h hh0 hx
 
 /-- The same convergence, expressed as minus the continuum AQUAL residual in the
 Poisson limit `F' = 1`, `F'' = 0`. -/
 lemma sampledPath_residual_tendsto_continuum
-    (a0 G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (ρ x : ℝ) (φ : ℝ → ℝ) (hG : (G :
+        ℝ) ≠ 0)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
     (hsecond : Filter.Tendsto
@@ -1303,8 +1304,8 @@ the free-function form of `hasDerivAt_aqualAction1D_of_contDiff` with the
 interpolating function's differentiability stated as `ContDiff ℝ 2 F` rather
 than as a separate derivative. -/
 lemma hasDerivAt_aqualAction1D_of_contDiff_deriv
-    (a0 G : ℝ) (F ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hF : ContDiff ℝ 2 F)
     (hρ : ContDiffOn ℝ 1 ρ (Set.uIcc a b))
     (hφ : ContDiffOn ℝ 1 φ (Set.uIcc a b))
@@ -1321,8 +1322,9 @@ lemma hasDerivAt_aqualAction1D_of_contDiff_deriv
 parametric derivative is `deriv F`, and the measurability hypotheses are
 retained as data while the pointwise derivative hypothesis is discharged. -/
 lemma hasDerivAt_aqualActionLine_of_contDiff
-    (a0 G : ℝ) (F ρ φ φ' v v' : ℝ → ℝ) (bound : ℝ → ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (F ρ φ φ' v v' : ℝ → ℝ) (bound :
+        ℝ → ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0)
     (hF : ContDiff ℝ 2 F)
     (hL0_int : MeasureTheory.Integrable
       (aqualVariationDensity a0 G F ρ φ φ' v v' 0) MeasureTheory.volume)
@@ -1347,8 +1349,9 @@ measurable, and `v'` is integrable, then the domination bound
 `|ρ v| + (K/(4π|G|)) (|φ'|+|v'|) |v'|` is integrable and the whole-line
 action is differentiable. -/
 lemma hasDerivAt_aqualActionLine_of_decay
-    (a0 G K : ℝ) (F F' ρ φ φ' v v' : ℝ → ℝ)
-    (hG : G ≠ 0) (ha0 : a0 ≠ 0) (hK : 0 ≤ K)
+    (a0 : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (G : GravitationalConstant) (K : ℝ) (F F' ρ φ φ' v v' : ℝ →
+        ℝ)
+    (hG : (G : ℝ) ≠ 0) (ha0 : a0.val ≠ 0) (hK : 0 ≤ K)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
     (hF'bound : ∀ y : ℝ, ‖F' y‖ ≤ K)
     (hL0_int : MeasureTheory.Integrable
@@ -1367,7 +1370,7 @@ lemma hasDerivAt_aqualActionLine_of_decay
     HasDerivAt
       (fun ε : ℝ => ∫ x, aqualVariationDensity a0 G F ρ φ φ' v v' ε x)
       (∫ x, aqualVariationDerivative a0 G F' ρ v v' φ' 0 x) 0 := by
-  let C : ℝ := K / (4 * Real.pi * |G|)
+  let C : ℝ := K / (4 * Real.pi * |(G : ℝ)|)
   let bound : ℝ → ℝ := fun x =>
     |ρ x| * |v x| + C * (|φ' x| + |v' x|) * |v' x|
   have hbound : ∀ᵐ x ∂MeasureTheory.volume, ∀ ε ∈ Set.Ioo (-1 : ℝ) 1,
@@ -1387,13 +1390,13 @@ lemma hasDerivAt_aqualActionLine_of_decay
     have hmom : |aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x|
         ≤ C * (|φ' x| + |v' x|) := by
       unfold aqualMomentumDensity
-      calc |-(1 / (4 * Real.pi * G)) * F' ((φ' x + ε * v' x) ^ 2 / a0 ^ 2) *
+      calc |-(1 / (4 * Real.pi * (G : ℝ))) * F' ((φ' x + ε * v' x) ^ 2 / a0.val ^ 2) *
             (φ' x + ε * v' x)|
-          = (1 / (4 * Real.pi * |G|)) * |F' ((φ' x + ε * v' x) ^ 2 / a0 ^ 2)| *
+          = (1 / (4 * Real.pi * |(G : ℝ)|)) * |F' ((φ' x + ε * v' x) ^ 2 / a0.val ^ 2)| *
             |φ' x + ε * v' x| := by
             rw [abs_mul, abs_mul, abs_neg, abs_div, abs_one]
             simp [abs_mul]
-        _ ≤ (1 / (4 * Real.pi * |G|)) * K * (|φ' x| + |v' x|) := by
+        _ ≤ (1 / (4 * Real.pi * |(G : ℝ)|)) * K * (|φ' x| + |v' x|) := by
             gcongr
             · exact hF'bound _
         _ = C * (|φ' x| + |v' x|) := by
@@ -1446,186 +1449,5 @@ lemma hasDerivAt_aqualActionLine_of_decay
     exact hterm1.add hterm2
   exact hasDerivAt_aqualActionLine_of_dominated a0 G F F' ρ φ φ' v v' bound
     hG ha0 hF hL0_int hmeas hmeas' hbound hbound_int
-
-/-! ## K. The spherical point-mass field -/
-
-/-- Explicit solution of `standardMu (g / a0) * g = g_N` for the field strength `g`:
-`g = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
-noncomputable def aqualStandardAcceleration (a0 gN : ℝ) : ℝ :=
-  Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2)
-
-/-- The explicit standard-interpolating-function field strength is nonnegative. -/
-lemma aqualStandardAcceleration_nonneg (a0 gN : ℝ) :
-    0 ≤ aqualStandardAcceleration a0 gN :=
-  Real.sqrt_nonneg _
-
-/-- The square of the explicit standard-interpolating-function field strength. -/
-lemma aqualStandardAcceleration_sq (a0 gN : ℝ) :
-    aqualStandardAcceleration a0 gN ^ 2 =
-      (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2 := by
-  unfold aqualStandardAcceleration
-  rw [Real.sq_sqrt]
-  positivity
-
-/-- The explicit field strength satisfies the quartic `g⁴ = g_N² (a₀² + g²)`
-associated with the standard interpolating function. -/
-lemma aqualStandardAcceleration_fourth (a0 gN : ℝ) :
-    aqualStandardAcceleration a0 gN ^ 4 =
-      gN ^ 2 * (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
-  have hsq := aqualStandardAcceleration_sq a0 gN
-  have hroot : Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2) ^ 2 =
-      gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2 := Real.sq_sqrt (by positivity)
-  rw [show aqualStandardAcceleration a0 gN ^ 4 =
-      (aqualStandardAcceleration a0 gN ^ 2) ^ 2 by ring, hsq]
-  nlinarith [hroot]
-
-/-- The squared field strength equals `g_N` times `√(a₀² + g²)`, the square-root
-form of the AQUAL field equation for the standard interpolating function. -/
-lemma aqualStandardAcceleration_sq_eq_mul_sqrt {a0 gN : ℝ} (hgN : 0 ≤ gN) :
-    aqualStandardAcceleration a0 gN ^ 2 =
-      gN * Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
-  have hfourth := aqualStandardAcceleration_fourth a0 gN
-  have htake : Real.sqrt ((aqualStandardAcceleration a0 gN ^ 2) ^ 2) =
-      Real.sqrt (gN ^ 2 * (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2)) := by
-    rw [show (aqualStandardAcceleration a0 gN ^ 2) ^ 2 =
-      aqualStandardAcceleration a0 gN ^ 4 by ring, hfourth]
-  rw [Real.sqrt_sq (sq_nonneg _), Real.sqrt_mul (sq_nonneg gN), Real.sqrt_sq hgN] at htake
-  exact htake
-
-/-- The explicit field strength solves the AQUAL field equation with the standard
-interpolating function: `standardMu (g / a0) * g = g_N`. -/
-lemma aqualStandardAcceleration_relation {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
-    standardMu (aqualStandardAcceleration a0 gN / a0) *
-      aqualStandardAcceleration a0 gN = gN := by
-  set g := aqualStandardAcceleration a0 gN
-  have hsq := aqualStandardAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN
-  have hsqrtpos : 0 < Real.sqrt (a0 ^ 2 + g ^ 2) := by
-    apply Real.sqrt_pos.mpr
-    have : 0 < a0 ^ 2 := by positivity
-    nlinarith [sq_nonneg g]
-  have hmu : standardMu (g / a0) * g =
-      g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := by
-    have hrewrite : (1 : ℝ) + (g / a0) ^ 2 = (a0 ^ 2 + g ^ 2) / a0 ^ 2 := by
-      field_simp [ha0.ne']
-    have hsqrt : Real.sqrt (1 + (g / a0) ^ 2) =
-        Real.sqrt (a0 ^ 2 + g ^ 2) / a0 := by
-      rw [hrewrite, Real.sqrt_div (by positivity : 0 ≤ a0 ^ 2 + g ^ 2),
-        Real.sqrt_sq ha0.le]
-    simp only [standardMu]
-    rw [hsqrt]
-    field_simp [ha0.ne', hsqrtpos.ne']
-  calc
-    standardMu (g / a0) * g = g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := hmu
-    _ = gN := by
-      rw [div_eq_iff hsqrtpos.ne']
-      exact hsq
-
-/-- For positive `a₀` and `g_N`, the explicit field strength is positive. -/
-lemma aqualStandardAcceleration_pos {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 < gN) :
-    0 < aqualStandardAcceleration a0 gN := by
-  rcases lt_or_eq_of_le (aqualStandardAcceleration_nonneg a0 gN) with h | h
-  · exact h
-  · exfalso
-    have hrel := aqualStandardAcceleration_relation ha0 hgN.le
-    rw [← h] at hrel
-    simp at hrel
-    linarith
-
-/-- The explicit field strength is at least the Newtonian field `g_N`. -/
-lemma aqualStandardAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
-    gN ≤ aqualStandardAcceleration a0 gN := by
-  rcases eq_or_lt_of_le hgN with h | h
-  · rw [← h]
-    simp [aqualStandardAcceleration]
-  · have hgpos := aqualStandardAcceleration_pos ha0 h
-    have hrel := aqualStandardAcceleration_relation ha0 hgN
-    have hmu := (standardMu_bounds (div_pos hgpos ha0)).2
-    calc
-      gN = standardMu (aqualStandardAcceleration a0 gN / a0) *
-          aqualStandardAcceleration a0 gN := hrel.symm
-      _ ≤ aqualStandardAcceleration a0 gN := by
-        simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
-
-/-- Deep-MOND lower bound for the explicit field strength: `a₀ g_N ≤ g²`. -/
-lemma aqualStandardAcceleration_deep_bound {a0 gN : ℝ} (ha0 : 0 ≤ a0) (hgN : 0 ≤ gN) :
-    a0 * gN ≤ aqualStandardAcceleration a0 gN ^ 2 := by
-  rw [aqualStandardAcceleration_sq_eq_mul_sqrt hgN]
-  have hle : a0 ≤ Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) := by
-    rw [Real.le_sqrt ha0 (by positivity)]
-    nlinarith [sq_nonneg (aqualStandardAcceleration a0 gN)]
-  calc
-    a0 * gN = gN * a0 := by ring
-    _ ≤ gN * Real.sqrt (a0 ^ 2 + aqualStandardAcceleration a0 gN ^ 2) :=
-        mul_le_mul_of_nonneg_left hle hgN
-
-/-- The spherical point-mass AQUAL field strength obtained from the standard
-interpolating function: `standardMu (g / a0) g = G M / r²`. -/
-noncomputable def aqualPointMassField (G M a0 r : ℝ) : ℝ :=
-  aqualStandardAcceleration a0 (G * M / r ^ 2)
-
-/-- The point-mass AQUAL field strength is nonnegative. -/
-lemma aqualPointMassField_nonneg (G M a0 r : ℝ) :
-    0 ≤ aqualPointMassField G M a0 r :=
-  aqualStandardAcceleration_nonneg _ _
-
-/-- The spherical point-mass field satisfies the AQUAL field equation with the
-standard interpolating function at every nonzero radius. -/
-lemma aqualPointMassField_relation {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
-    (hr : r ≠ 0) :
-    standardMu (aqualPointMassField G M a0 r / a0) * aqualPointMassField G M a0 r =
-      G * M / r ^ 2 := by
-  have hr2 : 0 < r ^ 2 := sq_pos_of_ne_zero hr
-  unfold aqualPointMassField
-  exact aqualStandardAcceleration_relation ha0 (div_nonneg hGM hr2.le)
-
-/-- The enclosed spherical AQUAL flux `r² μ(g / a0) g` of the point-mass field
-is constant and equals `G M`. -/
-lemma aqualPointMassField_flux {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
-    (hr : r ≠ 0) :
-    r ^ 2 * (standardMu (aqualPointMassField G M a0 r / a0) *
-      aqualPointMassField G M a0 r) = G * M := by
-  rw [aqualPointMassField_relation ha0 hGM hr]
-  have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
-  field_simp [hr2]
-
-/-- The point-mass AQUAL field is at least the Newtonian `G M / r²`. -/
-lemma aqualPointMassField_ge_newtonian {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M) :
-    G * M / r ^ 2 ≤ aqualPointMassField G M a0 r := by
-  unfold aqualPointMassField
-  exact aqualStandardAcceleration_ge_newtonian ha0 (div_nonneg hGM (sq_nonneg r))
-
-/-- Deep-MOND lower bound for the point-mass field: `a₀ (G M / r²) ≤ g²`. -/
-lemma aqualPointMassField_deep_bound {G M a0 r : ℝ} (ha0 : 0 ≤ a0) (hGM : 0 ≤ G * M) :
-    a0 * (G * M / r ^ 2) ≤ aqualPointMassField G M a0 r ^ 2 := by
-  unfold aqualPointMassField
-  exact aqualStandardAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
-
-/-! ## L. The spherical field equation off the source -/
-
-/-- The enclosed spherical AQUAL momentum `r² μ(g / a0) g` of the standard-interpolant
-point-mass field. -/
-noncomputable def aqualSphericalMomentum (G M a0 r : ℝ) : ℝ :=
-  r ^ 2 * (standardMu (aqualPointMassField G M a0 r / a0) *
-    aqualPointMassField G M a0 r)
-
-/-- Off the source the enclosed spherical AQUAL momentum is constant and equals `G M`. -/
-lemma aqualSphericalMomentum_eq {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
-    (hr : r ≠ 0) : aqualSphericalMomentum G M a0 r = G * M := by
-  exact aqualPointMassField_flux ha0 hGM hr
-
-/-- The spherical AQUAL field residual `(1/r²) d/dr (r² μ(g/a0) g)` of the point-mass field. -/
-noncomputable def aqualSphericalFieldResidual (G M a0 r : ℝ) : ℝ :=
-  deriv (fun s : ℝ => aqualSphericalMomentum G M a0 s) r / r ^ 2
-
-/-- Away from the point mass, the spherical AQUAL point-mass field satisfies the homogeneous
-spherical field equation `(1/r²) d/dr (r² μ(g/a0) g) = 0`. -/
-lemma aqualSphericalFieldResidual_eq_zero {G M a0 r : ℝ} (ha0 : 0 < a0) (hGM : 0 ≤ G * M)
-    (hr : r ≠ 0) : aqualSphericalFieldResidual G M a0 r = 0 := by
-  have heq : (fun s : ℝ => aqualSphericalMomentum G M a0 s) =ᶠ[nhds r] fun _ => G * M := by
-    filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
-    exact aqualSphericalMomentum_eq ha0 hGM hs
-  unfold aqualSphericalFieldResidual
-  rw [heq.deriv_eq]
-  simp
 
 end GeneralRelativity.Modified
