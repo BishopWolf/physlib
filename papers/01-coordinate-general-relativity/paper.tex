@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Machine-Checked Coordinate-Chart Formalization of General Relativity in Lean~4: Levi-Civita Geometry, Conformal Rescalings, and Linearized Gravity}
+\author{Alex Vergara Gil \and Kevin Rajan}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, machine-checked coordinate-chart formalization of $(1+d)$-dimensional
+General Relativity in Lean~4 within the Physlib ecosystem. Starting from an explicit symmetric
+covariant metric field $g_{\mu\nu}$ paired with its contravariant inverse $g^{\mu\nu}$ on a
+regular domain $U \subseteq \mathbb{R}^{1+d}$, we derive and formally verify the symmetry and
+differentiability of the inverse metric, the Levi-Civita Christoffel symbols and metric
+compatibility, the mixed and all-covariant Riemann curvature tensors with all algebraic symmetries
+and the first Bianchi identity, the Ricci tensor and scalar curvature, the Einstein tensor and its
+trace and null-vector identities, the Kretschmann curvature invariant, conformal metric rescalings
+$\tilde{g}_{\mu\nu} = \varphi^2 g_{\mu\nu}$, and linearized gravity around Minkowski spacetime
+(trace reversal, diffeomorphism gauge invariance, Lorenz gauge, transverse-traceless plane waves,
+and the Newtonian weak-field limit). Every theorem stated in this paper is proved without
+\texttt{sorry} or custom axioms in Lean~4 at commit \texttt{cd4d4e0bf} of
+\texttt{leanprover-community/physlib}, and we present the complete mathematical derivations
+alongside their formal counterparts.
+\end{abstract}
+
+\section{Introduction}
+
+In General Relativity (GR), gravitation is encoded in the curvature of a Lorentzian metric
+$g_{\mu\nu}$ on a $(1+d)$-dimensional spacetime~\cite{Wald1984,MTW1973,Carroll1997}. In practice,
+almost all explicit calculations in gravitational physics---from verifying exact black-hole
+solutions and cosmological spacetimes to computing conformal frame transformations and linearized
+gravitational waves---are carried out in local coordinate charts. Formalizing these calculations in
+a proof assistant requires bridging two competing needs:
+\begin{enumerate}
+  \item \textbf{Analytical rigor}: metric inversion, Christoffel symbols, and curvature tensors
+        involve first and second partial derivatives whose validity depends on open regular domains
+        where $\det(g_{\mu\nu}) \neq 0$ and on $C^1$ or $C^2$ regularity (the latter being required
+        for mixed partial derivatives $\partial_\mu \partial_\nu g_{\alpha\beta} = \partial_\nu
+        \partial_\mu g_{\alpha\beta}$ to commute).
+  \item \textbf{Algebraic tractability}: explicit component formulas on concrete charts must
+        reduce cleanly to algebraic identities without fighting abstract atlas machinery at every
+        step.
+\end{enumerate}
+
+This paper develops and documents a coordinate-chart formalization of GR in Lean~4 inside
+\texttt{PhyslibAlpha/Relativity/General/} (repository
+\url{https://github.com/leanprover-community/physlib}, commit \texttt{cd4d4e0bf}). Throughout the
+formalization, indices range over the finite disjoint union $\mathcal{I}_d := \mathrm{Fin}\,1 \oplus
+\mathrm{Fin}\,d$, separating the timelike index $\mathrm{inl}\,0$ from the $d$ spatial indices
+$\mathrm{inr}\,i$, and spacetime points live in Physlib's \texttt{SpaceTime d}. We work in the
+mostly-plus Lorentzian signature $(-, +, \dots, +)$ for coordinate metrics, matching
+Wald~\cite{Wald1984}, Misner--Thorne--Wheeler~\cite{MTW1973}, and Carroll~\cite{Carroll1997}.
+
+\section{Coordinate Metrics and Inverse Differentiability}
+
+\begin{definition}[Coordinate Metric]
+\label{def:coord-metric}
+A $(1+d)$-dimensional \emph{coordinate metric} (\texttt{CoordinateMetric d} in
+\texttt{CoordinateMetric/Basic.lean}) consists of:
+\begin{enumerate}
+  \item a covariant metric field $g : \mathrm{SpaceTime}\,d \to \mathcal{I}_d \to \mathcal{I}_d \to
+        \mathbb{R}$ (\texttt{gComp}), symmetric at every point: $g_{\mu\nu}(x) = g_{\nu\mu}(x)$
+        (\texttt{gComp\_symm});
+  \item a contravariant inverse metric field $g^{-1} : \mathrm{SpaceTime}\,d \to \mathcal{I}_d \to
+        \mathcal{I}_d \to \mathbb{R}$ (\texttt{ginvComp});
+  \item a regular domain $U \subseteq \mathrm{SpaceTime}\,d$ (\texttt{domain}) on which the two
+        fields contract to the Kronecker delta:
+        \begin{equation}
+          \label{eq:kronecker}
+          \sum_{\rho \in \mathcal{I}_d} g_{\mu\rho}(x)\, g^{\rho\nu}(x) = \delta_\mu^\nu
+          \qquad (\forall x \in U,\; \mu,\nu \in \mathcal{I}_d).
+        \end{equation}
+\end{enumerate}
+\end{definition}
+
+Viewing $g(x)$ and $g^{-1}(x)$ as $(1+d) \times (1+d)$ real matrices $G(x)$ and $G^{-1}(x)$,
+equation~\eqref{eq:kronecker} states $G(x) G^{-1}(x) = I$ on $U$. Because finite-dimensional square
+matrices with a right inverse are two-sided invertible, $G^{-1}(x)$ is uniquely determined as the
+matrix inverse $G(x)^{-1}$ (\texttt{ginvMatrix\_eq\_inv}), satisfies $G^{-1}(x) G(x) = I$
+(\texttt{sum\_ginv\_mul\_g}), and inherits symmetry from $G(x)$:
+\[
+  \bigl(G^{-1}(x)\bigr)^T = \bigl(G(x)^T\bigr)^{-1} = G(x)^{-1}
+  \implies g^{\mu\nu}(x) = g^{\nu\mu}(x) \quad (\texttt{ginv\_symm}).
+\]
+Moreover, the trace of the metric against its own inverse equals the spacetime dimension:
+\begin{equation}
+  \label{eq:metric-trace}
+  \sum_{\mu,\nu} g^{\mu\nu}(x)\, g_{\mu\nu}(x)
+  = \sum_{\mu} \delta_\mu^\mu = 1 + d.
+\end{equation}
+More generally, for any covariant 2-tensor $T_{\mu\nu}$ and scalars $a, b \in \mathbb{R}$,
+\begin{equation}
+  \label{eq:linear-trace}
+  \sum_{\mu,\nu} g^{\mu\nu}\bigl(a T_{\mu\nu} + b g_{\mu\nu}\bigr)
+  = a \sum_{\mu,\nu} g^{\mu\nu} T_{\mu\nu} + b(1+d)
+  \quad (\texttt{sum\_ginvComp\_mul\_add\_gComp}).
+\end{equation}
+
+\begin{proposition}[Regularity of the Inverse Metric]
+Let $x$ be an interior point of $U$ (i.e., $U \in \mathcal{N}(x)$). If every component
+$y \mapsto g_{\mu\nu}(y)$ is differentiable at $x$, then every inverse component
+$y \mapsto g^{\mu\nu}(y)$ is differentiable at $x$ (\texttt{ginvComp\_differentiableAt}).
+\end{proposition}
+\begin{proof}
+On $U$, $G(y)$ is invertible, so $\det G(y) \neq 0$ and by Cramer's rule
+$G^{-1}(y) = (\det G(y))^{-1} \operatorname{adj}(G(y))$. The determinant and adjugate are
+polynomial functions of the matrix entries, hence differentiable at $x$
+(\texttt{DifferentiableAt.matrix\_det}, \texttt{DifferentiableAt.matrix\_adjugate},
+\texttt{DifferentiableAt.matrix\_inv}). Since $\det G(x) \neq 0$, the quotient is differentiable at
+$x$, and since $G^{-1}(y)$ agrees with \texttt{ginvMatrix} on the neighborhood $U \in \mathcal{N}(x)$,
+each component $g^{\mu\nu}$ is differentiable at $x$.
+\end{proof}
+
+Flat reference backgrounds are provided by \texttt{CoordinateMetric.const} (any constant invertible
+symmetric matrix) and \texttt{CoordinateMetric.minkowski} ($\eta = \mathrm{diag}(-1,1,1,1)$ on
+$U = \mathrm{SpaceTime}\,3$).
+
+\section{Levi-Civita Connection and Metric Compatibility}
+
+On a coordinate chart, the partial derivative $\partial_\lambda f(x)$ of a scalar field
+$f : \mathrm{SpaceTime}\,d \to \mathbb{R}$ is defined as the Fr\'echet derivative along the
+$\lambda$-th Lorentz basis vector (\texttt{SpaceTime.deriv}). It satisfies the standard sum,
+Leibniz, and local-congruence rules, and for any $C^2$ field $f$ at $x$, mixed second partials
+commute: $\partial_\mu \partial_\nu f(x) = \partial_\nu \partial_\mu f(x)$
+(\texttt{SpaceTime.deriv\_comm\_at}).
+
+\begin{definition}[Christoffel Symbols of the Second Kind]
+At $x \in \mathrm{SpaceTime}\,d$, the Levi-Civita Christoffel symbols
+(\texttt{CoordinateMetric.christoffel} in \texttt{CoordinateMetric/Christoffel.lean}) are
+\begin{equation}
+  \label{eq:christoffel}
+  \Gamma^\rho_{\mu\nu}(x)
+  := \frac{1}{2} \sum_{\sigma \in \mathcal{I}_d} g^{\rho\sigma}(x)
+     \Bigl(\partial_\mu g_{\sigma\nu}(x) + \partial_\nu g_{\mu\sigma}(x) - \partial_\sigma g_{\mu\nu}(x)\Bigr).
+\end{equation}
+\end{definition}
+
+Physically, $\Gamma^\rho_{\mu\nu}$ encodes the inertial/gravitational connection coefficients that
+correct ordinary coordinate derivatives into covariant derivatives. Symmetry of $g_{\mu\nu}$
+immediately implies torsion-freeness: $\Gamma^\rho_{\mu\nu} = \Gamma^\rho_{\nu\mu}$
+(\texttt{christoffel\_symm}). When the $\rho$-th row of $g^{\rho\sigma}(x)$ is diagonal, the sum
+collapses to a single term (\texttt{christoffel\_diag}).
+
+\begin{theorem}[Metric Compatibility]
+\label{thm:metric-compat}
+At any point $x \in U$, the Levi-Civita connection is compatible with the metric:
+\begin{equation}
+  \label{eq:metric-compat}
+  \nabla_\lambda g_{\mu\nu}(x)
+  := \partial_\lambda g_{\mu\nu}(x)
+     - \sum_{\rho} \Gamma^\rho_{\lambda\mu}(x)\, g_{\rho\nu}(x)
+     - \sum_{\rho} \Gamma^\rho_{\lambda\nu}(x)\, g_{\mu\rho}(x) = 0
+\end{equation}
+(\texttt{CoordinateMetric.metric\_compatibility}).
+\end{theorem}
+\begin{proof}
+Contracting~\eqref{eq:christoffel} with $g_{\rho\nu}$ and using~\eqref{eq:kronecker} together with
+the symmetry $g_{\rho\nu} = g_{\nu\rho}$ yields the lowered Christoffel identity
+(\texttt{sum\_christoffel\_mul\_g}):
+\begin{align*}
+  \sum_{\rho} \Gamma^\rho_{\lambda\mu}\, g_{\rho\nu}
+  &= \frac{1}{2} \sum_{\sigma} \Bigl(\sum_{\rho} g_{\nu\rho} g^{\rho\sigma}\Bigr)
+     \bigl(\partial_\lambda g_{\sigma\mu} + \partial_\mu g_{\lambda\sigma} - \partial_\sigma g_{\lambda\mu}\bigr) \\
+  &= \frac{1}{2} \bigl(\partial_\lambda g_{\nu\mu} + \partial_\mu g_{\lambda\nu} - \partial_\nu g_{\lambda\mu}\bigr).
+\end{align*}
+Exchanging $\mu \leftrightarrow \nu$ and adding the two expressions cancels the last two terms by
+symmetry of $g$:
+\[
+  \sum_{\rho} \Gamma^\rho_{\lambda\mu}\, g_{\rho\nu} + \sum_{\rho} \Gamma^\rho_{\lambda\nu}\, g_{\mu\rho}
+  = \frac{1}{2}\bigl(\partial_\lambda g_{\nu\mu} + \partial_\lambda g_{\mu\nu}\bigr)
+  = \partial_\lambda g_{\mu\nu}. \qedhere
+\]
+\end{proof}
+
+Uniqueness of the Levi-Civita connection (the Fundamental Theorem of Riemannian Geometry) follows
+from the same cyclic permutation of~\eqref{eq:metric-compat}: any torsion-free connection satisfying
+$\nabla_\lambda g_{\mu\nu} = 0$ must satisfy the Koszul formula~\eqref{eq:christoffel}.
+
+\section{Riemann Curvature, Algebraic Symmetries, and Bianchi Identity}
+
+Parallel transport around an infinitesimal coordinate parallelogram fails to close by the Riemann
+curvature tensor. In \texttt{CoordinateMetric/Riemann.lean} and
+\texttt{CoordinateMetric/CovariantRiemann.lean}, we define the mixed and all-covariant Riemann
+components by
+\begin{align}
+  R^\rho{}_{\sigma\mu\nu}
+  &:= \partial_\mu \Gamma^\rho_{\nu\sigma} - \partial_\nu \Gamma^\rho_{\mu\sigma}
+      + \sum_{\lambda} \bigl(\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}
+      - \Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}\bigr), \label{eq:riemann-mixed} \\
+  R_{\alpha\beta\mu\nu}
+  &:= \sum_{\rho} g_{\alpha\rho}\, R^\rho{}_{\beta\mu\nu}. \label{eq:riemann-cov}
+\end{align}
+Raising back with $g^{\gamma\alpha}$ recovers $R^\gamma{}_{\beta\mu\nu}$ on $U$
+(\texttt{riemannComp\_eq\_sum\_ginvComp\_covariantRiemannComp}).
+
+\begin{theorem}[Algebraic Symmetries and First Bianchi Identity]
+\label{thm:riemann-symm}
+Let $x$ be an interior point of $U$ at which every metric component $g_{\mu\nu}$ is $C^2$. Then the
+all-covariant Riemann tensor $R_{\alpha\beta\mu\nu}(x)$ satisfies:
+\begin{enumerate}
+  \item \textbf{Antisymmetry in the last pair}: $R_{\alpha\beta\mu\nu} = -R_{\alpha\beta\nu\mu}$
+        (\texttt{covariantRiemannComp\_skew\_last});
+  \item \textbf{Antisymmetry in the first pair}: $R_{\alpha\beta\mu\nu} = -R_{\beta\alpha\mu\nu}$
+        (\texttt{covariantRiemannComp\_skew\_first});
+  \item \textbf{Pair-exchange symmetry}: $R_{\alpha\beta\mu\nu} = R_{\mu\nu\alpha\beta}$
+        (\texttt{covariantRiemannComp\_pair\_symm});
+  \item \textbf{First (algebraic) Bianchi identity}:
+        $R_{\alpha\beta\mu\nu} + R_{\alpha\mu\nu\beta} + R_{\alpha\nu\beta\mu} = 0$
+        (\texttt{covariantRiemann\_first\_bianchi}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Derivation]
+Item~(1) is immediate from the antisymmetry of~\eqref{eq:riemann-mixed} under $\mu \leftrightarrow \nu$.
+Item~(4) follows directly from torsion-freeness ($\Gamma^\rho_{\mu\nu} = \Gamma^\rho_{\nu\mu}$) by
+cyclically summing~\eqref{eq:riemann-mixed} over $(\sigma,\mu,\nu)$, in which every derivative term
+and every quadratic $\Gamma\Gamma$ term cancels pairwise (\texttt{riemann\_first\_bianchi}).
+
+For item~(2), differentiate the lowered Christoffel identity
+$\sum_\rho g_{\alpha\rho}\Gamma^\rho_{\nu\beta} = \Gamma_{\alpha,\nu\beta}
+ := \frac{1}{2}(\partial_\nu g_{\alpha\beta} + \partial_\beta g_{\alpha\nu} - \partial_\alpha g_{\nu\beta})$
+along $\mu$ and apply the product rule and metric compatibility~\eqref{eq:metric-compat}:
+\begin{align*}
+  g_{\alpha\rho}\,\partial_\mu \Gamma^\rho_{\nu\beta}
+  &= \partial_\mu \Gamma_{\alpha,\nu\beta} - (\partial_\mu g_{\alpha\rho})\Gamma^\rho_{\nu\beta} \\
+  &= \partial_\mu \Gamma_{\alpha,\nu\beta}
+     - \bigl(\Gamma_{\rho,\mu\alpha} + \Gamma_{\alpha,\mu\rho}\bigr)\Gamma^\rho_{\nu\beta}.
+\end{align*}
+Antisymmetrizing in $(\mu,\nu)$ cancels the $\Gamma_{\alpha,\mu\rho}\Gamma^\rho_{\nu\beta}$ terms
+against the quadratic part of~\eqref{eq:riemann-cov} and uses $C^2$ commutativity of mixed partials
+$\partial_\mu \partial_\nu g_{\alpha\beta} = \partial_\nu \partial_\mu g_{\alpha\beta}$, yielding
+the explicit covariant formula:
+\begin{align}
+  \label{eq:riemann-explicit}
+  R_{\alpha\beta\mu\nu}
+  &= \frac{1}{2}\Bigl(\partial_\mu\partial_\beta g_{\alpha\nu}
+     - \partial_\mu\partial_\alpha g_{\beta\nu}
+     - \partial_\nu\partial_\beta g_{\alpha\mu}
+     + \partial_\nu\partial_\alpha g_{\beta\mu}\Bigr) \nonumber\\
+  &\quad + \sum_{\rho,\sigma} g_{\rho\sigma}
+     \Bigl(\Gamma^\rho_{\alpha\nu}\Gamma^\sigma_{\beta\mu}
+     - \Gamma^\rho_{\alpha\mu}\Gamma^\sigma_{\beta\nu}\Bigr).
+\end{align}
+Both the second-derivative block and the quadratic $\Gamma\Gamma$ block in~\eqref{eq:riemann-explicit}
+are manifestly antisymmetric under $\alpha \leftrightarrow \beta$, proving~(2). Finally, item~(3)
+is a pure algebraic consequence of~(1), (2), and~(4) (\texttt{RiemannTensor.pair\_symm\_of\_skew}):
+summing the four cyclic Bianchi identities for $(\alpha,\beta,\mu,\nu)$ and cancelling opposite
+pairs yields $2(R_{\alpha\beta\mu\nu} - R_{\mu\nu\alpha\beta}) = 0$.
+\end{proof}
+
+Packaging these properties into the algebraic structure \texttt{RiemannTensor d}
+(\texttt{Riemann/Basic.lean}) via \texttt{toRiemannTensorOfC2} lets downstream curvature
+contractions (Ricci, Einstein, Kretschmann) work uniformly on both coordinate metrics and abstract
+algebraic curvature tensors.
+
+\section{Ricci Tensor, Einstein Tensor, Vacuum Equations, and Energy Conditions}
+
+Contracting the mixed Riemann tensor yields the Ricci tensor, scalar curvature, Einstein tensor,
+and Kretschmann invariant:
+\begin{align*}
+  R_{\mu\nu} &:= \sum_{\rho} R^\rho{}_{\mu\rho\nu} = \sum_{\alpha,\beta} g^{\alpha\beta} R_{\alpha\mu\beta\nu}, &
+  R &:= \sum_{\mu,\nu} g^{\mu\nu} R_{\mu\nu}, \\
+  G_{\mu\nu} &:= R_{\mu\nu} - \frac{1}{2} R\, g_{\mu\nu}, &
+  K &:= \sum_{\alpha,\beta,\gamma,\delta} R^{\alpha}{}_{\beta\gamma\delta}\, R_{\alpha}{}^{\beta\gamma\delta}.
+\end{align*}
+By pair-exchange symmetry of $R_{\alpha\mu\beta\nu}$ and symmetry of $g^{\alpha\beta}$, both
+$R_{\mu\nu}$ and $G_{\mu\nu}$ are symmetric at interior $C^2$ points of $U$
+(\texttt{ricciComp\_symm}, \texttt{einsteinComp\_symm}).
+
+\begin{theorem}[Trace Identities, Vacuum Reduction, and Null Contraction]
+\label{thm:einstein-trace}
+At any $x \in U$:
+\begin{enumerate}
+  \item \textbf{General-dimension trace} (\texttt{sum\_ginvComp\_mul\_einsteinComp\_add}):
+        for any $\Lambda \in \mathbb{R}$,
+        \[
+          \sum_{\mu,\nu} g^{\mu\nu}(G_{\mu\nu} + \Lambda g_{\mu\nu})
+          = \Bigl(1 - \frac{1+d}{2}\Bigr) R + (1+d)\Lambda.
+        \]
+  \item \textbf{Four-dimensional vacuum and $\Lambda$-vacuum equivalence} ($d = 3$,
+        \texttt{einsteinComp\_add\_lambda\_gComp\_eq\_zero\_iff}):
+        \[
+          \bigl(\forall \mu,\nu,\; G_{\mu\nu} + \Lambda g_{\mu\nu} = 0\bigr)
+          \iff \bigl(\forall \mu,\nu,\; R_{\mu\nu} = \Lambda g_{\mu\nu}\bigr),
+        \]
+        and in either case $R = 4\Lambda$. In particular, for $\Lambda = 0$, the vacuum Einstein
+        equation $G_{\mu\nu} = 0$ is equivalent to Ricci flatness $R_{\mu\nu} = 0$
+        (\texttt{einsteinComp\_eq\_zero\_iff\_ricciComp\_eq\_zero}).
+  \item \textbf{Null contraction} (\texttt{einsteinComp\_null\_contraction}):
+        if $k \in \mathbb{R}^{1+d}$ is null at $x$ ($\sum_{\mu,\nu} g_{\mu\nu}(x) k^\mu k^\nu = 0$),
+        then
+        \[
+          \sum_{\mu,\nu} G_{\mu\nu}(x) k^\mu k^\nu = \sum_{\mu,\nu} R_{\mu\nu}(x) k^\mu k^\nu.
+        \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Item~(1) follows immediately from~\eqref{eq:linear-trace} with $G_{\mu\nu} + \Lambda g_{\mu\nu}
+= R_{\mu\nu} + (\Lambda - \frac{1}{2}R)g_{\mu\nu}$. Setting $d = 3$ gives
+$1 - \frac{4}{2} = -1$, so $\sum g^{\mu\nu}(G_{\mu\nu} + \Lambda g_{\mu\nu}) = -R + 4\Lambda$.
+Hence $G_{\mu\nu} + \Lambda g_{\mu\nu} = 0$ forces $R = 4\Lambda$, and substituting $R = 4\Lambda$
+into $G_{\mu\nu} + \Lambda g_{\mu\nu} = R_{\mu\nu} + (\Lambda - \frac{1}{2}R)g_{\mu\nu} = 0$ gives
+$R_{\mu\nu} = \Lambda g_{\mu\nu}$; the converse traces $R_{\mu\nu} = \Lambda g_{\mu\nu}$ to obtain
+$R = 4\Lambda$ and substitutes back. Item~(3) is immediate from
+$\sum G_{\mu\nu} k^\mu k^\nu = \sum R_{\mu\nu} k^\mu k^\nu - \frac{1}{2} R \sum g_{\mu\nu} k^\mu k^\nu$.
+Physically, item~(3) is the geometric bridge showing that under the Einstein field equation
+$G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa T_{\mu\nu}$, the Weak/Null Energy Condition
+$T_{\mu\nu} k^\mu k^\nu \ge 0$ implies the Null Convergence Condition $R_{\mu\nu} k^\mu k^\nu \ge 0$
+needed for the Raychaudhuri focusing theorem, independently of $\Lambda$.
+\end{proof}
+
+\section{Conformal Metric Transformations}
+
+In scalar-tensor theories, cosmological perturbation theory, and asymptotic analyses, one rescales
+the spacetime metric by a positive smooth conformal factor $\varphi : \mathrm{SpaceTime}\,d \to \mathbb{R}$:
+\[
+  \tilde{g}_{\mu\nu} := \varphi^2 g_{\mu\nu}, \qquad
+  \tilde{g}^{\mu\nu} := \varphi^{-2} g^{\mu\nu}.
+\]
+In \texttt{Metrics/Conformal/} (6 files), we formalize the conformal metric structure and derive
+its exact transformation laws on the domain $U \cap \{\varphi \neq 0\}$:
+\begin{enumerate}
+  \item \textbf{Causal invariance} (\texttt{NullVector.lean}): a vector $k$ is null for $\tilde{g}$
+        if and only if it is null for $g$, because $\tilde{g}_{\mu\nu} k^\mu k^\nu = \varphi^2
+        g_{\mu\nu} k^\mu k^\nu$ and $\varphi^2 > 0$.
+  \item \textbf{Christoffel shift} (\texttt{Christoffel.lean}): substituting
+        $\partial_\mu(\varphi^2 g_{\alpha\beta}) = \varphi^2(\partial_\mu g_{\alpha\beta} + 2
+        \varphi^{-1}\partial_\mu \varphi\, g_{\alpha\beta})$ into~\eqref{eq:christoffel} gives
+        \[
+          \tilde{\Gamma}^\rho_{\mu\nu}
+          = \Gamma^\rho_{\mu\nu}
+            + \frac{\partial_\mu \varphi}{\varphi} \delta^\rho_\nu
+            + \frac{\partial_\nu \varphi}{\varphi} \delta^\rho_\mu
+            - \sum_\sigma g^{\rho\sigma} \frac{\partial_\sigma \varphi}{\varphi} g_{\mu\nu}.
+        \]
+  \item \textbf{Curvature and 4D Einstein tensor} (\texttt{Riemann.lean}, \texttt{Ricci.lean},
+        \texttt{RicciScalar.lean}, \texttt{Einstein.lean}): substituting the Christoffel shift
+        into~\eqref{eq:riemann-mixed} and contracting yields the closed-form transformation of
+        $R_{\mu\nu}$, $R$, and the 4D conformal Einstein tensor
+        (\texttt{einsteinComp\_conformal\_sq\_three}), expressing $\tilde{G}_{\mu\nu} - G_{\mu\nu}$
+        purely in terms of $\varphi$, $\nabla_\mu \varphi$, and $\nabla_\mu \nabla_\nu \varphi$.
+\end{enumerate}
+
+\section{Linearized Gravity Around Minkowski Spacetime}
+
+Weak gravitational fields are modeled by a small symmetric perturbation $h_{\mu\nu}$ around flat
+Minkowski spacetime $\eta_{\mu\nu} = \mathrm{diag}(-1, 1, \dots, 1)$
+(\texttt{Metrics/Linearized/}, 12 files). Dropping terms quadratic in $h$ in~\eqref{eq:christoffel}
+and~\eqref{eq:riemann-mixed} gives the linearized connection and curvature operators:
+\begin{align}
+  \Gamma^{(1)\rho}_{\mu\nu}
+  &= \frac{1}{2} \eta^{\rho\sigma}(\partial_\mu h_{\sigma\nu} + \partial_\nu h_{\mu\sigma}
+     - \partial_\sigma h_{\mu\nu}), \label{eq:lin-christoffel} \\
+  R^{(1)}_{\alpha\beta\mu\nu}
+  &= \frac{1}{2}\bigl(\partial_\mu\partial_\beta h_{\alpha\nu}
+     - \partial_\mu\partial_\alpha h_{\beta\nu}
+     - \partial_\nu\partial_\beta h_{\alpha\mu}
+     + \partial_\nu\partial_\alpha h_{\beta\mu}\bigr), \label{eq:lin-riemann} \\
+  R^{(1)}_{\mu\nu}
+  &= \frac{1}{2}\bigl(\partial_\rho \partial_\mu h^\rho{}_\nu
+     + \partial_\rho \partial_\nu h^\rho{}_\mu
+     - \Box h_{\mu\nu} - \partial_\mu \partial_\nu h\bigr), \label{eq:lin-ricci}
+\end{align}
+where $h := \eta^{\alpha\beta} h_{\alpha\beta}$ and $\Box := \eta^{\rho\sigma}\partial_\rho\partial_\sigma$.
+
+\begin{theorem}[Gauge Invariance and Lorenz-Gauge Wave Equation]
+For any $C^3$ vector field $\xi_\mu$ on Minkowski spacetime, the linearized diffeomorphism
+$h_{\mu\nu} \mapsto h_{\mu\nu} + \partial_\mu \xi_\nu + \partial_\nu \xi_\mu$ leaves
+$R^{(1)}_{\alpha\beta\mu\nu}$, $R^{(1)}_{\mu\nu}$, and $G^{(1)}_{\mu\nu}$ invariant
+(\texttt{GaugeTransform.lean}). Introducing the trace-reversed perturbation
+$\bar{h}_{\mu\nu} := h_{\mu\nu} - \frac{1}{2}\eta_{\mu\nu} h$ (\texttt{TraceReversed.lean}),
+the linearized Einstein tensor simplifies under the Lorenz gauge condition
+$\partial^\mu \bar{h}_{\mu\nu} = 0$ (\texttt{LorenzGauge.lean}) to
+\begin{equation}
+  \label{eq:lin-wave}
+  G^{(1)}_{\mu\nu} = -\frac{1}{2} \Box \bar{h}_{\mu\nu},
+\end{equation}
+so the linearized vacuum Einstein equation $G^{(1)}_{\mu\nu} = 0$ is equivalent to the wave
+equation $\Box \bar{h}_{\mu\nu} = 0$ (\texttt{EinsteinVacuum.lean}).
+\end{theorem}
+\begin{proof}[Derivation]
+Substituting $h_{\mu\nu} = \partial_\mu \xi_\nu + \partial_\nu \xi_\mu$ into~\eqref{eq:lin-riemann}
+gives eight third-derivative terms that cancel in pairs by $C^3$ commutativity of partial
+derivatives. Expressing~\eqref{eq:lin-ricci} in terms of $\bar{h}_{\mu\nu}$ (using
+$h_{\mu\nu} = \bar{h}_{\mu\nu} - \frac{1}{2}\eta_{\mu\nu}\bar{h}$ in 4D) yields
+$G^{(1)}_{\mu\nu} = -\frac{1}{2}\Box \bar{h}_{\mu\nu} + \frac{1}{2}\partial_\mu\partial^\rho\bar{h}_{\rho\nu}
++ \frac{1}{2}\partial_\nu\partial^\rho\bar{h}_{\rho\mu}
+- \frac{1}{2}\eta_{\mu\nu}\partial^\rho\partial^\sigma\bar{h}_{\rho\sigma}$,
+from which~\eqref{eq:lin-wave} is immediate when $\partial^\rho \bar{h}_{\rho\nu} = 0$.
+\end{proof}
+
+Two canonical physical solutions are instantiated on top of this layer:
+\begin{itemize}
+  \item \textbf{Gravitational plane waves} (\texttt{PlaneWave.lean}): transverse-traceless waves
+        propagating along the $z$-axis with $+$ and $\times$ polarizations, verified to be
+        traceless, transverse, and to satisfy the linearized vacuum equations.
+  \item \textbf{Weak-field Newtonian perturbation} (\texttt{NewtonianPerturbation.lean}):
+        $h_{\mu\nu} = -2\Phi\,\delta_{\mu\nu}$ (in geometric units with $g_{00} = -(1+2\Phi)$ and
+        $g_{ij} = (1-2\Phi)\delta_{ij}$), linking the linearized Einstein tensor to the spatial
+        Laplacian of the Newtonian gravitational potential $\Phi$.
+\end{itemize}
+
+\section{Formalization Scope, Upstream Ecosystem, and Reproduction}
+
+All 43 modules summarized in Table~\ref{tab:gr-modules} are formally verified in Lean~4 without
+\texttt{sorry} or custom axioms in \texttt{leanprover-community/physlib} at commit
+\texttt{cd4d4e0bf}. In addition, Newton's gravitational constant $G$ with its CODATA~2022 SI
+value~\cite{CODATA2022} and dimensional instance $L^3 M^{-1} T^{-2}$ has been upstreamed to
+\texttt{Physlib/ClassicalMechanics/NewtonianGravity/GravitationalConstant.lean}, and the
+dimensionally-verified matter field equation $G_{\mu\nu} + \Lambda g_{\mu\nu} = \frac{8\pi G}{c^4}
+T_{\mu\nu}$ has been built directly on top of \texttt{CoordinateMetric} in
+\texttt{PhyslibAlpha/Relativity/General/Einstein/\{Coupling,ComponentEquation,FieldEquation,TraceEquation\}.lean}
+(by H.~Yang).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llr}
+\toprule
+Layer & Module Directory (\texttt{PhyslibAlpha/Relativity/General/}) & Files \\
+\midrule
+Coordinate metric, connection \& curvature & \texttt{CoordinateMetric/} & 11 \\
+Algebraic Riemann, Ricci \& Einstein API & \texttt{Riemann/}, \texttt{Ricci/}, \texttt{Einstein/\{Basic,OfRiemann,Trace,Vacuum\}} & 10 \\
+Conformal metric transformations & \texttt{Metrics/Conformal/} & 6 \\
+Linearized gravity, gauge \& waves & \texttt{Metrics/Linearized/} & 12 \\
+Typed gravitational constant $G$ & \texttt{Physlib/ClassicalMechanics/NewtonianGravity/} & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Core General Relativity modules verified at commit \texttt{cd4d4e0bf} of \texttt{leanprover-community/physlib}.}
+\label{tab:gr-modules}
+\end{table}
+
+To reproduce and verify all proofs locally:
+\begin{verbatim}
+git clone https://github.com/leanprover-community/physlib.git
+cd physlib && git checkout cd4d4e0bf
+lake exe cache get
+lake build PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein \
+           PhyslibAlpha.Relativity.General.Metrics.Conformal.Einstein \
+           PhyslibAlpha.Relativity.General.Metrics.Linearized.PlaneWave \
+           Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
+\end{verbatim}
+
+\paragraph{Limitations.} The formalization operates at the level of a single coordinate chart
+$U \subseteq \mathrm{SpaceTime}\,d$ rather than an atlas of overlapping charts on a smooth
+Lorentzian manifold, and the second (differential) Bianchi identity $\nabla_{[\lambda}
+R_{\mu\nu]\alpha\beta} = 0$ is left for future work.
+
+\section*{Acknowledgments and Upstream Dependencies}
+
+This formalization builds directly on foundational modules in \texttt{Physlib} and
+\texttt{PhyslibAlpha}. We gratefully acknowledge the authors of these upstream and companion
+dependencies:
+\begin{itemize}
+  \item \textbf{Joseph Tooby-Smith}: \texttt{Physlib.SpaceAndTime.SpaceTime.Basic},
+        \texttt{Physlib.Relativity.Tensors.RealTensor.Basic},
+        \texttt{Physlib.Relativity.Tensors.RealTensor.Metrics.Basic},
+        \texttt{Physlib.Relativity.SpeedOfLight}, and \texttt{Physlib.Units.WithDim.Basic};
+  \item \textbf{Robert Sneiderman}: \texttt{Physlib.Relativity.Tensors.RealTensor.Metrics.Basic}
+        and \texttt{Physlib.Relativity.Tensors.RealTensor.Units.Basic};
+  \item \textbf{Samyak Rai}: \texttt{Physlib.Relativity.SpeedOfLight};
+  \item \textbf{Hao Yang}: author of the downstream matter field-equation modules
+        \texttt{PhyslibAlpha.Relativity.General.Einstein.\{Coupling, ComponentEquation,
+        FieldEquation, TraceEquation\}}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Wald1984}
+R.~M. Wald, \emph{General Relativity}, University of Chicago Press, 1984.
+
+\bibitem{MTW1973}
+C.~W. Misner, K.~S. Thorne, and J.~A. Wheeler, \emph{Gravitation}, W.~H. Freeman, 1973.
+
+\bibitem{Carroll1997}
+S.~M. Carroll, \emph{Lecture Notes on General Relativity}, arXiv:gr-qc/9712019, 1997.
+
+\bibitem{ONeill1983}
+B.~O'Neill, \emph{Semi-Riemannian Geometry with Applications to Relativity}, Academic Press, 1983.
+
+\bibitem{CODATA2022}
+P.~J. Mohr, D.~B. Newell, B.~N. Taylor, and E.~Tiesinga,
+\emph{CODATA Recommended Values of the Fundamental Physical Constants: 2022},
+Rev.\ Mod.\ Phys.\ \textbf{97}(2), 025002 (2025).
+\end{thebibliography}
+
+\end{document}

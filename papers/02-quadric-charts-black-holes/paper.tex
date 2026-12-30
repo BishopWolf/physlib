@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Machine-Checked Curvature and Exact Black-Hole Solutions Across Five Orthogonal Quadric Coordinate Charts in Lean~4}
+\author{Alex Vergara Gil}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a machine-checked curvature library for static diagonal spacetimes across five
+orthogonal quadric coordinate families---spherical, prolate spheroidal, oblate hyperboloidal,
+paraboloidal, and toroidal---together with exact black-hole instantiations in Lean~4 within
+\texttt{PhyslibAlpha}. Each chart family is parameterized by an arbitrary twice-differentiable
+radial profile function $f$ in a reciprocal static ansatz
+$ds^2 = -f(\xi)\,dt^2 + f(\xi)^{-1}\,d\xi^2 + S_\eta(\xi,\eta)\,d\eta^2 + S_\phi(\xi,\eta)\,d\phi^2$.
+We derive the general diagonal Christoffel symbols, explain the geometric mechanism behind
+off-diagonal Ricci and Einstein vanishing (full diagonality in the separable spherical chart versus
+a single coupled $(\xi,\eta)$ block in the four non-spherical quadric charts), and derive closed-form
+Einstein tensor components and Kretschmann invariants. Instantiating $f$ on the Schwarzschild,
+Reissner--Nordstr\"om, and Reissner--Nordstr\"om--de~Sitter profiles machine-checks vacuum Ricci
+flatness, electrovacuum tracelessness, cosmological-constant separation, and non-vacuity of the
+regular domains. All 64 Lean~4 modules compile without \texttt{sorry} or custom axioms at commit
+\texttt{cd4d4e0bf} of \texttt{leanprover-community/physlib}.
+\end{abstract}
+
+\section{Introduction}
+
+Static spherically symmetric black-hole spacetimes---Schwarzschild, Reissner--Nordstr\"om (RN),
+and Reissner--Nordstr\"om--de~Sitter (RN--dS)---are the primary exact solutions of four-dimensional
+General Relativity~\cite{Wald1984,MTW1973,Carroll1997,Stephani2003}. In spherical coordinates
+$(t, r, \theta, \phi)$, the metric takes the reciprocal form
+\[
+  ds^2 = -f(r)\,dt^2 + f(r)^{-1}\,dr^2 + r^2\,d\theta^2 + r^2\sin^2\theta\,d\phi^2,
+\]
+where $g_{tt} g_{rr} = -1$ and all curvature tensors depend only on $f$, $f'$, and $f''$.
+
+In mathematical physics and numerical relativity, however, one frequently works with the broader
+family of \emph{confocal quadric orthogonal coordinate systems} of Morse and
+Feshbach~\cite{MorseFeshbach1953}: prolate spheroidal, oblate spheroidal (hyperboloidal),
+paraboloidal, and toroidal coordinates. Replacing the flat radial metric slot by $f(\xi)^{-1}$
+paired with $g_{tt} = -f(\xi)$ produces a unified family of static diagonal metrics:
+\begin{equation}
+  \label{eq:static-diagonal}
+  ds^2 = -f(\xi)\,dt^2 + f(\xi)^{-1}\,d\xi^2
+         + S_\eta(\xi,\eta)\,d\eta^2 + S_\phi(\xi,\eta)\,d\phi^2.
+\end{equation}
+Unlike the spherical chart, in the four non-spherical quadric charts the angular scale factor
+$S_\eta(\xi,\eta)$ depends on \emph{both} $\xi$ and $\eta$ (and is non-separable), generating
+non-trivial cross-derivatives in the Christoffel symbols and a non-vanishing $(\xi,\eta)$
+off-diagonal Einstein component. Computing these curvature tensors and Kretschmann invariants by
+hand is notoriously error-prone.
+
+We formalize all five orthogonal quadric chart families in Lean~4 inside
+\texttt{PhyslibAlpha/Relativity/General/Metrics/} (commit \texttt{cd4d4e0bf} of
+\texttt{leanprover-community/physlib}), factoring every chart's curvature theorems by an arbitrary
+$C^2$ profile $f$ so that exact black-hole solutions require only supplying $f$, $f'$, and $f''$.
+
+\section{The Five Orthogonal Quadric Chart Families}
+
+All five chart families share the static diagonal ansatz~\eqref{eq:static-diagonal} and are
+packaged through a shared \texttt{Metrics.StaticDiagonal} interface
+(\texttt{Metrics/Basic.lean}) into \texttt{CoordinateMetric 3}. Table~\ref{tab:quadric-charts}
+summarizes their flat spatial embeddings, scale factors $S_\eta$ and $S_\phi$, and regular domains
+(where the metric is nondegenerate).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Chart Family & Coordinates & Scale Factors $(S_\eta,\, S_\phi)$ & Regularity Conditions \\
+\midrule
+Spherical & $(t, r, \theta, \phi)$ & $(r^2,\; r^2\sin^2\theta)$ & $r \neq 0,\; f(r) \neq 0,\; \sin\theta \neq 0$ \\
+Spheroidal & $(t, \xi, \eta, \phi)$ & $\bigl(a^2(\sinh^2\xi+\sin^2\eta),\; a^2\sinh^2\xi\sin^2\eta\bigr)$ & $a \neq 0,\; f(\xi) \neq 0,\; \sinh\xi \neq 0,\; \sin\eta \neq 0$ \\
+Hyperboloidal & $(t, \mu, \nu, \phi)$ & $\bigl(a^2(\cosh^2\mu-\sin^2\nu),\; a^2\cosh^2\mu\sin^2\nu\bigr)$ & $a \neq 0,\; f(\mu) \neq 0,\; \cosh\mu \neq \sin\nu,\; \sin\nu \neq 0$ \\
+Paraboloidal & $(t, \sigma, \tau, \phi)$ & $(\sigma^2+\tau^2,\; \sigma^2\tau^2)$ & $f(\sigma) \neq 0,\; \sigma \neq 0,\; \tau \neq 0$ \\
+Toroidal & $(t, \xi, \eta, \phi)$ & $\bigl(\frac{a^2}{(\cosh\xi-\cos\eta)^2},\; \frac{a^2\sinh^2\xi}{(\cosh\xi-\cos\eta)^2}\bigr)$ & $a \neq 0,\; f(\xi) \neq 0,\; \sinh\xi \neq 0,\; \cosh\xi \neq \cos\eta$ \\
+\bottomrule
+\end{tabular}
+\caption{The five orthogonal quadric chart families formalized in \texttt{PhyslibAlpha/Relativity/General/Metrics/}.}
+\label{tab:quadric-charts}
+\end{table}
+
+\paragraph{Geometric relationships between the charts.}
+Each family arises from a rotational confocal-quadric coordinate system in $\mathbb{R}^3$:
+\begin{itemize}
+  \item \textbf{Prolate spheroidal} ($x = a\sinh\xi\sin\eta\cos\phi$, $y = a\sinh\xi\sin\eta\sin\phi$,
+        $z = a\cosh\xi\cos\eta$): coordinate surfaces of constant $\xi$ are prolate spheroids with
+        foci at $z = \pm a$; the chart degenerates on the polar axis $\sin\eta = 0$ and the focal
+        segment $\sinh\xi = 0$.
+  \item \textbf{Oblate hyperboloidal} ($x = a\cosh\mu\sin\nu\cos\phi$, $y = a\cosh\mu\sin\nu\sin\phi$,
+        $z = a\sinh\mu\cos\nu$): surfaces of constant $\nu$ are one-sheeted hyperboloids; the sign
+        flip $\cosh^2\mu - \sin^2\nu$ introduces a throat degeneracy where $\cosh\mu = \sin\nu$
+        (i.e., $\mu = 0, \nu = \pi/2$, the focal ring).
+  \item \textbf{Paraboloidal} ($x = \sigma\tau\cos\phi$, $y = \sigma\tau\sin\phi$,
+        $z = \frac{1}{2}(\sigma^2 - \tau^2)$): the focal-coalescence limit with no focal length $a$,
+        replacing $a^2(\sinh^2\xi+\sin^2\eta)$ by $\sigma^2+\tau^2$.
+  \item \textbf{Toroidal} ($x = \frac{a\sinh\xi\cos\phi}{\cosh\xi-\cos\eta}$,
+        $y = \frac{a\sinh\xi\sin\phi}{\cosh\xi-\cos\eta}$,
+        $z = \frac{a\sin\eta}{\cosh\xi-\cos\eta}$): surfaces of constant $\xi$ are nested tori;
+        both scales carry the conformal factor $a^2(\cosh\xi - \cos\eta)^{-2}$, excluding the
+        degenerate ring $\cosh\xi = \cos\eta$.
+\end{itemize}
+In all five charts, setting $f \equiv 1$ recovers the flat Minkowski metric in the corresponding
+spatial coordinate system, while horizons appear as coordinate singularities where $f = 0$ and are
+excluded automatically by the regular chart condition $f \neq 0$.
+
+\section{General Static-Diagonal Curvature Derivation}
+
+For any diagonal metric $g_{\mu\nu} = \mathrm{diag}(g_0, g_1, g_2, g_3)$ whose components are
+independent of $t$ ($x^0$) and $\phi$ ($x^3$), the Levi-Civita Christoffel formula simplifies
+drastically: $\Gamma^\rho_{\mu\nu} = 0$ whenever all three indices $\rho, \mu, \nu$ are distinct,
+and for any two distinct indices $\alpha \neq \beta$,
+\begin{equation}
+  \label{eq:diag-christoffel}
+  \Gamma^\alpha_{\alpha\alpha} = \frac{\partial_\alpha g_\alpha}{2 g_\alpha}, \qquad
+  \Gamma^\alpha_{\alpha\beta} = \frac{\partial_\beta g_\alpha}{2 g_\alpha}, \qquad
+  \Gamma^\alpha_{\beta\beta} = -\frac{\partial_\alpha g_\beta}{2 g_\alpha}.
+\end{equation}
+In our reciprocal static ansatz~\eqref{eq:static-diagonal} ($g_0 = -f(\xi)$, $g_1 = f(\xi)^{-1}$,
+$g_2 = S_\eta(\xi,\eta)$, $g_3 = S_\phi(\xi,\eta)$), the non-vanishing Christoffel symbols are:
+\begin{align*}
+  \Gamma^t_{t\xi} &= \frac{f'}{2f}, &
+  \Gamma^\xi_{tt} &= \frac{f f'}{2}, &
+  \Gamma^\xi_{\xi\xi} &= -\frac{f'}{2f}, \\
+  \Gamma^\xi_{\eta\eta} &= -\frac{f}{2}\partial_\xi S_\eta, &
+  \Gamma^\xi_{\phi\phi} &= -\frac{f}{2}\partial_\xi S_\phi, &
+  \Gamma^\eta_{\xi\eta} &= \frac{\partial_\xi S_\eta}{2 S_\eta}, \\
+  \Gamma^\eta_{\eta\eta} &= \frac{\partial_\eta S_\eta}{2 S_\eta}, &
+  \Gamma^\eta_{\phi\phi} &= -\frac{\partial_\eta S_\phi}{2 S_\eta}, &
+  \Gamma^\phi_{\xi\phi} &= \frac{\partial_\xi S_\phi}{2 S_\phi}, &
+  \Gamma^\phi_{\eta\phi} &= \frac{\partial_\eta S_\phi}{2 S_\phi}.
+\end{align*}
+
+\begin{proposition}[Off-Diagonal Vanishing Structure]
+Because the metric is static ($\partial_t g = 0$), axisymmetric ($\partial_\phi g = 0$), and
+diagonal, time-reversal ($t \mapsto -t$) and azimuthal reflection ($\phi \mapsto -\phi$) are
+isometries of~\eqref{eq:static-diagonal}. Consequently, every Ricci and Einstein component with an
+odd number of $t$ or $\phi$ indices vanishes identically:
+\[
+  R_{t\xi} = R_{t\eta} = R_{t\phi} = R_{\xi\phi} = R_{\eta\phi} = 0, \qquad
+  G_{t\xi} = G_{t\eta} = G_{t\phi} = G_{\xi\phi} = G_{\eta\phi} = 0.
+\]
+The only potentially non-vanishing off-diagonal component is $R_{\xi\eta} = G_{\xi\eta}$:
+\begin{equation}
+  \label{eq:ricci-xi-eta}
+  R_{\xi\eta}
+  = -\frac{\partial_\xi \partial_\eta S_\phi}{2 S_\phi}
+    + \frac{(\partial_\xi S_\phi)(\partial_\eta S_\phi)}{4 S_\phi^2}
+    + \frac{(\partial_\eta S_\eta)(\partial_\xi S_\phi)}{4 S_\eta S_\phi}
+    + \frac{(\partial_\xi S_\eta)(\partial_\eta S_\phi)}{4 S_\eta S_\phi}.
+\end{equation}
+\end{proposition}
+Notice the sharp geometric consequence of~\eqref{eq:ricci-xi-eta}:
+\begin{itemize}
+  \item In the \textbf{spherical chart}, $S_\eta = r^2$ satisfies $\partial_\theta S_\eta = 0$ and
+        $S_\phi = r^2\sin^2\theta$ factors into $r^2 \cdot \sin^2\theta$, so
+        $\frac{\partial_r\partial_\theta S_\phi}{S_\phi} = \frac{4\cot\theta}{r}
+        = \frac{\partial_r S_\phi}{S_\phi}\frac{\partial_\theta S_\phi}{S_\phi}$, and
+        equation~\eqref{eq:ricci-xi-eta} cancels identically: $R_{r\theta} = G_{r\theta} = 0$ for
+        \emph{every} profile $f$ (\texttt{Metrics/Spherical/RicciCurv.lean}).
+  \item In the \textbf{four non-spherical quadric charts}, $S_\eta(\xi,\eta)$ depends on both
+        $\xi$ and $\eta$, so $R_{\xi\eta} = G_{\xi\eta}$ is generally nonzero, while all other
+        off-diagonal components vanish (\texttt{ricciComp\_eq\_zero\_of\_ne},
+        \texttt{einsteinComp\_eq\_zero\_of\_ne}).
+\end{itemize}
+
+\subsection{Closed-Form Spherical Curvature and Kretschmann Scalar}
+
+Specializing the diagonal Christoffel symbols~\eqref{eq:diag-christoffel} to the spherical chart ($S_\theta = r^2$,
+$S_\phi = r^2\sin^2\theta$) and substituting into the Riemann curvature tensor yields six independent
+non-vanishing covariant Riemann components:
+\begin{align*}
+  R_{trtr} &= \frac{f''}{2}, &
+  R_{t\theta t\theta} &= \frac{r f f'}{2}, &
+  R_{t\phi t\phi} &= \frac{r f f' \sin^2\theta}{2}, \\
+  R_{r\theta r\theta} &= -\frac{r f'}{2f}, &
+  R_{r\phi r\phi} &= -\frac{r f' \sin^2\theta}{2f}, &
+  R_{\theta\phi\theta\phi} &= r^2(1 - f)\sin^2\theta.
+\end{align*}
+Contracting with $g^{\mu\nu} = \mathrm{diag}(-f^{-1}, f, r^{-2}, r^{-2}\sin^{-2}\theta)$ gives the
+closed-form mixed Einstein tensor (\texttt{Metrics/Spherical/EinsteinCurv.lean}) and Kretschmann
+scalar (\texttt{Metrics/Spherical/KretschmannValue.lean}) for an arbitrary $C^2$ profile $f(r)$:
+\begin{align}
+  G^t{}_t = G^r{}_r &= \frac{r f'(r) + f(r) - 1}{r^2}, \label{eq:sph-Gtt} \\
+  G^\theta{}_\theta = G^\phi{}_\phi &= \frac{r f''(r) + 2 f'(r)}{2r}, \label{eq:sph-Gthth} \\
+  K &= \bigl(f''(r)\bigr)^2 + \frac{4\bigl(f'(r)\bigr)^2}{r^2}
+       + \frac{4\bigl(f(r) - 1\bigr)^2}{r^4}. \label{eq:sph-K}
+\end{align}
+Note that~\eqref{eq:sph-K} is a sum of squares of the tidal curvature components, explaining why a
+genuine curvature singularity occurs at $r = 0$ whenever $f(r) - 1$ diverges there, whereas
+horizons $f(r) = 0$ leave $K$ finite and are purely coordinate singularities.
+
+\section{Exact Black-Hole Solutions}
+
+\subsection{Schwarzschild Spacetime}
+
+Setting $f(r) = 1 - \frac{2M}{r}$ in geometric units (\texttt{Metrics/Spherical/Schwarzschild.lean})
+gives $f'(r) = \frac{2M}{r^2}$ and $f''(r) = -\frac{4M}{r^3}$. Substituting into~\eqref{eq:sph-Gtt}
+and~\eqref{eq:sph-Gthth} immediately yields
+\[
+  r f'(r) + f(r) - 1 = \frac{2M}{r} - \frac{2M}{r} = 0, \qquad
+  r f''(r) + 2 f'(r) = -\frac{4M}{r^2} + \frac{4M}{r^2} = 0,
+\]
+confirming vacuum Ricci flatness $G_{\mu\nu} = R_{\mu\nu} = 0$ on the regular domain, while
+equation~\eqref{eq:sph-K} yields $K = 48 M^2 / r^6$. To verify that the regular domain is
+non-empty (so the theorems are non-vacuous), we prove that the equatorial point $r = 4M$,
+$\theta = \pi/2$ (outside the event horizon $r_s = 2M$, where $f(4M) = \frac{1}{2} \neq 0$) lies in
+\texttt{regular (schwarzschild M)} for every $M \neq 0$ (\texttt{schwarzschild\_pointAt\_mem\_regular}).
+
+\subsection{Reissner--Nordstr\"om and Reissner--Nordstr\"om--de~Sitter Spacetimes}
+
+For a static mass $M$, electric charge $Q$ (in geometric/Gaussian units), and cosmological constant
+$\Lambda$, the radial profile is
+\begin{equation}
+  \label{eq:rnds-profile}
+  f(r) = 1 - \frac{2M}{r} + \frac{Q^2}{r^2} - \frac{\Lambda}{3} r^2,
+\end{equation}
+with derivatives
+\[
+  f'(r) = \frac{2M}{r^2} - \frac{2Q^2}{r^3} - \frac{2\Lambda}{3} r, \qquad
+  f''(r) = -\frac{4M}{r^3} + \frac{6Q^2}{r^4} - \frac{2\Lambda}{3}.
+\]
+\begin{theorem}[Einstein Tensor of Reissner--Nordstr\"om--de~Sitter]
+Away from $r = 0$, the horizons $f(r) = 0$, and the polar axis $\sin\theta = 0$, the mixed Einstein
+components of~\eqref{eq:rnds-profile} are (\texttt{Metrics/Spherical/ReissnerNordstromDeSitter.lean}):
+\begin{equation}
+  \label{eq:rnds-einstein}
+  G^t{}_t = G^r{}_r = -\Lambda - \frac{Q^2}{r^4}, \qquad
+  G^\theta{}_\theta = G^\phi{}_\phi = -\Lambda + \frac{Q^2}{r^4}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Direct substitution of $f$, $f'$, and $f''$ into~\eqref{eq:sph-Gtt} and~\eqref{eq:sph-Gthth}
+cancels all $M$-dependent terms identically:
+\begin{align*}
+  G^t{}_t = G^r{}_r
+  &= \frac{1}{r^2}\left[\left(\frac{2M}{r} - \frac{2Q^2}{r^2} - \frac{2\Lambda}{3} r^2\right)
+     + \left(-\frac{2M}{r} + \frac{Q^2}{r^2} - \frac{\Lambda}{3} r^2\right)\right]
+   = -\Lambda - \frac{Q^2}{r^4}, \\
+  G^\theta{}_\theta = G^\phi{}_\phi
+  &= \frac{1}{2r}\left[\left(-\frac{4M}{r^2} + \frac{6Q^2}{r^3} - \frac{2\Lambda}{3} r\right)
+     + \left(\frac{4M}{r^2} - \frac{4Q^2}{r^3} - \frac{4\Lambda}{3} r\right)\right]
+   = -\Lambda + \frac{Q^2}{r^4}. \qedhere
+\end{align*}
+\end{proof}
+
+Equation~\eqref{eq:rnds-einstein} transparently separates the two physical sources:
+\begin{itemize}
+  \item the isotropic cosmological-constant contribution $-\Lambda\,\delta^\mu_\nu$;
+  \item the Maxwell electromagnetic stress-energy tensor $8\pi T^{\mathrm{EM}\,\mu}{}_\nu =
+        \frac{Q^2}{r^4}\,\mathrm{diag}(-1, -1, +1, +1)$, which is manifestly \textbf{traceless}
+        ($-1 - 1 + 1 + 1 = 0$), reflecting the conformal invariance of four-dimensional
+        electromagnetism.
+\end{itemize}
+Setting $\Lambda = 0$ recovers the electrovacuum Reissner--Nordstr\"om Einstein tensor
+(\texttt{reissnerNordstromDeSitter\_einstein\_mixed\_tt\_lambda\_zero},
+\texttt{\_thetatheta\_lambda\_zero}), and setting $Q = \Lambda = 0$ recovers Schwarzschild vacuum
+(\texttt{\_flat\_uncharged}).
+
+For $\Lambda = 0$, the shared profile $f(r) = 1 - 2M/r + Q^2/r^2$ and its $C^2$ regularity away
+from $r = 0$ are proved once in \texttt{Metrics/ReissnerNordstrom.lean} and instantiated across all
+five quadric chart families (64 files total), yielding closed-form Einstein components and
+Kretschmann scalars in every chart.
+
+\section{Verification and Reproduction}
+
+All 64 Lean~4 modules in \texttt{PhyslibAlpha/Relativity/General/Metrics/\{Spherical, Spheroidal,
+Hyperboloidal, Paraboloidal, Toroidal\}/} and \texttt{Metrics/ReissnerNordstrom.lean} compile
+without \texttt{sorry} or custom axioms at commit \texttt{cd4d4e0bf} of
+\texttt{leanprover-community/physlib}:
+\begin{verbatim}
+lake build PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild \
+           PhyslibAlpha.Relativity.General.Metrics.Spherical.ReissnerNordstromDeSitter \
+           PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ReissnerNordstrom \
+           PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.ReissnerNordstrom \
+           PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.ReissnerNordstrom \
+           PhyslibAlpha.Relativity.General.Metrics.Toroidal.ReissnerNordstrom
+\end{verbatim}
+
+\section*{Acknowledgments and Upstream Dependencies}
+
+This quadric-chart library builds on \texttt{Physlib}'s spacetime and tensor infrastructure and
+on \texttt{PhyslibAlpha}'s coordinate-metric curvature layer. We gratefully acknowledge:
+\begin{itemize}
+  \item \textbf{Kevin Rajan}: co-author of
+        \texttt{PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein}, used across all five
+        quadric chart families;
+  \item \textbf{Joseph Tooby-Smith} and \textbf{Robert Sneiderman}: authors of the underlying
+        \texttt{Physlib.SpaceAndTime.SpaceTime.Basic} and
+        \texttt{Physlib.Relativity.Tensors.RealTensor} foundations.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Wald1984}
+R.~M. Wald, \emph{General Relativity}, University of Chicago Press, 1984.
+
+\bibitem{MTW1973}
+C.~W. Misner, K.~S. Thorne, and J.~A. Wheeler, \emph{Gravitation}, W.~H. Freeman, 1973.
+
+\bibitem{Carroll1997}
+S.~M. Carroll, \emph{Lecture Notes on General Relativity}, arXiv:gr-qc/9712019, 1997.
+
+\bibitem{MorseFeshbach1953}
+P.~M. Morse and H.~Feshbach, \emph{Methods of Theoretical Physics}, McGraw-Hill, 1953.
+
+\bibitem{Stephani2003}
+H.~Stephani, D.~Kramer, M.~MacCallum, C.~Hoenselaers, and E.~Herlt,
+\emph{Exact Solutions of Einstein's Field Equations}, 2nd ed., Cambridge University Press, 2003.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Deriving the Friedmann Equations from the Metric Formalism in Lean~4: FLRW Curvature, Comoving Perfect Fluids, and Scalar Perturbations}
+\author{Alex Vergara Gil}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a machine-checked derivation of the first and second Friedmann equations directly from
+the metric-level Einstein tensor of the spatially curved Friedmann--Lema\^itre--Robertson--Walker
+(FLRW) spacetime in Lean~4. Packaging the FLRW line element in spherical comoving coordinates
+$(\tau = ct, r, \theta, \phi)$ as a \texttt{CoordinateMetric 3} within Physlib's General
+Relativity engine, we compute all Levi-Civita Christoffel symbols, Ricci components, the Ricci
+scalar, and the full Einstein tensor $G_{\mu\nu}$ for an arbitrary twice-differentiable scale
+factor $a(\tau)$ and spatial curvature parameter $k \in \mathbb{R}$. Equating
+$G_{\mu\nu} + \Lambda g_{\mu\nu} = \frac{8\pi G}{c^4} T_{\mu\nu}$ against a comoving perfect-fluid
+stress-energy tensor $T_{\mu\nu}$, we formally prove the logical equivalence between the
+component Einstein equations and the two Friedmann equations for arbitrary speed of light $c$,
+Newton's constant $G$, and cosmological constant $\Lambda$, and bridge this metric derivation to
+Physlib's abstract \texttt{Cosmology.FLRW} background API. We also formalize scalar metric
+perturbations around FLRW backgrounds (\texttt{ScalarPerturbation}, \texttt{ScalarKinematics},
+\texttt{perturbationMetric}). All modules compile without \texttt{sorry} or custom axioms at commit
+\texttt{cd4d4e0bf} of \texttt{leanprover-community/physlib}.
+\end{abstract}
+
+\section{Introduction}
+
+Standard physical cosmology is governed by the Friedmann equations, which relate the expansion
+rate $H = \dot{a}/a$ and acceleration $\ddot{a}/a$ of a homogeneous, isotropic universe to its
+matter-energy density $\rho$, pressure $p$, spatial curvature $k$, and cosmological constant
+$\Lambda$~\cite{Weinberg2008,Dodelson2003,Mukhanov2005,Carroll1997}. In many formalizations, the
+Friedmann equations are postulated directly as ordinary differential equations for $a(t)$. While
+useful for studying cosmological solutions, postulating the ODEs bypasses the geometric heart of
+General Relativity: verifying that those exact ODEs follow---with every numerical factor, sign, and
+power of $c$ intact---from the Einstein field equations of the FLRW metric.
+
+In this work we formally verify the complete metric-to-Friedmann derivation in Lean~4 within
+\texttt{PhyslibAlpha/Cosmology/FLRW/} (\url{https://github.com/leanprover-community/physlib},
+commit \texttt{cd4d4e0bf}), and present the full mathematical derivation alongside the verified
+Lean theorems.
+
+\section{The FLRW Coordinate Metric and Regular Domain}
+
+Under the Cosmological Principle (spatial homogeneity and isotropy), a four-dimensional spacetime
+admits a foliation by maximally symmetric spatial slices of constant curvature $k \in \mathbb{R}$.
+Using coordinate time $\tau = ct$ (with $c : \texttt{SpeedOfLight}$) and spherical comoving
+coordinates $(r, \theta, \phi)$, the FLRW line element in signature $(-,+,+,+)$ is
+\begin{equation}
+  \label{eq:flrw-metric}
+  ds^2 = -d\tau^2 + a(\tau)^2\left(\frac{dr^2}{1 - k r^2} + r^2\,d\theta^2
+         + r^2\sin^2\theta\,d\phi^2\right).
+\end{equation}
+In \texttt{FLRW/Basic.lean}, \texttt{FLRWSpacetime} packages $a : \mathbb{R} \to \mathbb{R}$ and
+$k : \mathbb{R}$, with covariant diagonal components
+\[
+  g_{\tau\tau} = -1, \quad
+  g_{rr} = \frac{a(\tau)^2}{1 - k r^2}, \quad
+  g_{\theta\theta} = a(\tau)^2 r^2, \quad
+  g_{\phi\phi} = a(\tau)^2 r^2 \sin^2\theta,
+\]
+and contravariant inverse
+\[
+  g^{\tau\tau} = -1, \quad
+  g^{rr} = \frac{1 - k r^2}{a(\tau)^2}, \quad
+  g^{\theta\theta} = \frac{1}{a(\tau)^2 r^2}, \quad
+  g^{\phi\phi} = \frac{1}{a(\tau)^2 r^2 \sin^2\theta}.
+\]
+The metric is nondegenerate on the open regular chart (\texttt{FLRWSpacetime.regular}):
+\[
+  U_{\mathrm{FLRW}}
+  := \bigl\{x = (\tau, r, \theta, \phi) \mid a(\tau) \neq 0,\; 1 - k r^2 \neq 0,\;
+     r \neq 0,\; \sin\theta \neq 0\bigr\},
+\]
+which excludes the Big Bang singularity ($a = 0$), the coordinate equator of a closed universe
+($k r^2 = 1$), the spatial origin ($r = 0$), and the polar axis ($\sin\theta = 0$). On
+$U_{\mathrm{FLRW}}$, \texttt{FLRWSpacetime.toCoordinateMetric} instantiates
+\texttt{CoordinateMetric 3}, making Physlib's full coordinate-curvature engine directly applicable.
+
+\section{Christoffel Symbols and Einstein Tensor of FLRW}
+
+Let primes denote differentiation with respect to coordinate time $\tau$ ($a' = da/d\tau$,
+$a'' = d^2 a/d\tau^2$). Applying the Levi-Civita Christoffel formula
+$\Gamma^\rho_{\mu\nu} = \frac{1}{2} g^{\rho\sigma}(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\mu\sigma} - \partial_\sigma g_{\mu\nu})$
+to the FLRW metric~\eqref{eq:flrw-metric} in \texttt{FLRW/ChristoffelForFriedmann.lean} gives the exact
+non-vanishing Levi-Civita connection coefficients:
+\begin{align}
+  \Gamma^\tau_{rr} &= \frac{a a'}{1 - k r^2}, &
+  \Gamma^\tau_{\theta\theta} &= a a' r^2, &
+  \Gamma^\tau_{\phi\phi} &= a a' r^2 \sin^2\theta, \label{eq:flrw-gamma-t} \\
+  \Gamma^r_{\tau r} &= \Gamma^\theta_{\tau\theta} = \Gamma^\phi_{\tau\phi} = \frac{a'}{a}, &
+  \Gamma^r_{rr} &= \frac{k r}{1 - k r^2}, &
+  \Gamma^r_{\theta\theta} &= -r(1 - k r^2), \label{eq:flrw-gamma-s1} \\
+  \Gamma^r_{\phi\phi} &= -r(1 - k r^2)\sin^2\theta, &
+  \Gamma^\theta_{r\theta} &= \Gamma^\phi_{r\phi} = \frac{1}{r}, &
+  \Gamma^\theta_{\phi\phi} &= -\sin\theta\cos\theta, &
+  \Gamma^\phi_{\theta\phi} &= \cot\theta. \label{eq:flrw-gamma-s2}
+\end{align}
+Notice the clean split into time-evolution terms (proportional to the Hubble rate $a'/a$) and pure
+3-geometry terms of the maximally symmetric spatial slices (independent of $\tau$).
+
+\begin{proposition}[FLRW Ricci Tensor, Scalar Curvature, and Einstein Tensor]
+\label{prop:flrw-curv}
+At any $x \in U_{\mathrm{FLRW}}$ where $a$ is differentiable in a neighborhood of $\tau$ and $a'$
+is differentiable at $\tau$ (\texttt{FLRW/FriedmannCurvature.lean}):
+\begin{align}
+  R_{\tau\tau} &= -3\frac{a''}{a}, &
+  R_{ij} &= \left(\frac{a''}{a} + 2\left(\frac{a'}{a}\right)^2 + \frac{2k}{a^2}\right) g_{ij},
+  \label{eq:flrw-ricci} \\
+  R &= 6\left(\frac{a''}{a} + \left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right),
+  \label{eq:flrw-scalar} \\
+  G_{\tau\tau} &= 3\left(\left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right), &
+  G_{ij} &= -\left(2\frac{a''}{a} + \left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right) g_{ij},
+  \label{eq:flrw-einstein}
+\end{align}
+and all off-diagonal components vanish ($R_{\mu\nu} = G_{\mu\nu} = 0$ for $\mu \neq \nu$).
+\end{proposition}
+\begin{proof}[Derivation]
+For $R_{\tau\tau} = \sum_i \bigl(\partial_i \Gamma^i_{\tau\tau} - \partial_\tau \Gamma^i_{i\tau}
++ \sum_\lambda (\Gamma^i_{i\lambda}\Gamma^\lambda_{\tau\tau} - \Gamma^i_{\tau\lambda}\Gamma^\lambda_{i\tau})\bigr)$,
+since $\Gamma^\lambda_{\tau\tau} = 0$ and $\Gamma^i_{\tau j} = \frac{a'}{a}\delta^i_j$, we obtain
+\[
+  R_{\tau\tau}
+  = -3\,\partial_\tau\!\left(\frac{a'}{a}\right) - 3\left(\frac{a'}{a}\right)^2
+  = -3\frac{a'' a - (a')^2}{a^2} - 3\frac{(a')^2}{a^2}
+  = -3\frac{a''}{a}.
+\]
+For the spatial diagonal components $R_{ij}$, the time-derivative terms contribute
+$\partial_\tau \Gamma^\tau_{ij} + \Gamma^k_{k\tau}\Gamma^\tau_{ij} - 2\Gamma^k_{\tau i}\Gamma^\tau_{kj}
+= \bigl(\frac{a''}{a} + 2(\frac{a'}{a})^2\bigr)g_{ij}$, while the spatial Christoffel
+symbols~\eqref{eq:flrw-gamma-s1}--\eqref{eq:flrw-gamma-s2} of the constant-curvature 3-metric
+$\gamma_{ij}$ yield ${}^{(3)}R_{ij} = 2k\,\gamma_{ij} = \frac{2k}{a^2}g_{ij}$. Adding the two gives
+\eqref{eq:flrw-ricci}. Contracting with $g^{\mu\nu}$ gives
+$R = -R_{\tau\tau} + \sum_i g^{ii} R_{ii} = 3\frac{a''}{a} + 3\bigl(\frac{a''}{a} + 2(\frac{a'}{a})^2
++ \frac{2k}{a^2}\bigr)$, establishing~\eqref{eq:flrw-scalar}. Finally, substituting~\eqref{eq:flrw-ricci}
+and~\eqref{eq:flrw-scalar} into $G_{\mu\nu} = R_{\mu\nu} - \frac{1}{2} R g_{\mu\nu}$ yields
+\[
+  G_{\tau\tau} = -3\frac{a''}{a} + \frac{1}{2} R
+  = 3\left(\left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right)
+\]
+and
+\[
+  G_{ij} = \left[\left(\frac{a''}{a} + 2\left(\frac{a'}{a}\right)^2 + \frac{2k}{a^2}\right)
+           - 3\left(\frac{a''}{a} + \left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right)\right] g_{ij}
+         = -\left(2\frac{a''}{a} + \left(\frac{a'}{a}\right)^2 + \frac{k}{a^2}\right) g_{ij}. \qedhere
+\]
+\end{proof}
+
+\section{Equivalence with the Friedmann Equations}
+
+A comoving perfect fluid with mass density $\rho(t)$ and isotropic pressure $p(t)$ has four-velocity
+$u^\mu = (c, 0, 0, 0)$ (so $u_\tau = -c$ and $u_i = 0$) and stress-energy tensor
+(\texttt{FLRW/PerfectFluidStressEnergy.lean}):
+\[
+  T_{\mu\nu} = \left(\rho + \frac{p}{c^2}\right) u_\mu u_\nu + p g_{\mu\nu}
+  \implies T_{\tau\tau} = \rho c^2, \qquad T_{ij} = p\, g_{ij}, \qquad T_{\mu\nu} = 0 \; (\mu \neq \nu).
+\]
+
+\begin{theorem}[Metric Einstein Equations $\iff$ Friedmann Equations]
+\label{thm:einstein-friedmann}
+Let $c : \texttt{SpeedOfLight}$, $G, \Lambda \in \mathbb{R}$, and $x \in U_{\mathrm{FLRW}}$ at
+physical cosmic time $t = \tau/c$. Under the regularity hypotheses of Proposition~\ref{prop:flrw-curv}
+(\texttt{FLRW/FriedmannEquations.lean}):
+\begin{enumerate}
+  \item \textbf{First Friedmann equation} (\texttt{einsteinComp\_00\_iff\_friedmann}):
+        $G_{\tau\tau} + \Lambda g_{\tau\tau} = \frac{8\pi G}{c^4} T_{\tau\tau}$ holds if and only if
+        \begin{equation}
+          \label{eq:friedmann1}
+          \left(\frac{a'(\tau)}{a(\tau)}\right)^2
+          = \frac{8\pi G}{3 c^2}\,\rho(t) - \frac{k}{a(\tau)^2} + \frac{\Lambda}{3}.
+        \end{equation}
+  \item \textbf{Second Friedmann equation} (\texttt{einsteinComp\_spatial\_iff\_friedmann}):
+        for each spatial direction $i \in \{r,\theta,\phi\}$,
+        $G_{ii} + \Lambda g_{ii} = \frac{8\pi G}{c^4} T_{ii}$ holds if and only if
+        \begin{equation}
+          \label{eq:friedmann2}
+          2\frac{a''(\tau)}{a(\tau)} + \left(\frac{a'(\tau)}{a(\tau)}\right)^2 + \frac{k}{a(\tau)^2}
+          = -\frac{8\pi G}{c^4}\, p(t) + \Lambda.
+        \end{equation}
+  \item \textbf{Full equivalence and bridge to cosmic time} (\texttt{einsteinComp\_iff\_friedmann},
+        \texttt{einsteinComp\_ofCosmology\_iff\_friedmann}, \texttt{friedmannSolution\_of\_einsteinComp}):
+        changing variables via $a_{\mathrm{coord}}(\tau) := a(\tau / c)$ gives
+        $a'_{\mathrm{coord}}(\tau) = \dot{a}(t)/c$ and $a''_{\mathrm{coord}}(\tau) = \ddot{a}(t)/c^2$.
+        Substituting into~\eqref{eq:friedmann1}--\eqref{eq:friedmann2} and eliminating
+        $(\dot{a}/a)^2 + k c^2/a^2$ yields the standard cosmic-time Friedmann equations:
+        \[
+          \left(\frac{\dot{a}}{a}\right)^2 = \frac{8\pi G}{3}\rho - \frac{k c^2}{a^2} + \frac{\Lambda c^2}{3}, \qquad
+          \frac{\ddot{a}}{a} = -\frac{4\pi G}{3}\left(\rho + \frac{3p}{c^2}\right) + \frac{\Lambda c^2}{3}.
+        \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $g_{\tau\tau} = -1$ and $T_{\tau\tau} = \rho c^2$, equation~\eqref{eq:flrw-einstein} turns
+$G_{\tau\tau} + \Lambda g_{\tau\tau} = \frac{8\pi G}{c^4} T_{\tau\tau}$ into
+$3\bigl((a'/a)^2 + k/a^2\bigr) - \Lambda = \frac{8\pi G}{c^2}\rho$, which is algebraically
+equivalent to~\eqref{eq:friedmann1}. Similarly, for each spatial diagonal component, $g_{ii} \neq 0$
+on $U_{\mathrm{FLRW}}$, so dividing $G_{ii} + \Lambda g_{ii} = \frac{8\pi G}{c^4} p g_{ii}$ by
+$g_{ii}$ cancels the coordinate factor completely and yields~\eqref{eq:friedmann2}. Off-diagonal
+components vanish identically on both sides. Finally, applying the chain rule to
+$a_{\mathrm{coord}}(\tau) = a(\tau/c)$ multiplies~\eqref{eq:friedmann1} by $c^2$ to give the Hubble
+equation, and subtracting~\eqref{eq:friedmann1} from~\eqref{eq:friedmann2} isolates
+$2\ddot{a}/(c^2 a) = -\frac{8\pi G}{3c^2}(\rho + 3p/c^2) + \frac{2\Lambda}{3}$, proving the
+acceleration equation.
+\end{proof}
+
+Physically, the factor $\rho + 3p/c^2$ in the acceleration equation reveals why pressure gravitates
+in General Relativity: a fluid with $p < -\frac{1}{3}\rho c^2$ (such as a positive cosmological
+constant, equivalent to $p_\Lambda = -\rho_\Lambda c^2$) drives accelerated cosmic expansion
+($\ddot{a} > 0$).
+
+\section{Scalar Metric Perturbations Around FLRW}
+
+To prepare for relativistic cosmological perturbation theory, \texttt{FLRW/Perturbation.lean}
+formalizes scalar perturbations around an FLRW background via two structures:
+\begin{itemize}
+  \item \texttt{ScalarPerturbation}: packages the four scalar metric potentials $(\Phi, \Psi, B, E)$
+        in the scalar-vector-tensor decomposition, together with a zero-perturbation constructor
+        \texttt{ScalarPerturbation.zero};
+  \item \texttt{ScalarKinematics} and \texttt{perturbationMetric}: constructs the perturbed metric
+        around \texttt{FLRWSpacetime}, reducing to the unperturbed FLRW metric when the scalar
+        potentials vanish.
+\end{itemize}
+
+\section{Verification, Related Modules, and Reproduction}
+
+The six modules authored in this pipeline (\texttt{Basic.lean}, \texttt{ChristoffelForFriedmann.lean},
+\texttt{FriedmannCurvature.lean}, \texttt{PerfectFluidStressEnergy.lean},
+\texttt{FriedmannEquations.lean}, and \texttt{Perturbation.lean}) live in
+\texttt{PhyslibAlpha/Cosmology/FLRW/} at commit \texttt{cd4d4e0bf} of
+\texttt{leanprover-community/physlib}, alongside complementary FLRW modules in the same directory
+(\texttt{LinearGrowth.lean} and \texttt{HomogeneousScalarField/}, by E.~Cavan). All compile
+without \texttt{sorry} or custom axioms:
+\begin{verbatim}
+lake build PhyslibAlpha.Cosmology.FLRW.FriedmannEquations \
+           PhyslibAlpha.Cosmology.FLRW.Perturbation
+\end{verbatim}
+
+\section*{Acknowledgments and Upstream Dependencies}
+
+This formalization connects \texttt{PhyslibAlpha}'s coordinate-metric curvature engine to
+\texttt{Physlib}'s cosmology library. We gratefully acknowledge the authors of the direct upstream
+and companion modules:
+\begin{itemize}
+  \item \textbf{Joseph Tooby-Smith} and \textbf{Luis Gabriel C.\ Bariuan}:
+        \texttt{Physlib.Cosmology.FLRW.Basic} (and \textbf{Joseph Tooby-Smith} and
+        \textbf{Samyak Rai} for \texttt{Physlib.Relativity.SpeedOfLight});
+  \item \textbf{Jinzheng Li} and \textbf{Philippe Kevorkian}:
+        \texttt{Physlib.Cosmology.FLRW.\{FriedmannSolution, MatterContent, DensityParameters,
+        EnergyConditions, Solutions\}};
+  \item \textbf{Kevin Rajan}: co-author of
+        \texttt{PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein};
+  \item \textbf{Elijah Cavan}: author of the complementary FLRW modules
+        \texttt{PhyslibAlpha.Cosmology.FLRW.LinearGrowth} and
+        \texttt{PhyslibAlpha.Cosmology.FLRW.HomogeneousScalarField}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Weinberg2008}
+S.~Weinberg, \emph{Cosmology}, Oxford University Press, 2008.
+
+\bibitem{Dodelson2003}
+S.~Dodelson, \emph{Modern Cosmology}, Academic Press, 2003.
+
+\bibitem{Mukhanov2005}
+V.~Mukhanov, \emph{Physical Foundations of Cosmology}, Cambridge University Press, 2005.
+
+\bibitem{Carroll1997}
+S.~M. Carroll, \emph{Lecture Notes on General Relativity}, arXiv:gr-qc/9712019, 1997.
+\end{thebibliography}
+
+\end{document}
